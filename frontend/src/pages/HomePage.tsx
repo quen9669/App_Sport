@@ -10,6 +10,7 @@ import {
   setActivityHidden,
   type Category,
   type WeekActivity,
+  type WeekProgress,
 } from '../api/goals'
 import { fetchTrainingLoad } from '../api/health'
 import { ApiError } from '../api/http'

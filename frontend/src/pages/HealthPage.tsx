@@ -12,6 +12,10 @@ import {
   fetchStepsAndFloors,
   fetchTrainingLoad,
   type HealthDay,
+  type HealthMetrics,
+  type IntensityMinutes,
+  type StepsAndFloors,
+  type TrainingLoad,
 } from '../api/health'
 import { useLoadWhen } from '../hooks/useLoad'
 import { CalcSource } from '../components/Governance'
@@ -99,12 +103,16 @@ export default function HealthPage({ section = 'resume' }: { section?: HealthSec
     fetchIntensityMinutes,
   )
   const { data: steps, error: stepsError } = useLoadWhen(needs.steps, fetchStepsAndFloors)
+  // The first failed load names itself.
   const error =
-    (metricsError && 'Impossible de charger les données de santé.') ||
-    (loadError && 'Impossible de charger la charge d’entraînement.') ||
-    (intensityError && 'Impossible de charger les minutes d’intensité.') ||
-    (stepsError && 'Impossible de charger les pas et les étages.') ||
-    null
+    (
+      [
+        [metricsError, 'Impossible de charger les données de santé.'],
+        [loadError, 'Impossible de charger la charge d’entraînement.'],
+        [intensityError, 'Impossible de charger les minutes d’intensité.'],
+        [stepsError, 'Impossible de charger les pas et les étages.'],
+      ] as const
+    ).find(([failure]) => failure)?.[1] ?? null
 
   const days = metrics?.days ?? []
 
