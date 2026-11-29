@@ -2,7 +2,7 @@
 // one is the default for strength sessions and for the rest.
 // Coordinates can be copied from any map app (long press in Google Maps or
 // OpenStreetMap shows "49.6004, 6.1319").
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 
 import {
   errorText,
@@ -13,6 +13,7 @@ import {
   type Place,
   type PlaceRole,
 } from '../api/client'
+import { useLoad } from '../hooks/useLoad'
 import { parseCoordinates } from '../utils/activity'
 
 const ROLE_LABELS: Record<PlaceRole, string> = {
@@ -21,38 +22,18 @@ const ROLE_LABELS: Record<PlaceRole, string> = {
 }
 
 export default function PlacesPanel() {
-  const [places, setPlaces] = useState<Place[]>([])
-  const [error, setError] = useState<string | null>(null)
-
-  const reload = useCallback(async () => {
-    try {
-      setPlaces(await fetchPlaces())
-    } catch (err) {
-      setError(errorText(err))
-    }
-  }, [])
-
-  useEffect(() => {
-    let cancelled = false
-    fetchPlaces()
-      .then((list) => {
-        if (!cancelled) setPlaces(list)
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setError(errorText(err))
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
+  const { data, error: loadError, replace } = useLoad(fetchPlaces)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const places = data ?? []
+  const error = actionError ?? (loadError ? errorText(loadError) : null)
 
   async function run(action: () => Promise<unknown>) {
-    setError(null)
+    setActionError(null)
     try {
       await action()
-      await reload()
+      replace(await fetchPlaces())
     } catch (err) {
-      setError(errorText(err))
+      setActionError(errorText(err))
     }
   }
 

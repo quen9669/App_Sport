@@ -1,5 +1,5 @@
 // "Sources" page: connect Strava, sync Strava and Garmin, import files, see the sync journal.
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import Governance from '../components/Governance'
@@ -13,11 +13,9 @@ import {
   startGarminSync,
   startStravaSync,
   stravaConnectUrl,
-  type GarminStatus,
   type ImportResult,
-  type StravaStatus,
-  type SyncLog,
 } from '../api/client'
+import { useLoad } from '../hooks/useLoad'
 import { formatDateTime, KIND_LABELS, SOURCE_LABELS, STATUS_LABELS } from '../utils/format'
 
 // Messages for the `?strava=...` parameter added by the backend after the Strava consent page.
@@ -34,70 +32,36 @@ const REFRESH_WHILE_RUNNING_MS = 4000
 
 export default function SourcesPage() {
   const [searchParams] = useSearchParams()
-  const [strava, setStrava] = useState<StravaStatus | null>(null)
-  const [garmin, setGarmin] = useState<GarminStatus | null>(null)
-  const [logs, setLogs] = useState<SyncLog[]>([])
-  const [message, setMessage] = useState<string | null>(
+  const [actionMessage, setActionMessage] = useState<string | null>(
     STRAVA_RESULT_MESSAGES[searchParams.get('strava') ?? ''] ?? null,
   )
   const [importResult, setImportResult] = useState<ImportResult | null>(null)
   const [file, setFile] = useState<File | null>(null)
 
-  // Load the three pieces of data together. Returns them instead of storing
-  // them, so effects can decide what to do with the answer.
-  const load = useCallback(
-    () => Promise.all([fetchStravaStatus(), fetchGarminStatus(), fetchSyncLogs()]),
-    [],
+  // The three pieces of data are loaded together.
+  const { data, error, reload } = useLoad(() =>
+    Promise.all([fetchStravaStatus(), fetchGarminStatus(), fetchSyncLogs()]),
   )
-
-  // useCallback keeps the same function between renders, so the effects below
-  // don't re-run on every render.
-  const refresh = useCallback(async () => {
-    try {
-      const [stravaStatus, garminStatus, syncLogs] = await load()
-      setStrava(stravaStatus)
-      setGarmin(garminStatus)
-      setLogs(syncLogs)
-    } catch (error) {
-      setMessage(errorText(error))
-    }
-  }, [load])
-
-  // First load, when the page opens.
-  useEffect(() => {
-    let cancelled = false
-    load()
-      .then(([stravaStatus, garminStatus, syncLogs]) => {
-        if (cancelled) return
-        setStrava(stravaStatus)
-        setGarmin(garminStatus)
-        setLogs(syncLogs)
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) setMessage(errorText(error))
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [load])
+  const [strava, garmin, logs] = data ?? [null, null, []]
+  const message = actionMessage ?? (error ? errorText(error) : null)
 
   // While a sync is running, reload every few seconds to show its progress.
   const anyRunning = logs.some((log) => log.status === 'running')
   useEffect(() => {
     if (!anyRunning) return
-    const timer = window.setInterval(() => void refresh(), REFRESH_WHILE_RUNNING_MS)
+    const timer = window.setInterval(reload, REFRESH_WHILE_RUNNING_MS)
     return () => window.clearInterval(timer)
-  }, [anyRunning, refresh])
+  }, [anyRunning, reload])
 
   /** Run an action, show its message (or error), then reload the page data. */
   async function run(action: () => Promise<unknown>, success: string) {
     try {
       await action()
-      setMessage(success)
+      setActionMessage(success)
     } catch (error) {
-      setMessage(errorText(error))
+      setActionMessage(errorText(error))
     }
-    await refresh()
+    reload()
   }
 
   async function onImport(event: FormEvent) {
@@ -105,11 +69,11 @@ export default function SourcesPage() {
     if (!file) return
     try {
       setImportResult(await importHealthFile(file))
-      setMessage(null)
+      setActionMessage(null)
     } catch (error) {
-      setMessage(errorText(error))
+      setActionMessage(errorText(error))
     }
-    await refresh()
+    reload()
   }
 
   return (

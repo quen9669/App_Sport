@@ -1,6 +1,6 @@
 // "Profil" page: personal data form, weight curve, body measurements, and this
 // device (install the app, sign out).
-import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useState, type FormEvent } from 'react'
 
 import {
   errorText,
@@ -9,9 +9,9 @@ import {
   fetchProfile,
   saveBodyMetric,
   saveProfile,
-  type BodyMetric,
 } from '../api/client'
 import DeviceSection from '../components/DeviceSection'
+import { useLoad } from '../hooks/useLoad'
 import { BODY_BOUNDS, rangeError } from '../utils/bounds'
 import { formatNumber, formatShortDate, todayIso } from '../utils/format'
 import {
@@ -31,50 +31,27 @@ const PERIODS = [30, 90, 365] as const
 type Period = (typeof PERIODS)[number]
 
 export default function ProfilePage() {
-  const [form, setForm] = useState<ProfileForm | null>(null)
-  const [age, setAge] = useState<number | null>(null)
+  const profile = useLoad(fetchProfile)
+  // What the user typed; until then the form shows the saved profile.
+  const [edited, setEdited] = useState<ProfileForm | null>(null)
   const [errors, setErrors] = useState<FormErrors>({})
   const [message, setMessage] = useState<string | null>(null)
   const [period, setPeriod] = useState<Period>(90)
-  const [metrics, setMetrics] = useState<BodyMetric[]>([])
+  // A failed metrics load is silent: the profile error already says the backend is down.
+  const { data: loadedMetrics, replace: setMetrics } = useLoad(
+    () => fetchBodyMetrics(period),
+    [period],
+  )
+  const metrics = loadedMetrics ?? []
   const [entry, setEntry] = useState({ weight: '', fat: '', waist: '' })
   const [entryError, setEntryError] = useState<string | null>(null)
 
-  const loadMetrics = useCallback(() => fetchBodyMetrics(period), [period])
-
-  useEffect(() => {
-    let cancelled = false
-    fetchProfile()
-      .then((profile) => {
-        if (!cancelled) {
-          setForm(toForm(profile))
-          setAge(profile.age)
-        }
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setMessage(errorText(err))
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  useEffect(() => {
-    let cancelled = false
-    loadMetrics()
-      .then((data) => {
-        if (!cancelled) setMetrics(data)
-      })
-      .catch(() => {
-        // The profile error message already says the backend is down.
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [loadMetrics])
+  const form = edited ?? (profile.data ? toForm(profile.data) : null)
+  const age = profile.data?.age ?? null
+  const shownMessage = message ?? (profile.error ? errorText(profile.error) : null)
 
   function update(field: keyof ProfileForm, value: string) {
-    setForm((current) => (current ? { ...current, [field]: value } : current))
+    if (form) setEdited({ ...form, [field]: value })
   }
 
   async function submitProfile(event: FormEvent) {
@@ -86,8 +63,8 @@ export default function ProfilePage() {
     if (Object.keys(found).length > 0) return
     try {
       const saved = await saveProfile(toInput(form))
-      setForm(toForm(saved))
-      setAge(saved.age)
+      profile.replace(saved)
+      setEdited(null)
       setMessage('Profil enregistré.')
     } catch (err) {
       setMessage(errorText(err))
@@ -113,7 +90,7 @@ export default function ProfilePage() {
         waist_cm: waist,
       })
       setEntry({ weight: '', fat: '', waist: '' })
-      setMetrics(await loadMetrics())
+      setMetrics(await fetchBodyMetrics(period))
     } catch (err) {
       setEntryError(errorText(err))
     }
@@ -122,7 +99,7 @@ export default function ProfilePage() {
   async function removeMetric(id: number) {
     try {
       await deleteBodyMetric(id)
-      setMetrics(await loadMetrics())
+      setMetrics(await fetchBodyMetrics(period))
     } catch (err) {
       setEntryError(errorText(err))
     }
@@ -310,7 +287,7 @@ export default function ProfilePage() {
             <button type="submit">Enregistrer le profil</button>
           </form>
         )}
-        {message && <p role="status">{message}</p>}
+        {shownMessage && <p role="status">{shownMessage}</p>}
       </section>
 
       <DeviceSection />

@@ -1,7 +1,7 @@
 // Detail of one activity: key numbers, the route on a map, and the altitude,
 // pace and heart-rate charts. Moving a finger on a chart moves a dot on the map.
 // Sessions without GPS show their place (a gym), which can be changed here.
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import {
@@ -10,8 +10,8 @@ import {
   fetchPlaces,
   setActivityPlace,
   type ActivityDetail,
-  type Place,
 } from '../api/client'
+import { useLoad } from '../hooks/useLoad'
 import {
   formatKm,
   positionAt,
@@ -28,25 +28,18 @@ const DetailCharts = lazy(() => import('../components/DetailCharts'))
 
 export default function ActivityPage() {
   const id = Number(useParams().id)
-  const [activity, setActivity] = useState<ActivityDetail | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const {
+    data: activity,
+    error: loadError,
+    replace: setActivity,
+  } = useLoad(() => fetchActivity(id), [id])
   const [active, setActive] = useState<number | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    fetchActivity(id)
-      .then((data) => {
-        if (!cancelled) setActivity(data)
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return
-        const missing = err instanceof ApiError && err.status === 404
-        setError(missing ? 'Cette activité n’existe pas.' : 'Impossible de charger l’activité.')
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [id])
+  const missing = loadError instanceof ApiError && loadError.status === 404
+  const error = loadError
+    ? missing
+      ? 'Cette activité n’existe pas.'
+      : 'Impossible de charger l’activité.'
+    : null
 
   const rows = useMemo(
     () => (activity ? seriesRows(activity.series, activity.sport) : []),
@@ -150,29 +143,17 @@ function PlaceChoice({
   activity: ActivityDetail
   onChange: (updated: ActivityDetail) => void
 }) {
-  const [places, setPlaces] = useState<Place[]>([])
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    fetchPlaces()
-      .then((list) => {
-        if (!cancelled) setPlaces(list)
-      })
-      .catch(() => {
-        if (!cancelled) setError('Impossible de charger tes lieux.')
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
+  const { data: loadedPlaces, error: loadError } = useLoad(fetchPlaces)
+  const places = loadedPlaces ?? []
+  const [actionError, setActionError] = useState<string | null>(null)
+  const error = actionError ?? (loadError ? 'Impossible de charger tes lieux.' : null)
 
   async function choose(value: string) {
-    setError(null)
+    setActionError(null)
     try {
       onChange(await setActivityPlace(activity.id, value === '' ? null : Number(value)))
     } catch {
-      setError('Le lieu n’a pas pu être enregistré.')
+      setActionError('Le lieu n’a pas pu être enregistré.')
     }
   }
 

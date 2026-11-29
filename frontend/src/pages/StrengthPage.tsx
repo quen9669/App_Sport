@@ -12,6 +12,7 @@ import {
   type Exercise,
   type StrengthSession,
 } from '../api/client'
+import { useLoad } from '../hooks/useLoad'
 import { rangeError, STRENGTH_BOUNDS } from '../utils/bounds'
 import { formatDateTime } from '../utils/format'
 import {
@@ -41,8 +42,12 @@ function groupByMuscle(exercises: Exercise[]): [string, Exercise[]][] {
 const parse = (value: string) => Number(value.replace(',', '.'))
 
 export default function StrengthPage() {
-  const [exercises, setExercises] = useState<Exercise[]>([])
-  const [sessions, setSessions] = useState<StrengthSession[]>([])
+  const {
+    data,
+    error: loadError,
+    reload,
+  } = useLoad(() => Promise.all([fetchExercises(), fetchStrengthSessions()]))
+  const [exercises, sessions] = data ?? [[], []]
   // useState(function): read localStorage once, on the first render only.
   const [draft, setDraft] = useState<Draft | null>(() => loadDraft())
   const [choice, setChoice] = useState('')
@@ -52,29 +57,13 @@ export default function StrengthPage() {
   const [rpe, setRpe] = useState('')
   const [duration, setDuration] = useState('') // empty = time since the first set
   const [notes, setNotes] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [actionError, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
 
   // Keep the browser copy of the draft in sync with every change.
   useEffect(() => saveDraft(draft), [draft])
 
-  useEffect(() => {
-    let cancelled = false
-    Promise.all([fetchExercises(), fetchStrengthSessions()])
-      .then(([catalogue, recent]) => {
-        if (!cancelled) {
-          setExercises(catalogue)
-          setSessions(recent)
-        }
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setError(errorText(err))
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
+  const error = actionError ?? (loadError ? errorText(loadError) : null)
   const exerciseName = choice === OTHER ? customName.trim() : choice
 
   function pick(value: string) {
@@ -127,9 +116,7 @@ export default function StrengthPage() {
       setDuration('')
       setNotes('')
       setMessage('Séance enregistrée. Bravo !')
-      const [catalogue, recent] = await Promise.all([fetchExercises(), fetchStrengthSessions()])
-      setExercises(catalogue)
-      setSessions(recent)
+      reload()
     } catch (err) {
       setError(errorText(err))
     }
@@ -138,7 +125,7 @@ export default function StrengthPage() {
   async function remove(id: number) {
     try {
       await deleteStrengthSession(id)
-      setSessions(await fetchStrengthSessions())
+      reload()
     } catch (err) {
       setError(errorText(err))
     }
