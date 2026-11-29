@@ -60,7 +60,7 @@ export function shownDistance(row: { sport: SportGroup; distance_m: number | nul
 }
 
 /**
- * The colour behind a CSS variable, e.g. "--series-1" -> "#2a78d6" (a charter token).
+ * The colour behind a CSS variable, e.g. "--series-1" -> "#2a78d6".
  * Leaflet draws on a canvas, which does not understand `var(--x)`.
  */
 export function cssColor(variable: string): string {
