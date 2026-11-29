@@ -51,7 +51,7 @@ Use an existing Chromium for E2E: `PLAYWRIGHT_CHROMIUM_PATH=/path/to/chrome make
 - Code, identifiers, comments and commits in **English**; UI text and coach answers in **French**.
 - Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `build:`, `ci:`), one per logical step.
 - One branch and one PR per phase; CI must be green before merging.
-- Backend layers: `app/api` (thin routes) → `app/services` (logic) → `app/repositories` (DB access);
+- Backend layers: `app/api` (thin routes: no `select()` or ORM calls; a plain repository read/CRUD call is fine, anything with logic goes in a service) → `app/services` (logic) → `app/repositories` (DB access);
   `app/integrations/<source>` holds external API clients (HTTP only, no DB).
 - DB: SI units, UTC datetimes (`UTCDateTime`), upserts keyed on `(source, external_id)` for idempotency,
   raw API JSON kept in `raw_payload`. Every model change needs a migration (`tests/test_migrations.py`).
@@ -206,7 +206,7 @@ waits for the next 15-min window, stops the run as `partial` near the daily limi
 - Settings: `OMNIROUTE_API_KEY` (from the vault; empty = coach disabled, screen explains it),
   `OMNIROUTE_BASE_URL`, prices per million tokens. OmniRoute refuses a request without a model,
   so the app sends `auto` by default (`COACH_MODEL` / `COACH_LIGHT_MODEL` in the vault override it).
-- Routes in `api/coach.py`; the answer is SSE (`text` / `tool` / `done` / `error`) with its own DB
+- Routes in the package `api/coach/` (`budget`, `conversations`, `plans`, `memories`); the answer is SSE (`text` / `tool` / `done` / `error`) with its own DB
   session. Tests use `tests/fixtures/fake_llm.py`. Page `CoachPage` (`/coach`), answers rendered by
   `CoachText` (mini-Markdown built from React elements, never raw HTML).
 
@@ -230,7 +230,7 @@ waits for the next 15-min window, stops the run as `partial` near the daily limi
 
 ## Longévité tab (owner's request)
 
-- Santé › Bilan longévité (`/sante/longevite`, `LongevitySection`): `services/longevity.py` computes, read-only,
+- Santé › Bilan longévité (`/sante/longevite`, `LongevitySection`): `services/longevity/` (a package: `model`, `helpers`, `indicators`, `smoke_free`) computes, read-only,
   one indicator per lever (intensity minutes and strength sessions: last 4 COMPLETE weeks; steps,
   sleep, resting HR: last 30 days; VO2max, weight, BMI: latest vs 3 months ago), each with a
   `status` against a public reference (WHO 150 min and 2 strength days, 7-9 h of sleep, 8,000

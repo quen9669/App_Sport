@@ -17,13 +17,11 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
-from app.db.models import Activity
 from app.db.session import get_db
-from app.repositories.activities import not_duplicate
+from app.repositories.activities import count_visible_activities
 from app.services.goals import streak, weeks_history
 from app.services.monitoring import Status, monitoring
 from app.services.weeks import current_week
@@ -124,11 +122,6 @@ def read_health(
 def read_vitrine(
     db: Session = Depends(get_db), settings: Settings = Depends(get_settings)
 ) -> VitrineOut:
-    sessions = db.scalar(
-        select(func.count())
-        .select_from(Activity)
-        .where(not_duplicate(), Activity.hidden.is_(False))
-    )
     current = current_week(settings.app_timezone)
     history = weeks_history(db, current, 52, settings.app_timezone)
     return VitrineOut(
@@ -138,7 +131,7 @@ def read_vitrine(
         etape=STEP,
         etape_libelle=STEP_LABEL,
         chiffres=[
-            Figure(libelle="Séances synchronisées", valeur=int(sessions or 0)),
+            Figure(libelle="Séances synchronisées", valeur=count_visible_activities(db)),
             Figure(
                 libelle="Semaines d'objectifs réussies d'affilée", valeur=streak(history, current)
             ),

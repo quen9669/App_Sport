@@ -1,5 +1,9 @@
 // Display and input helpers for the race page: race times, paces, zone names.
 import type { Feasibility, PaceZoneKey } from '../api/race'
+import { formatNumber } from './format'
+
+/** A VDOT (running form number) with one decimal. */
+export const vdotText = (value: number) => formatNumber(value, 1)
 
 /** Race clock: "49:12" under an hour, "1:31:35" above (rounded to the second). */
 export function formatRaceTime(seconds: number): string {
