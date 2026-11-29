@@ -10,9 +10,6 @@ export interface HistorySeries {
 
 export type HistoryRow = { week: string; label: string } & Record<string, number | string>
 
-/** ISO week "2026-W42" -> "S42" ("semaine 42"), short enough for a phone axis. */
-export const shortWeek = (week: string) => `S${week.slice(-2)}`
-
 /**
  * One series per goal that appears in the history, ordered by goal id so a
  * goal keeps the same color whatever the period shown. Values are the
@@ -33,7 +30,10 @@ export function historyRows(history: GoalHistory): { rows: HistoryRow[]; series:
   }
   const series = [...seriesById.values()].sort((a, b) => a.goalId - b.goalId)
   const rows = history.weeks.map((week) => {
-    const row: HistoryRow = { week: week.week, label: shortWeek(week.week) }
+    const row: HistoryRow = {
+      week: week.week, // ISO week "2026-W42" -> "S42" ("semaine 42"), short enough for a phone axis.
+      label: `S${week.week.slice(-2)}`,
+    }
     for (const goal of week.goals) {
       row[`g${goal.goal_id}`] = Math.round((goal.done / goal.target) * 100)
     }
