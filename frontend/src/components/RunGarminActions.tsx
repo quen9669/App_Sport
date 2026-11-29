@@ -7,7 +7,7 @@ import {
   removeSessionFromGarmin,
   sendSessionToGarmin,
   updateSessionWorkout,
-} from '../api/client'
+} from '../api/coach'
 import { formatShortDate, todayIso } from '../utils/format'
 import WorkoutEditor from './WorkoutEditor'
 

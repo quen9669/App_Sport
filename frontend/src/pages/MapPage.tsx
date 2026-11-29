@@ -9,7 +9,7 @@ import {
   type Bounds,
   type MapRoutes,
   type SportGroup,
-} from '../api/client'
+} from '../api/activities'
 import ActivityTable from '../components/ActivityTable'
 import type { MapMode } from '../components/RoutesMap'
 import { PERIOD_CHOICES, SPORT_LABELS } from '../utils/activity'

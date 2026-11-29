@@ -3,7 +3,7 @@
 // sleep, recovery (resting HR, HRV, training load), activity (intensity
 // minutes, steps, floors), weight, the smoke-free counters and the long-term
 // overview (Longévité).
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import {
@@ -16,7 +16,8 @@ import {
   type IntensityMinutes,
   type StepsAndFloors,
   type TrainingLoad,
-} from '../api/client'
+} from '../api/health'
+import { useLoadWhen } from '../hooks/useLoad'
 import { CalcSource } from '../components/Governance'
 import LongevitySection from '../components/LongevitySection'
 import SmokeFreeSection from '../components/SmokeFreeSection'
@@ -82,12 +83,6 @@ function Chart(props: {
 export default function HealthPage({ section = 'resume' }: { section?: HealthSection }) {
   // The summary looks at the last week; the other tabs start on a month.
   const [period, setPeriod] = useState<Period>(section === 'resume' ? 7 : 30)
-  const [metrics, setMetrics] = useState<HealthMetrics | null>(null)
-  const [load, setLoad] = useState<TrainingLoad | null>(null)
-  const [intensity, setIntensity] = useState<IntensityMinutes | null>(null)
-  const [steps, setSteps] = useState<StepsAndFloors | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
   // Each tab only asks the backend for what it shows.
   const needs = {
     // These two tabs load their own data.
@@ -97,51 +92,27 @@ export default function HealthPage({ section = 'resume' }: { section?: HealthSec
     steps: section === 'resume' || section === 'activite',
   }
 
-  useEffect(() => {
-    if (!needs.metrics) return
-    let cancelled = false
-    fetchHealthMetrics(period)
-      .then((data) => {
-        if (!cancelled) setMetrics(data)
-      })
-      .catch(() => {
-        if (!cancelled) setError('Impossible de charger les données de santé.')
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [period, needs.metrics])
-
-  useEffect(() => {
-    let cancelled = false
-    if (needs.load)
-      fetchTrainingLoad()
-        .then((data) => {
-          if (!cancelled) setLoad(data)
-        })
-        .catch(() => {
-          if (!cancelled) setError('Impossible de charger la charge d’entraînement.')
-        })
-    if (needs.intensity)
-      fetchIntensityMinutes()
-        .then((data) => {
-          if (!cancelled) setIntensity(data)
-        })
-        .catch(() => {
-          if (!cancelled) setError('Impossible de charger les minutes d’intensité.')
-        })
-    if (needs.steps)
-      fetchStepsAndFloors()
-        .then((data) => {
-          if (!cancelled) setSteps(data)
-        })
-        .catch(() => {
-          if (!cancelled) setError('Impossible de charger les pas et les étages.')
-        })
-    return () => {
-      cancelled = true
-    }
-  }, [needs.load, needs.intensity, needs.steps])
+  const { data: metrics, error: metricsError } = useLoadWhen(
+    needs.metrics,
+    () => fetchHealthMetrics(period),
+    [period],
+  )
+  const { data: load, error: loadError } = useLoadWhen(needs.load, fetchTrainingLoad)
+  const { data: intensity, error: intensityError } = useLoadWhen(
+    needs.intensity,
+    fetchIntensityMinutes,
+  )
+  const { data: steps, error: stepsError } = useLoadWhen(needs.steps, fetchStepsAndFloors)
+  // The first failed load names itself.
+  const error =
+    (
+      [
+        [metricsError, 'Impossible de charger les données de santé.'],
+        [loadError, 'Impossible de charger la charge d’entraînement.'],
+        [intensityError, 'Impossible de charger les minutes d’intensité.'],
+        [stepsError, 'Impossible de charger les pas et les étages.'],
+      ] as const
+    ).find(([failure]) => failure)?.[1] ?? null
 
   const days = metrics?.days ?? []
 

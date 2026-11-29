@@ -4,7 +4,7 @@
 // is down this page is down too, so a button opens the Grafana dashboard.
 import { useCallback, useEffect, useState } from 'react'
 
-import { fetchMonitoring, type Monitoring, type MonitoringStatus } from '../api/client'
+import { fetchMonitoring, type Monitoring, type MonitoringStatus } from '../api/system'
 import { formatDateTime, SOURCE_LABELS } from '../utils/format'
 import { formatAgo, formatBytes, MONITORING_LABELS } from '../utils/monitoring'
 

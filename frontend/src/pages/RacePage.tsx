@@ -5,8 +5,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { errorText } from '../api/http'
 import {
-  errorText,
   deleteRaceTarget,
   fetchRace,
   type Race,
@@ -15,7 +15,7 @@ import {
   type RaceTargetInput,
   saveRaceTarget,
   setRunExcluded,
-} from '../api/client'
+} from '../api/race'
 import { useLoad } from '../hooks/useLoad'
 import { CalcSource } from '../components/Governance'
 import { formatKm } from '../utils/activity'

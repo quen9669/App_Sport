@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { Monitoring } from '../api/client'
+import type { Monitoring } from '../api/system'
 import { fakeBackend } from '../test/fakeBackend'
 import { formatAgo, formatBytes } from '../utils/monitoring'
 import MonitoringPage from './MonitoringPage'

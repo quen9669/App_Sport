@@ -3,13 +3,9 @@
 // as a table of dots (a bigger dot = a longer activity), one colour per sport.
 import { Picto } from '@quen9669/lignes/ui'
 import type { CSSProperties } from 'react'
-import { useEffect, useState } from 'react'
 
-import {
-  fetchActivityCalendar,
-  type ActivityCalendar as Calendar,
-  type CalendarActivity,
-} from '../api/client'
+import { fetchActivityCalendar, type CalendarActivity } from '../api/activities'
+import { useLoad } from '../hooks/useLoad'
 import { SPORT_LABELS, SPORT_PICTOS, sportColorVar } from '../utils/activity'
 import { formatDuration } from '../utils/format'
 
@@ -36,21 +32,8 @@ const weekLabel = new Intl.DateTimeFormat('fr-FR', {
 })
 
 export default function ActivityCalendar() {
-  const [calendar, setCalendar] = useState<Calendar | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    fetchActivityCalendar()
-      .then((data) => {
-        if (!cancelled) setCalendar(data)
-      })
-      .catch(() => {
-        // Not essential: the card is simply not shown.
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
+  // Not essential: when the load fails the card is simply not shown.
+  const { data: calendar } = useLoad(fetchActivityCalendar)
 
   if (!calendar) return null
   const byDay = new Map<string, CalendarActivity[]>()

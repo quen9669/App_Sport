@@ -5,13 +5,13 @@
 import { useState } from 'react'
 
 import {
-  errorText,
   deleteCigaretteDay,
   fetchSmoking,
   saveCigaretteDay,
   saveQuitDate,
   type Smoking,
-} from '../api/client'
+} from '../api/health'
+import { errorText } from '../api/http'
 import { useLoad } from '../hooks/useLoad'
 import { CIGARETTE_BOUNDS, rangeError } from '../utils/bounds'
 import { formatNumber, formatShortDate, todayIso } from '../utils/format'

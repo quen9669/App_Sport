@@ -1,7 +1,7 @@
 // How the steps of a run are written on screen, e.g. "6 × 800 m · 3:55-4:05 /km
 // (fractionné) · récup 2 min". Paces come from the backend (`pace_targets`): the
 // screen never computes them, so the watch and the page always agree.
-import type { PaceKey, PaceRange, RunWorkout, WorkoutStep } from '../api/client'
+import type { PaceKey, PaceRange, RunWorkout, WorkoutStep } from '../api/coach'
 import { formatPace } from './race'
 
 export type PaceTargets = Partial<Record<PaceKey, PaceRange>>

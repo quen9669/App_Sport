@@ -1,5 +1,5 @@
 // Helpers of the Santé page: chart points, averages and plain-French wording.
-import type { HealthDay } from '../api/client'
+import type { HealthDay } from '../api/health'
 
 export interface TrendPoint {
   date: string // "2026-10-18"

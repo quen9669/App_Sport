@@ -32,3 +32,12 @@ export function useLoad<T>(fetcher: () => Promise<T>, deps: DependencyList = [])
   }, [])
   return { data, error, reload, replace, setData }
 }
+
+/** Like `useLoad`, but only calls the backend while `needed` is true (e.g. a tab that shows the data). */
+export function useLoadWhen<T>(
+  needed: boolean,
+  fetcher: () => Promise<T>,
+  deps: DependencyList = [],
+) {
+  return useLoad<T | null>(() => (needed ? fetcher() : Promise.resolve(null)), [needed, ...deps])
+}

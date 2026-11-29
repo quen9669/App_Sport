@@ -1,26 +1,26 @@
 // "Ma semaine" (home page of the Entraînement folder): the week's goal rings,
 // its numbers in tiles, today's session of the plan, the week's sessions and the
 // quick weigh-in.
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import {
-  ApiError,
-  fetchHealth,
-  fetchTrainingLoad,
   fetchWeekProgress,
   setActivityCategory,
   setActivityHidden,
   type Category,
-  type TrainingLoad,
   type WeekActivity,
   type WeekProgress,
-} from '../api/client'
+} from '../api/goals'
+import { fetchTrainingLoad } from '../api/health'
+import { ApiError } from '../api/http'
+import { fetchHealth } from '../api/system'
 import ActivityCalendar from '../components/ActivityCalendar'
 import ActivityTable from '../components/ActivityTable'
 import GoalRing from '../components/GoalRing'
 import QuickWeight from '../components/QuickWeight'
 import TodayPlan from '../components/TodayPlan'
+import { useLoad } from '../hooks/useLoad'
 import {
   CATEGORY_LABELS,
   formatDayTime,
@@ -30,63 +30,29 @@ import {
 } from '../utils/format'
 import { weekTotals } from '../utils/week'
 
-/** The backend check: only a failure is shown (a banner), success stays quiet. */
-type BackendStatus = 'loading' | 'ok' | 'error'
-
 const CATEGORIES: Category[] = ['strength', 'cardio', 'transport', 'other']
 
 export default function HomePage() {
-  const [status, setStatus] = useState<BackendStatus>('loading')
   // undefined = current week; otherwise an ISO week such as "2026-W41".
   const [week, setWeek] = useState<string | undefined>(undefined)
-  const [progress, setProgress] = useState<WeekProgress | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [load, setLoad] = useState<TrainingLoad | null>(null)
+  const [actionError, setError] = useState<string | null>(null)
 
-  // useEffect runs after the first render: the right place to call the API.
-  useEffect(() => {
-    // If the component disappears before the answer arrives, ignore the answer
-    // (otherwise React would try to update a component that no longer exists).
-    let cancelled = false
-    fetchHealth()
-      .then(() => {
-        if (!cancelled) setStatus('ok')
-      })
-      .catch(() => {
-        if (!cancelled) setStatus('error')
-      })
-    // The training load of the last weeks, for the "Charge" tile.
-    fetchTrainingLoad()
-      .then((data) => {
-        if (!cancelled) setLoad(data)
-      })
-      .catch(() => {
-        // Not essential: the tile shows "–".
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  const loadWeek = useCallback(() => fetchWeekProgress(week), [week])
-
+  // The backend check: only a failure is shown (a banner), success stays quiet.
+  const { error: healthError } = useLoad(fetchHealth)
+  // The training load of the last weeks, for the "Charge" tile (not essential: "–" without it).
+  const { data: load } = useLoad(fetchTrainingLoad)
   // Reload the week whenever the selected week changes.
-  useEffect(() => {
-    let cancelled = false
-    loadWeek()
-      .then((data) => {
-        if (!cancelled) {
-          setProgress(data)
-          setError(null)
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setError('Impossible de charger la semaine.')
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [loadWeek])
+  const {
+    data: progress,
+    error: weekError,
+    replace: setProgress,
+  } = useLoad(() => fetchWeekProgress(week), [week])
+  const error = actionError ?? (weekError ? 'Impossible de charger la semaine.' : null)
+
+  function goToWeek(target: string | undefined) {
+    setError(null) // an old action error belongs to the week it happened in
+    setWeek(target)
+  }
 
   async function changeCategory(activity: WeekActivity, category: Category) {
     try {
@@ -95,7 +61,8 @@ export default function HomePage() {
         activity.id,
         category === activity.automatic_category ? null : category,
       )
-      setProgress(await loadWeek())
+      setProgress(await fetchWeekProgress(week))
+      setError(null)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Le backend ne répond pas.')
     }
@@ -104,7 +71,8 @@ export default function HomePage() {
   async function toggleHidden(activity: WeekActivity) {
     try {
       await setActivityHidden(activity.id, !activity.hidden)
-      setProgress(await loadWeek())
+      setProgress(await fetchWeekProgress(week))
+      setError(null)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Le backend ne répond pas.')
     }
@@ -116,7 +84,7 @@ export default function HomePage() {
   return (
     <>
       <h1>Ma semaine</h1>
-      {status === 'error' && (
+      {healthError && (
         <p className="banner banner--error" role="alert">
           Backend injoignable : vérifie que l’app tourne sur le PC.
         </p>
@@ -129,7 +97,7 @@ export default function HomePage() {
             className="secondary"
             aria-label="Semaine précédente"
             disabled={!progress}
-            onClick={() => setWeek(progress?.previous_week)}
+            onClick={() => goToWeek(progress?.previous_week)}
           >
             ‹
           </button>
@@ -143,7 +111,7 @@ export default function HomePage() {
             className="secondary"
             aria-label="Semaine suivante"
             disabled={!progress}
-            onClick={() => setWeek(progress?.next_week)}
+            onClick={() => goToWeek(progress?.next_week)}
           >
             ›
           </button>

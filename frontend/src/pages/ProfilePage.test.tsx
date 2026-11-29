@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { Profile } from '../api/client'
+import type { Profile } from '../api/profile'
 import { fakeBackend } from '../test/fakeBackend'
 import ProfilePage from './ProfilePage'
 

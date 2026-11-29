@@ -11,7 +11,7 @@ import type {
   Smoking,
   StepsAndFloors,
   TrainingLoad,
-} from '../api/client'
+} from '../api/health'
 import type { HealthSection } from '../navigation'
 import { fakeBackend } from '../test/fakeBackend'
 import HealthPage from './HealthPage'

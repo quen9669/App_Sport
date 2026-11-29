@@ -2,7 +2,7 @@
 // that opens "Mon plan". Without a plan, a link to ask the coach for one.
 import { Link } from 'react-router-dom'
 
-import { fetchCurrentPlans } from '../api/client'
+import { fetchCurrentPlans } from '../api/coach'
 import { useLoad } from '../hooks/useLoad'
 import { todayIso } from '../utils/format'
 

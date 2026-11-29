@@ -2,7 +2,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { Place } from '../api/client'
+import type { Place } from '../api/activities'
 import { fakeBackend } from '../test/fakeBackend'
 import PlacesPage from './PlacesPage'
 

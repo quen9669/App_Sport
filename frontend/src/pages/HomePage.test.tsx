@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { WeekProgress } from '../api/client'
+import type { WeekProgress } from '../api/goals'
 import { fakeBackend } from '../test/fakeBackend'
 import HomePage from './HomePage'
 

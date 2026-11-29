@@ -57,7 +57,7 @@ Use an existing Chromium for E2E: `PLAYWRIGHT_CHROMIUM_PATH=/path/to/chrome make
   raw API JSON kept in `raw_payload`. Every model change needs a migration (`tests/test_migrations.py`).
 - External APIs are never called in tests: use `respx` and the fakes in `tests/fixtures/`.
 - Injected `now`/`sleep` callables keep time-dependent code (quotas, token expiry) testable.
-- All routes under `/api`. Response shapes are Pydantic models; frontend mirrors them in `src/api/`.
+- All routes under `/api`. Response shapes are Pydantic models; frontend mirrors them in `src/api/<domain>.ts` (shared plumbing in `http.ts`). Screens load data with `useLoad` / `useLoadWhen` (`src/hooks/useLoad.ts`), never a hand-written `useEffect` + `cancelled`.
 - Settings only via `app.config.get_settings()`; never read `os.environ` directly.
 - Timezone `Europe/Luxembourg`, metric units; store datetimes in UTC.
 

@@ -1,7 +1,8 @@
 // "Cet appareil" on the Profil page (phase 6): install the app, and sign out.
 import { useEffect, useState } from 'react'
 
-import { AUTH_REQUIRED_EVENT, fetchAuthStatus, logout } from '../api/client'
+import { AUTH_REQUIRED_EVENT } from '../api/http'
+import { fetchAuthStatus, logout } from '../api/system'
 import { useLoad } from '../hooks/useLoad'
 import { canInstall, isInstalled, onInstallChange, promptInstall } from '../pwa/install'
 import { clearOfflineData } from '../pwa/offlineData'

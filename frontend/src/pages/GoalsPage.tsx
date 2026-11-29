@@ -2,7 +2,6 @@
 import { lazy, Suspense, useState, type FormEvent } from 'react'
 
 import {
-  errorText,
   createGoal,
   deleteGoal,
   fetchGoalHistory,
@@ -11,7 +10,8 @@ import {
   type GoalInput,
   type GoalKind,
   type GoalSport,
-} from '../api/client'
+} from '../api/goals'
+import { errorText } from '../api/http'
 import { useLoad } from '../hooks/useLoad'
 import { GOAL_TARGET_BOUNDS, rangeError } from '../utils/bounds'
 import { formatNumber, GOAL_KIND_LABELS, GOAL_UNITS, goalTitle } from '../utils/format'

@@ -1,5 +1,5 @@
 // A progress ring for one goal: "2 / 3" in the middle, the circle fills up.
-import type { GoalProgress } from '../api/client'
+import type { GoalProgress } from '../api/goals'
 import { formatNumber, GOAL_UNITS, goalTitle } from '../utils/format'
 
 const SIZE = 96

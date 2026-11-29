@@ -1,7 +1,7 @@
 // Texts and small calculations of the Longévité tab. The backend sends numbers
 // and codes ("met", "established"); every French word lives here, so the
 // wording can change without touching the API.
-import type { LongevityEvidence, LongevityIndicator, LongevityStatus } from '../api/client'
+import type { LongevityEvidence, LongevityIndicator, LongevityStatus } from '../api/health'
 import { formatNumber } from './format'
 
 export interface IndicatorText {

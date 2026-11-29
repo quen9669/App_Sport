@@ -1,16 +1,10 @@
 // "Ce que le coach retient": the durable facts the coach gets with every
 // question. The coach can only propose one; FRANKS accepts, corrects or
 // removes it, and can add his own.
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
-import {
-  addMemory,
-  type CoachMemory,
-  type CoachName,
-  deleteMemory,
-  fetchMemories,
-  updateMemory,
-} from '../api/client'
+import { addMemory, type CoachName, deleteMemory, fetchMemories, updateMemory } from '../api/coach'
+import { useLoad } from '../hooks/useLoad'
 
 interface Props {
   coach: CoachName
@@ -18,31 +12,23 @@ interface Props {
 }
 
 export default function CoachMemories({ coach, refreshKey }: Props) {
-  const [memories, setMemories] = useState<CoachMemory[]>([])
   const [draft, setDraft] = useState('')
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    fetchMemories(coach)
-      .then((list) => {
-        if (!cancelled) setMemories(list)
-      })
-      .catch(() => {
-        if (!cancelled) setError('Impossible de charger la mémoire du coach.')
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [coach, refreshKey])
+  const [actionError, setActionError] = useState<string | null>(null)
+  const {
+    data,
+    error: loadError,
+    replace,
+  } = useLoad(() => fetchMemories(coach), [coach, refreshKey])
+  const memories = data ?? []
+  const error = actionError ?? (loadError ? 'Impossible de charger la mémoire du coach.' : null)
 
   async function act(action: () => Promise<unknown>) {
-    setError(null)
+    setActionError(null)
     try {
       await action()
-      setMemories(await fetchMemories(coach))
+      replace(await fetchMemories(coach))
     } catch {
-      setError('La modification n’a pas pu être enregistrée.')
+      setActionError('La modification n’a pas pu être enregistrée.')
     }
   }
 

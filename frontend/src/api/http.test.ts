@@ -2,7 +2,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { fakeBackend, json } from '../test/fakeBackend'
-import { AUTH_REQUIRED_EVENT, fetchGoals, OFFLINE_MESSAGE, saveCigaretteDay } from './client'
+import { fetchGoals } from './goals'
+import { saveCigaretteDay } from './health'
+import { AUTH_REQUIRED_EVENT, OFFLINE_MESSAGE } from './http'
 
 afterEach(() => {
   vi.unstubAllGlobals()

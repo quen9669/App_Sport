@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { CoachPlan } from '../api/client'
+import type { CoachPlan } from '../api/coach'
 import { fakeBackend } from '../test/fakeBackend'
 import WeekPlanSection from './WeekPlanSection'
 

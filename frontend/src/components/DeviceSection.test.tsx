@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { AUTH_REQUIRED_EVENT } from '../api/client'
+import { AUTH_REQUIRED_EVENT } from '../api/http'
 import { captureInstallPrompt } from '../pwa/install'
 import { fakeBackend } from '../test/fakeBackend'
 import DeviceSection from './DeviceSection'

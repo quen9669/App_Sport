@@ -2,7 +2,8 @@
 // The field starts at the last weigh-in, which is usually within a few hundred grams.
 import { useState } from 'react'
 
-import { ApiError, fetchBodyMetrics, saveBodyMetric } from '../api/client'
+import { ApiError } from '../api/http'
+import { fetchBodyMetrics, saveBodyMetric } from '../api/profile'
 import { BODY_BOUNDS, rangeError } from '../utils/bounds'
 import { formatNumber, todayIso } from '../utils/format'
 

@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 import { Picto } from '@quen9669/lignes/ui'
 import { Link } from 'react-router-dom'
 
-import type { ActivityRow } from '../api/client'
+import type { ActivityRow } from '../api/activities'
 import {
   countryName,
   flagEmoji,

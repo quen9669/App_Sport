@@ -3,7 +3,7 @@
 // Built from React elements only: the texts come from the model.
 import type { ReactNode } from 'react'
 
-import type { CoachPlan, PlanSessionKind } from '../api/client'
+import type { CoachPlan, PlanSessionKind } from '../api/coach'
 import { formatShortDate } from '../utils/format'
 import { type PaceTargets, workoutLines } from '../utils/workout'
 

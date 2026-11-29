@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 
-import { lastOnline } from '../api/client'
+import { lastOnline } from '../api/http'
 import { formatDayTime } from '../utils/format'
 
 export default function AppBanners() {

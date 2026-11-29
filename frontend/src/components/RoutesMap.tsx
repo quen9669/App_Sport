@@ -19,7 +19,7 @@ import {
 } from 'react-leaflet'
 import { Link } from 'react-router-dom'
 
-import type { Bounds, MapPlace, MapPoint, MapRoute } from '../api/client'
+import type { Bounds, MapPlace, MapPoint, MapRoute } from '../api/activities'
 import {
   cssColor,
   decodePolyline,

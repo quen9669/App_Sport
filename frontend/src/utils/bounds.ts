@@ -1,7 +1,7 @@
 // Validation bounds, identical to the backend's (backend/app/api/profile.py and goals.py).
 // Checking them here shows the error at once; the backend checks them again anyway.
 
-import type { GoalKind } from '../api/client'
+import type { GoalKind } from '../api/goals'
 
 export interface Range {
   min: number
