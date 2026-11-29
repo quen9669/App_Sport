@@ -5,14 +5,14 @@
 import { useState, type FormEvent } from 'react'
 
 import {
-  errorText,
   createPlace,
   deletePlace,
   fetchPlaces,
   updatePlace,
   type Place,
   type PlaceRole,
-} from '../api/client'
+} from '../api/activities'
+import { errorText } from '../api/http'
 import { useLoad } from '../hooks/useLoad'
 import { parseCoordinates } from '../utils/activity'
 

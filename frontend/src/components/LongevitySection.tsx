@@ -5,7 +5,7 @@
 import { BadgeLigne } from '@quen9669/lignes/ui'
 import { Link } from 'react-router-dom'
 
-import { fetchLongevity, type Longevity, type LongevityIndicator } from '../api/client'
+import { fetchLongevity, type Longevity, type LongevityIndicator } from '../api/health'
 import { useLoad } from '../hooks/useLoad'
 import { formatNumber, formatShortDate } from '../utils/format'
 import {

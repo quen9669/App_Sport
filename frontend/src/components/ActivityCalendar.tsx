@@ -4,11 +4,7 @@
 import { Picto } from '@quen9669/lignes/ui'
 import type { CSSProperties } from 'react'
 
-import {
-  fetchActivityCalendar,
-  type ActivityCalendar as Calendar,
-  type CalendarActivity,
-} from '../api/client'
+import { fetchActivityCalendar, type CalendarActivity } from '../api/activities'
 import { useLoad } from '../hooks/useLoad'
 import { SPORT_LABELS, SPORT_PICTOS, sportColorVar } from '../utils/activity'
 import { formatDuration } from '../utils/format'

@@ -5,12 +5,12 @@ import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import {
-  ApiError,
   fetchActivity,
   fetchPlaces,
   setActivityPlace,
   type ActivityDetail,
-} from '../api/client'
+} from '../api/activities'
+import { ApiError } from '../api/http'
 import { useLoad } from '../hooks/useLoad'
 import {
   formatKm,

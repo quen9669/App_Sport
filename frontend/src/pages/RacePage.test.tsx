@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { Race } from '../api/client'
+import type { Race } from '../api/race'
 import { fakeBackend } from '../test/fakeBackend'
 import RacePage from './RacePage'
 

@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { Longevity } from '../api/client'
+import type { Longevity } from '../api/health'
 import { fakeBackend } from '../test/fakeBackend'
 import { formatChange, milestoneProgress } from '../utils/longevity'
 import LongevitySection from './LongevitySection'

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { WeekActivity } from '../api/client'
+import type { WeekActivity } from '../api/goals'
 import { weekTotals } from './week'
 
 function activity(fields: Partial<WeekActivity>): WeekActivity {

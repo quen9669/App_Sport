@@ -1,5 +1,5 @@
 // Helpers for the map and the activity detail: routes, sports, pace and speed.
-import type { ActivitySeries, SportGroup } from '../api/client'
+import type { ActivitySeries, SportGroup } from '../api/activities'
 import type { NomPicto } from '@quen9669/lignes/ui'
 
 import { formatNumber } from './format'

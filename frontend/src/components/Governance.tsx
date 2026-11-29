@@ -4,7 +4,7 @@
 import { BadgeLigne, Etat, LegendeLignes, Valide } from '@quen9669/lignes/ui'
 import type { ReactNode } from 'react'
 
-import type { GarminStatus, StravaStatus, SyncLog } from '../api/client'
+import type { GarminStatus, StravaStatus, SyncLog } from '../api/system'
 
 /** The scheduler runs every 3 h: a sync older than 6 h means one run was missed. */
 const FRESH_HOURS = 6

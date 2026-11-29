@@ -1,5 +1,5 @@
 // The numbers of the "Ma semaine" tiles, computed from the week's activities.
-import type { WeekActivity } from '../api/client'
+import type { WeekActivity } from '../api/goals'
 
 export interface WeekTotals {
   sessions: number

@@ -12,7 +12,7 @@ import {
   fetchStepsAndFloors,
   fetchTrainingLoad,
   type HealthDay,
-} from '../api/client'
+} from '../api/health'
 import { useLoadWhen } from '../hooks/useLoad'
 import { CalcSource } from '../components/Governance'
 import LongevitySection from '../components/LongevitySection'

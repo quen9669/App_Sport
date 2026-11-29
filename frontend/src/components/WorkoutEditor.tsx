@@ -3,7 +3,7 @@
 // edited: the paces themselves come from the current form (backend).
 import { useState, type FormEvent } from 'react'
 
-import type { PaceKey, RunWorkout, WorkoutBlock, WorkoutStep } from '../api/client'
+import type { PaceKey, RunWorkout, WorkoutBlock, WorkoutStep } from '../api/coach'
 import { PACE_LABELS } from '../utils/workout'
 
 // Same limits as app/services/workouts.py.

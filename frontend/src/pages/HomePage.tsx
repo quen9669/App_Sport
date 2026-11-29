@@ -5,15 +5,15 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import {
-  ApiError,
-  fetchHealth,
-  fetchTrainingLoad,
   fetchWeekProgress,
   setActivityCategory,
   setActivityHidden,
   type Category,
   type WeekActivity,
-} from '../api/client'
+} from '../api/goals'
+import { fetchTrainingLoad } from '../api/health'
+import { ApiError } from '../api/http'
+import { fetchHealth } from '../api/system'
 import ActivityCalendar from '../components/ActivityCalendar'
 import ActivityTable from '../components/ActivityTable'
 import GoalRing from '../components/GoalRing'

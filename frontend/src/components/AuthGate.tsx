@@ -3,7 +3,8 @@
 // (session expired, signed out elsewhere) brings the login screen back.
 import { useEffect, useState, type ReactNode } from 'react'
 
-import { AUTH_REQUIRED_EVENT, fetchAuthStatus } from '../api/client'
+import { AUTH_REQUIRED_EVENT } from '../api/http'
+import { fetchAuthStatus } from '../api/system'
 import LoginPage from '../pages/LoginPage'
 
 type State = 'checking' | 'open' | 'login'

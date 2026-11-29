@@ -2,7 +2,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import type { GarminStatus, StravaStatus, SyncLog } from '../api/client'
+import type { GarminStatus, StravaStatus, SyncLog } from '../api/system'
 import Governance from './Governance'
 
 const log = (source: string, hoursAgo: number, status: SyncLog['status'] = 'success'): SyncLog => ({

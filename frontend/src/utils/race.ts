@@ -1,5 +1,5 @@
 // Display and input helpers for the race page: race times, paces, zone names.
-import type { Feasibility, PaceZoneKey } from '../api/client'
+import type { Feasibility, PaceZoneKey } from '../api/race'
 
 /** Race clock: "49:12" under an hour, "1:31:35" above (rounded to the second). */
 export function formatRaceTime(seconds: number): string {

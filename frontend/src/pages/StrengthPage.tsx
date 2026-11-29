@@ -3,15 +3,14 @@
 // "Répéter la série" in one tap, and nothing lost if the app is closed.
 import { useEffect, useState, type FormEvent } from 'react'
 
+import { errorText } from '../api/http'
 import {
-  errorText,
   createStrengthSession,
   deleteStrengthSession,
   fetchExercises,
   fetchStrengthSessions,
   type Exercise,
-  type StrengthSession,
-} from '../api/client'
+} from '../api/strength'
 import { useLoad } from '../hooks/useLoad'
 import { rangeError, STRENGTH_BOUNDS } from '../utils/bounds'
 import { formatDateTime } from '../utils/format'

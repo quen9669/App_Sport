@@ -1,7 +1,7 @@
 // Unit tests for the way the steps of a run are written.
 import { describe, expect, it } from 'vitest'
 
-import type { RunWorkout } from '../api/client'
+import type { RunWorkout } from '../api/coach'
 import { stepLength, workoutLines } from './workout'
 
 const intervals: RunWorkout = {

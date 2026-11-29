@@ -7,7 +7,7 @@ import { useEffect } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { MapRoutes } from '../api/client'
+import type { MapRoutes } from '../api/activities'
 import type { MapMode } from '../components/RoutesMap'
 import { fakeBackend } from '../test/fakeBackend'
 import MapPage from './MapPage'

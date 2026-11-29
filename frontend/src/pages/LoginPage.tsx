@@ -2,7 +2,8 @@
 // again on this device. After 5 wrong passwords the backend asks to wait 15 min.
 import { useState, type FormEvent } from 'react'
 
-import { ApiError, login } from '../api/client'
+import { ApiError } from '../api/http'
+import { login } from '../api/system'
 import QfLogo from '../components/QfLogo'
 
 export default function LoginPage({ onSuccess }: { onSuccess: () => void }) {

@@ -2,14 +2,14 @@
 // device (install the app, sign out).
 import { lazy, Suspense, useState, type FormEvent } from 'react'
 
+import { errorText } from '../api/http'
 import {
-  errorText,
   deleteBodyMetric,
   fetchBodyMetrics,
   fetchProfile,
   saveBodyMetric,
   saveProfile,
-} from '../api/client'
+} from '../api/profile'
 import DeviceSection from '../components/DeviceSection'
 import { useLoad } from '../hooks/useLoad'
 import { BODY_BOUNDS, rangeError } from '../utils/bounds'

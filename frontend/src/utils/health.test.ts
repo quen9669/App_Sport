@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { HealthDay } from '../api/client'
+import type { HealthDay } from '../api/health'
 import { acwrLabel, formatClock, mean, regularityLabel, trendPoints } from './health'
 
 function day(date: string, sleepHours: number | null): HealthDay {

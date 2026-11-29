@@ -1,7 +1,7 @@
 // The strength session being typed at the gym, before it is saved.
 // It is kept in the browser (localStorage) so that closing the app or losing
 // the network between two sets never loses what was typed.
-import type { Exercise, StrengthSetInput } from '../api/client'
+import type { Exercise, StrengthSetInput } from '../api/strength'
 
 export interface Draft {
   startedAt: string // ISO date-time, when the first set was added

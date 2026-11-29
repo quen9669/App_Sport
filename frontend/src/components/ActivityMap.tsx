@@ -7,7 +7,7 @@ import { useEffect, useMemo } from 'react'
 import { CircleMarker, MapContainer, Polyline, TileLayer, useMap } from 'react-leaflet'
 
 import { cssColor, decodePolyline, sportColorVar, type LatLng } from '../utils/activity'
-import type { SportGroup } from '../api/client'
+import type { SportGroup } from '../api/activities'
 import { OSM_ATTRIBUTION, OSM_TILES } from '../utils/tiles'
 
 interface Props {

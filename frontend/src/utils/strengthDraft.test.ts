@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import type { Exercise } from '../api/client'
+import type { Exercise } from '../api/strength'
 import {
   addSet,
   defaultsFor,

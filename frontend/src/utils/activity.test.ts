@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { ActivitySeries } from '../api/client'
+import type { ActivitySeries } from '../api/activities'
 import {
   decodePolyline,
   flagEmoji,

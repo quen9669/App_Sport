@@ -3,14 +3,7 @@
 // removes it, and can add his own.
 import { useState } from 'react'
 
-import {
-  addMemory,
-  type CoachMemory,
-  type CoachName,
-  deleteMemory,
-  fetchMemories,
-  updateMemory,
-} from '../api/client'
+import { addMemory, type CoachName, deleteMemory, fetchMemories, updateMemory } from '../api/coach'
 import { useLoad } from '../hooks/useLoad'
 
 interface Props {

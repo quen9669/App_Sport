@@ -1,5 +1,5 @@
 // Turn the goal history into rows for the bar chart and the table.
-import type { GoalHistory } from '../api/client'
+import type { GoalHistory } from '../api/goals'
 import { goalTitle } from './format'
 
 export interface HistorySeries {

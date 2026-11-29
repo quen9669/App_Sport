@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { CoachPlan, CoachStatus } from '../api/client'
+import type { CoachPlan, CoachStatus } from '../api/coach'
 import CoachText from '../components/CoachText'
 import { fakeBackend } from '../test/fakeBackend'
 import CoachPage from './CoachPage'

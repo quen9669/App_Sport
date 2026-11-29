@@ -1,6 +1,6 @@
 // Profile form helpers: convert between the API's profile and the form's text fields,
 // and validate with the same bounds as the backend.
-import type { Profile, ProfileInput } from '../api/client'
+import type { Profile, ProfileInput } from '../api/profile'
 import { ageOn, PROFILE_BOUNDS, rangeError, type Range } from './bounds'
 
 /** The form keeps every field as text, exactly as typed. */

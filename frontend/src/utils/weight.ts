@@ -1,5 +1,5 @@
 // Weight chart helpers.
-import type { BodyMetric } from '../api/client'
+import type { BodyMetric } from '../api/profile'
 
 export interface WeightPoint {
   date: string // "2026-10-18"

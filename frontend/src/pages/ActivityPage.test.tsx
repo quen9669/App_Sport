@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { ActivityDetail, Place } from '../api/client'
+import type { ActivityDetail, Place } from '../api/activities'
 import { fakeBackend } from '../test/fakeBackend'
 import ActivityPage from './ActivityPage'
 

@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import App from './App'
-import { AUTH_REQUIRED_EVENT } from './api/client'
+import { AUTH_REQUIRED_EVENT } from './api/http'
 import { json } from './test/fakeBackend'
 
 afterEach(() => {

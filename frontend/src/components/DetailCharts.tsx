@@ -14,7 +14,7 @@ import {
   YAxis,
 } from 'recharts'
 
-import type { SportGroup } from '../api/client'
+import type { SportGroup } from '../api/activities'
 import { formatPace, type SeriesRow } from '../utils/activity'
 import { formatNumber } from '../utils/format'
 

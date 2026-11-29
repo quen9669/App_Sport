@@ -1,6 +1,6 @@
 // Words and formats of the Monitoring page (Réglages), kept apart from the
 // component so the page file only exports components (fast refresh).
-import type { MonitoringStatus } from '../api/client'
+import type { MonitoringStatus } from '../api/system'
 import { formatNumber } from './format'
 
 /** Words for each status: colour is never the only clue. */

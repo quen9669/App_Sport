@@ -20,7 +20,7 @@ import {
   fetchCoachStatus,
   fetchConversation,
   fetchConversations,
-} from '../api/client'
+} from '../api/coach'
 import CoachMemories from '../components/CoachMemories'
 import CoachText from '../components/CoachText'
 import PlanCard from '../components/PlanCard'

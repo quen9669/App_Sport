@@ -3,8 +3,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import Governance from '../components/Governance'
+import { errorText } from '../api/http'
 import {
-  errorText,
   disconnectStrava,
   fetchGarminStatus,
   fetchStravaStatus,
@@ -14,7 +14,7 @@ import {
   startStravaSync,
   stravaConnectUrl,
   type ImportResult,
-} from '../api/client'
+} from '../api/system'
 import { useLoad } from '../hooks/useLoad'
 import { formatDateTime, KIND_LABELS, SOURCE_LABELS, STATUS_LABELS } from '../utils/format'
 

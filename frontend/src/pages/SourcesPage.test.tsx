@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { GarminStatus, StravaStatus, SyncLog } from '../api/client'
+import type { GarminStatus, StravaStatus, SyncLog } from '../api/system'
 import SourcesPage from './SourcesPage'
 
 const stravaConnected: StravaStatus = {

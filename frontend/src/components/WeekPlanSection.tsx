@@ -3,7 +3,7 @@
 // steps with paces and can be sent to the Garmin watch, one by one.
 import { Link } from 'react-router-dom'
 
-import { type CoachPlan, fetchCurrentPlans } from '../api/client'
+import { type CoachPlan, fetchCurrentPlans } from '../api/coach'
 import { useLoad } from '../hooks/useLoad'
 import PlanCard from './PlanCard'
 import RunGarminActions from './RunGarminActions'

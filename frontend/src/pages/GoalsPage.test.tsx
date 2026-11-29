@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { Goal, GoalInput } from '../api/client'
+import type { Goal, GoalInput } from '../api/goals'
 import { fakeBackend } from '../test/fakeBackend'
 import GoalsPage from './GoalsPage'
 

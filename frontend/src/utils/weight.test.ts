@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { BodyMetric } from '../api/client'
+import type { BodyMetric } from '../api/profile'
 import { withRollingAverage } from './weight'
 
 const metric = (measured_on: string, weight_kg: number): BodyMetric => ({
