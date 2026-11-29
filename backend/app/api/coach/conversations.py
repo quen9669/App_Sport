@@ -1,4 +1,4 @@
-"""Coach routes: status and budget, conversations, the streamed answer, memories.
+"""Conversations and the coach's answer, streamed.
 
 The answer is streamed with Server-Sent Events (SSE): one HTTP response that
 stays open and receives small ``event: ... / data: {...}`` messages as the
@@ -7,8 +7,7 @@ coach writes, so the text appears word by word on screen.
 
 import json
 from collections.abc import Iterator
-from datetime import date, datetime, timedelta
-from enum import StrEnum
+from datetime import datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -16,7 +15,8 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.coach.costs import month_spent
+from app.api.coach.deps import CoachName, get_llm
+from app.api.coach.plans import PlanOut
 from app.coach.engine import (
     CoachEvent,
     DoneEvent,
@@ -27,69 +27,17 @@ from app.coach.engine import (
     ToolEvent,
 )
 from app.coach.llm import LLM
-from app.coach.omniroute import OmniRouteLLM
 from app.coach.plans import plan_data
 from app.coach.tools import ALL_TOOLS
 from app.config import Settings, get_settings
-from app.db.models import CoachConversation, CoachMemory, CoachPlan
+from app.db.models import CoachConversation
 from app.db.session import get_db, provide_session_factory
 from app.db.types import utc_now
-from app.dependencies import get_now
 from app.repositories import coach as coach_repo
-from app.services.race.predictor import race_report
-from app.services.weeks import current_week
-from app.services.workouts import RunWorkout, pace_targets
 
-router = APIRouter(prefix="/coach", tags=["coach"])
+router = APIRouter()
 
 MAX_QUESTION_CHARS = 4000
-MAX_MEMORY_CHARS = 300
-
-
-class CoachName(StrEnum):
-    TRAINING = "training"  # musculation et cardio
-    LONGEVITY = "longevity"  # santé sur le long terme
-
-
-def get_llm(settings: Settings = Depends(get_settings)) -> LLM | None:
-    """The real model through OmniRoute, or None without the app's key.
-
-    Tests replace this dependency.
-    """
-    if not settings.coach_enabled:
-        return None
-    return OmniRouteLLM(settings.omniroute_base_url, settings.omniroute_api_key)
-
-
-# --- Status --------------------------------------------------------------------------
-
-
-class BudgetOut(BaseModel):
-    """The month's estimated spending, for information: the limit lives in OmniRoute."""
-
-    month: str
-    spent_eur: float
-
-
-class StatusOut(BaseModel):
-    configured: bool  # the OmniRoute key is set
-    model: str
-    budget: BudgetOut
-
-
-@router.get("/status", response_model=StatusOut)
-def read_status(
-    db: Session = Depends(get_db), settings: Settings = Depends(get_settings)
-) -> StatusOut:
-    month, spent = month_spent(db, utc_now())
-    return StatusOut(
-        configured=settings.coach_enabled,
-        model=settings.main_model,
-        budget=BudgetOut(month=month, spent_eur=round(spent, 4)),
-    )
-
-
-# --- Conversations ---------------------------------------------------------------------
 
 
 class ConversationOut(BaseModel):
@@ -97,37 +45,6 @@ class ConversationOut(BaseModel):
     title: str
     created_at: datetime
     updated_at: datetime
-
-
-class GarminSentOut(BaseModel):
-    workout_id: int
-    sent_at: datetime
-
-
-class PaceRangeOut(BaseModel):
-    slow_s_per_km: float
-    fast_s_per_km: float
-
-
-class PlanSessionOut(BaseModel):
-    day: date
-    kind: str  # run, ride, strength, class, walk, mobility, rest, other
-    title: str
-    duration_min: int
-    intensity: str
-    details: str
-    why: str
-    workout: RunWorkout | None = None  # runs: warm-up, blocks, cool-down (pace zones)
-    garmin: GarminSentOut | None = None  # set once sent to Garmin Connect
-
-
-class PlanOut(BaseModel):
-    id: int
-    coach: str
-    week_start: date  # Monday
-    summary: str
-    sessions: list[PlanSessionOut]
-    status: str  # proposed, accepted, rejected, replaced
 
 
 class ShownMessage(BaseModel):
@@ -240,9 +157,6 @@ def delete_conversation(conversation_id: int, db: Session = Depends(get_db)) -> 
     db.commit()
 
 
-# --- The answer (streamed) ---------------------------------------------------------------
-
-
 class QuestionIn(BaseModel):
     text: Annotated[str, Field(min_length=1, max_length=MAX_QUESTION_CHARS)]
 
@@ -292,113 +206,3 @@ def ask(
         # No caching or buffering by a proxy: each event must arrive at once.
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
-
-
-# --- Weekly plans ------------------------------------------------------------------------
-
-
-class CurrentPlansOut(BaseModel):
-    this_week: PlanOut | None  # the accepted plan of the current week
-    next_week: PlanOut | None
-    # Pace range of each zone ("easy", "threshold"...) from the current form, to show
-    # the steps of the runs; empty while the form is unknown.
-    pace_targets: dict[str, PaceRangeOut] = {}
-
-
-class PlanDecision(BaseModel):
-    accepted: bool
-
-
-def _plan_out(plan: CoachPlan | None) -> PlanOut | None:
-    return PlanOut.model_validate(plan_data(plan)) if plan else None
-
-
-@router.get("/plans/current", response_model=CurrentPlansOut)
-def read_current_plans(
-    db: Session = Depends(get_db),
-    settings: Settings = Depends(get_settings),
-    now: datetime = Depends(get_now),
-) -> CurrentPlansOut:
-    """The accepted plans of this week and the next one (Accueil page)."""
-    monday = current_week(settings.app_timezone, now).monday
-    zones = race_report(db, settings.app_timezone, now).zones
-    return CurrentPlansOut(
-        this_week=_plan_out(coach_repo.accepted_plan(db, monday)),
-        next_week=_plan_out(coach_repo.accepted_plan(db, monday + timedelta(days=7))),
-        pace_targets={
-            key: PaceRangeOut(slow_s_per_km=slow, fast_s_per_km=fast)
-            for key, (slow, fast) in pace_targets(zones).items()
-        },
-    )
-
-
-@router.patch("/plans/{plan_id}", response_model=PlanOut)
-def decide_plan(plan_id: int, payload: PlanDecision, db: Session = Depends(get_db)) -> PlanOut:
-    """Accept a proposed plan (it replaces the week's previous one) or reject it."""
-    plan = coach_repo.get_plan(db, plan_id)
-    if plan is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Plan not found")
-    coach_repo.decide_plan(db, plan, payload.accepted)
-    db.commit()
-    return PlanOut.model_validate(plan_data(plan))
-
-
-# --- Memories ------------------------------------------------------------------------------
-
-
-class MemoryOut(BaseModel):
-    id: int
-    text: str
-    status: str  # "proposed" (by the coach) or "accepted"
-
-
-class MemoryIn(BaseModel):
-    text: Annotated[str, Field(min_length=1, max_length=MAX_MEMORY_CHARS)]
-
-
-class MemoryUpdate(BaseModel):
-    text: Annotated[str, Field(min_length=1, max_length=MAX_MEMORY_CHARS)] | None = None
-    accepted: bool | None = None
-
-
-def _memory_out(memory: CoachMemory) -> MemoryOut:
-    return MemoryOut(id=memory.id, text=memory.text, status=memory.status)
-
-
-def _memory(db: Session, memory_id: int) -> CoachMemory:
-    memory = coach_repo.get_memory(db, memory_id)
-    if memory is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Memory not found")
-    return memory
-
-
-@router.get("/{coach}/memories", response_model=list[MemoryOut])
-def list_memories(coach: CoachName, db: Session = Depends(get_db)) -> list[MemoryOut]:
-    return [_memory_out(m) for m in coach_repo.list_memories(db, coach)]
-
-
-@router.post("/{coach}/memories", response_model=MemoryOut, status_code=status.HTTP_201_CREATED)
-def add_memory(coach: CoachName, payload: MemoryIn, db: Session = Depends(get_db)) -> MemoryOut:
-    memory = coach_repo.add_memory(db, coach, payload.text.strip())
-    db.commit()
-    return _memory_out(memory)
-
-
-@router.patch("/memories/{memory_id}", response_model=MemoryOut)
-def update_memory(
-    memory_id: int, payload: MemoryUpdate, db: Session = Depends(get_db)
-) -> MemoryOut:
-    """Accept a proposal, or correct the text."""
-    memory = _memory(db, memory_id)
-    if payload.text is not None:
-        memory.text = payload.text.strip()
-    if payload.accepted:
-        memory.status = "accepted"
-    db.commit()
-    return _memory_out(memory)
-
-
-@router.delete("/memories/{memory_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_memory(memory_id: int, db: Session = Depends(get_db)) -> None:
-    coach_repo.delete_memory(db, _memory(db, memory_id))
-    db.commit()

@@ -6,8 +6,9 @@ by hand on an activity always wins and is never touched by syncs.
 """
 
 from enum import StrEnum
+from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.db.models import Activity, Place
@@ -43,3 +44,60 @@ def set_role(db: Session, place: Place, role: PlaceRole | None) -> None:
             other.role = None
         db.flush()  # the role column is unique: free it before giving it away
     place.role = role
+
+
+def _clean_city(value: str | None) -> str | None:
+    """A blank town means "none"."""
+    return (value or "").strip() or None
+
+
+def get_place(db: Session, place_id: int) -> Place | None:
+    return db.get(Place, place_id)
+
+
+def list_places(db: Session) -> list[Place]:
+    return list(db.scalars(select(Place).order_by(Place.name)))
+
+
+def chosen_count(db: Session, place: Place) -> int:
+    """Activities placed here by hand."""
+    return db.scalar(select(func.count()).where(Activity.place_id == place.id)) or 0
+
+
+def create_place(
+    db: Session,
+    *,
+    name: str,
+    latitude: float,
+    longitude: float,
+    city: str | None,
+    role: PlaceRole | None,
+) -> Place:
+    place = Place(name=name, latitude=latitude, longitude=longitude, city=_clean_city(city))
+    db.add(place)
+    db.flush()
+    set_role(db, place, role)
+    db.commit()
+    return place
+
+
+def update_place(db: Session, place: Place, fields: dict[str, Any]) -> Place:
+    """Apply only the fields that were sent (``role: None`` removes the role)."""
+    for name in ("name", "latitude", "longitude"):
+        if fields.get(name) is not None:
+            setattr(place, name, fields[name])
+    if "city" in fields:
+        place.city = _clean_city(fields["city"])
+    if "role" in fields:
+        set_role(db, place, fields["role"])
+    db.commit()
+    return place
+
+
+def delete_place(db: Session, place: Place) -> None:
+    """Activities placed here by hand go back to their default place."""
+    # Done here as well as by the foreign key (ON DELETE SET NULL), so it does
+    # not depend on SQLite having foreign keys switched on.
+    db.execute(update(Activity).where(Activity.place_id == place.id).values(place_id=None))
+    db.delete(place)
+    db.commit()

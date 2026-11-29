@@ -132,3 +132,9 @@ def count_activities(db: Session, source: str | None = None) -> int:
     if source is not None:
         query = query.where(Activity.source == source)
     return db.scalar(query) or 0
+
+
+def count_visible_activities(db: Session) -> int:
+    """Activities that count: not a duplicate of another source, not hidden by hand."""
+    query = select(func.count()).select_from(Activity)
+    return db.scalar(query.where(not_duplicate(), Activity.hidden.is_(False))) or 0
