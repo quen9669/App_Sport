@@ -8,7 +8,7 @@ import { formatNumber } from '../utils/format'
 const ProgressChart = lazy(() => import('./ProgressChart'))
 
 /** A simple rule of thumb for the next session: +2 kg once every set felt easy, else the same load. */
-export function nextStep(progress: ExerciseProgress): string | null {
+function nextStep(progress: ExerciseProgress): string | null {
   const last = progress.points.at(-1)
   if (!last || last.max_weight_kg === null) return null
   const weight = formatNumber(last.max_weight_kg)

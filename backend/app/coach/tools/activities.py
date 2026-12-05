@@ -14,8 +14,9 @@ from app.repositories import strength as strength_repo
 from app.services.activity_location import Locator
 from app.services.activity_map import DetailSeries, activity_series, sport_group
 from app.services.classification import Category, effective_category
+from app.services.exercises import EXERCISES, muscles_of
 from app.services.power import Effort, activity_efforts, power_records
-from app.services.strength import counts_on_its_own
+from app.services.strength import counts_on_its_own, progress_by_exercise
 from app.services.training_load import activity_load, heart_rate_params
 from app.services.weeks import current_week
 
@@ -244,7 +245,49 @@ def get_weekly_volume(ctx: ToolContext, args: Weeks) -> dict[str, Any]:
     }
 
 
+def get_strength_progress(ctx: ToolContext, args: NoInput) -> dict[str, Any]:
+    """Per exercise: one point per session (heaviest set, estimated 1RM, volume), last 6 only."""
+    return {
+        "exercises": [
+            {"exercise": row["exercise"], "last_sessions": row["points"][-6:]}  # typed: data
+            for row in progress_by_exercise(ctx.db)
+        ],
+        "note": "e1rm_kg is the Epley estimate of a one-rep max; no weight = body weight.",
+    }
+
+
+def get_exercise_catalogue(ctx: ToolContext, args: NoInput) -> dict[str, Any]:
+    """The exercises FRANKS can pick in the app, with the muscles they work."""
+    return {
+        "exercises": [
+            {
+                "name": e.name,
+                "group": e.group,
+                "main_muscles": list(muscles_of(e.name)[0]),
+                "bodyweight": e.bodyweight,
+            }
+            for e in EXERCISES
+        ]
+    }
+
+
 TOOLS = [
+    Tool(
+        "get_strength_progress",
+        "Load progression per exercise over the last sessions: heaviest set, estimated one-rep "
+        "max and volume, to decide the starting loads of the next session.",
+        "regarde ta progression de charges",
+        NoInput,
+        get_strength_progress,
+    ),
+    Tool(
+        "get_exercise_catalogue",
+        "The exercises available in the app (exact names) with their group and main muscles. "
+        "Propose strength sessions with these names so FRANKS can log them in one tap.",
+        "consulte la bibliothèque d'exercices",
+        NoInput,
+        get_exercise_catalogue,
+    ),
     Tool(
         "get_power_records",
         "Best average power (watts) on indoor bike for 1 s, 5 s, 1, 5, 10, 15, 20, 30, 60 min, "

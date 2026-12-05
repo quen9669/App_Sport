@@ -19,6 +19,7 @@ import {
 import ExerciseDemo from '../components/ExerciseDemo'
 import ExercisePicker from '../components/ExercisePicker'
 import GarminSetsForm from '../components/GarminSetsForm'
+import NextSessionCard from '../components/NextSessionCard'
 import ProgressSection from '../components/ProgressSection'
 import { useLoad } from '../hooks/useLoad'
 import { rangeError, STRENGTH_BOUNDS } from '../utils/bounds'
@@ -330,6 +331,8 @@ export default function StrengthPage() {
           </ul>
         </section>
       )}
+
+      <NextSessionCard />
 
       <ProgressSection progress={progress} />
 

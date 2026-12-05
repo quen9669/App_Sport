@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { CoachPlan, CoachStatus } from '../api/coach'
 import CoachText from '../components/CoachText'
 import { fakeBackend } from '../test/fakeBackend'
+import { setPendingQuestion } from '../utils/strengthGoals'
 import CoachPage from './CoachPage'
 
 afterEach(() => {
@@ -31,6 +32,27 @@ const conversation = {
 }
 
 describe('CoachPage', () => {
+  it('sends at once the question chosen on the Muscu page, in a new conversation', async () => {
+    setPendingQuestion('Propose-moi une séance jambes.')
+    const fetchMock = fakeBackend({
+      'GET /api/coach/status': status,
+      'GET /api/coach/training/conversations': [conversation],
+      'GET /api/coach/training/memories': [],
+      'POST /api/coach/training/conversations': { ...conversation, id: 9, messages: [] },
+      'POST /api/coach/conversations/9/messages': () =>
+        sse(['text', { text: 'Squat 3 x 8' }], ['done', { cost_eur: 0.01, month_spent_eur: 0.13 }]),
+    })
+
+    render(<CoachPage coach="training" />)
+
+    expect((await screen.findAllByText('Propose-moi une séance jambes.')).length).toBeGreaterThan(0)
+    expect(await screen.findByText('Squat 3 x 8')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('/conversations/9/messages'),
+      expect.anything(),
+    )
+  })
+
   it('streams an answer with the data the coach read, and shows the cost', async () => {
     const fetchMock = fakeBackend({
       'GET /api/coach/status': status,
