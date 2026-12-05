@@ -178,7 +178,7 @@ def test_profile_and_goals(db: Session, settings: Settings) -> None:
 
 def test_prompts_are_versioned_files() -> None:
     prompt = prompts.system_prompt("training")
-    assert prompt.version == "training-v3+common-v1"
+    assert prompt.version == "training-v4+common-v1"
     assert "médecin" in prompt.text and "propose_memory" in prompt.text
     assert "version:" not in prompt.text
 
@@ -412,3 +412,20 @@ def test_memories(client: TestClient, fake: FakeLLM) -> None:
     assert len(client.get("/api/coach/training/memories").json()) == 1
     assert client.patch("/api/coach/memories/999", json={"accepted": True}).status_code == 404
     assert client.post("/api/coach/training/memories", json={"text": ""}).status_code == 422
+
+
+def test_strength_progress_and_catalogue_tools(db: Session, settings: Settings) -> None:
+    session = StrengthSession(performed_at=NOW - timedelta(days=3))
+    session.sets = [
+        StrengthSet(position=0, exercise="Leg extension", set_number=1, reps=10, weight_kg=50)
+    ]
+    db.add(session)
+    db.commit()
+
+    progress = call(db, settings, "get_strength_progress", {})
+    catalogue = call(db, settings, "get_exercise_catalogue", {})
+
+    assert progress["exercises"][0]["exercise"] == "Leg extension"
+    assert progress["exercises"][0]["last_sessions"][0]["max_weight_kg"] == 50
+    names = {e["name"]: e for e in catalogue["exercises"]}
+    assert "quadriceps" in names["Leg extension"]["main_muscles"]

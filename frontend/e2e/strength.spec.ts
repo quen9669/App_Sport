@@ -6,7 +6,7 @@ import { openTab } from './nav'
 
 test('log a strength session at the gym', async ({ page }) => {
   await page.goto('/muscu')
-  await page.getByLabel('Exercice').selectOption('Squat')
+  await page.getByRole('button', { name: 'Squat', exact: true }).click()
   // Seed data already has squats: the last load is proposed.
   await expect(page.getByLabel('Charge (kg)')).not.toHaveValue('')
 

@@ -11,6 +11,7 @@ import {
   type GarminSet,
   type UnloggedActivity,
 } from '../api/strength'
+import ExercisePicker from './ExercisePicker'
 import { formatDateTime } from '../utils/format'
 import { assignFrom } from '../utils/strengthDraft'
 
@@ -59,23 +60,20 @@ export default function GarminSetsForm({ activity, sets, exercises, onSaved, onC
       <ol className="set-list">
         {sets.map((set, i) => (
           <li key={i}>
-            <label>
+            <div>
               Série {i + 1} :{' '}
               {set.weight_kg === null
                 ? `${set.reps} rép.`
                 : `${set.reps} × ${String(set.weight_kg).replace('.', ',')} kg`}
-              <select
-                value={names[i]}
-                onChange={(event) => setNames(assignFrom(names, i, event.target.value))}
-              >
-                <option value="">Choisir…</option>
-                {exercises.map((exercise) => (
-                  <option key={exercise.name} value={exercise.name}>
-                    {exercise.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <details>
+                <summary>{names[i] || 'Choisir l’exercice…'}</summary>
+                <ExercisePicker
+                  exercises={exercises}
+                  value={names[i] ?? ''}
+                  onChange={(name) => setNames(assignFrom(names, i, name))}
+                />
+              </details>
+            </div>
           </li>
         ))}
       </ol>

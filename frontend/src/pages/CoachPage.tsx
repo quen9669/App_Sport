@@ -25,6 +25,7 @@ import CoachMemories from '../components/CoachMemories'
 import CoachText from '../components/CoachText'
 import PlanCard from '../components/PlanCard'
 import { formatNumber } from '../utils/format'
+import { takePendingQuestion } from '../utils/strengthGoals'
 
 interface CoachTexts {
   title: string
@@ -77,7 +78,10 @@ export default function CoachPage({ coach }: { coach: CoachName }) {
         if (cancelled) return
         setStatus(coachStatus)
         setConversations(list)
-        if (list[0]) void open(list[0].id)
+        // Coming from the Muscu page with a goal: a fresh conversation, question sent at once.
+        const asked = coachStatus.configured && coach === 'training' ? takePendingQuestion() : null
+        if (asked) void ask(asked)
+        else if (list[0]) void open(list[0].id)
       })
       .catch(() => {
         if (!cancelled) setError('Impossible de joindre le coach.')
@@ -85,6 +89,7 @@ export default function CoachPage({ coach }: { coach: CoachName }) {
     return () => {
       cancelled = true
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `ask` only uses state setters and `current` (null on first load); the effect must run once per coach
   }, [coach])
 
   async function open(id: number) {

@@ -39,6 +39,7 @@ describe('StrengthPage', () => {
     fakeBackend({
       'GET /api/strength/exercises': exercises,
       'GET /api/strength/sessions': [],
+      'GET /api/strength/progress': [],
       'GET /api/strength/unlogged': [],
       'POST /api/strength/sessions': (_url: string, init?: RequestInit) => {
         saved = JSON.parse(String(init?.body)) as StrengthSessionInput
@@ -51,8 +52,8 @@ describe('StrengthPage', () => {
         <StrengthPage />
       </MemoryRouter>,
     )
-    await screen.findByRole('option', { name: 'Squat' })
-    await userEvent.selectOptions(screen.getByLabelText('Exercice'), 'Squat')
+    await screen.findByRole('button', { name: 'Squat' })
+    await userEvent.click(screen.getByRole('button', { name: 'Squat' }))
     expect(screen.getByLabelText('Charge (kg)')).toHaveValue('80')
 
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter la série' }))
@@ -77,6 +78,7 @@ describe('StrengthPage', () => {
     fakeBackend({
       'GET /api/strength/exercises': exercises,
       'GET /api/strength/sessions': [],
+      'GET /api/strength/progress': [],
       'GET /api/strength/unlogged': [],
     })
 
@@ -85,8 +87,8 @@ describe('StrengthPage', () => {
         <StrengthPage />
       </MemoryRouter>,
     )
-    await screen.findByRole('option', { name: 'Squat' })
-    await userEvent.selectOptions(screen.getByLabelText('Exercice'), 'Autre exercice…')
+    await screen.findByRole('button', { name: 'Squat' })
+    await userEvent.click(screen.getByRole('button', { name: 'Autre exercice…' }))
     await userEvent.type(screen.getByLabelText('Nom de l’exercice'), 'Hack squat')
     await userEvent.type(screen.getByLabelText('Répétitions'), '200')
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter la série' }))
@@ -104,6 +106,7 @@ describe('StrengthPage', () => {
     fakeBackend({
       'GET /api/strength/exercises': exercises,
       'GET /api/strength/sessions': [],
+      'GET /api/strength/progress': [],
       'GET /api/strength/unlogged': [
         { id: 7, name: 'Musculation', start_time: '2026-12-04T17:00:00Z', duration_min: 50 },
       ],
@@ -119,7 +122,7 @@ describe('StrengthPage', () => {
       </MemoryRouter>,
     )
     await userEvent.click(await screen.findByRole('button', { name: /Ajouter les exercices/ }))
-    await userEvent.selectOptions(screen.getByLabelText('Exercice'), 'Squat')
+    await userEvent.click(screen.getByRole('button', { name: 'Squat' }))
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter la série' }))
     await userEvent.click(screen.getByRole('button', { name: 'Terminer la séance' }))
 
@@ -136,6 +139,7 @@ describe('StrengthPage', () => {
     fakeBackend({
       'GET /api/strength/exercises': exercises,
       'GET /api/strength/sessions': [],
+      'GET /api/strength/progress': [],
       'GET /api/strength/unlogged': [
         { id: 7, name: 'Musculation', start_time: '2026-12-04T17:00:00Z', duration_min: 50 },
       ],
@@ -156,7 +160,8 @@ describe('StrengthPage', () => {
     )
     await userEvent.click(await screen.findByRole('button', { name: /Ajouter les exercices/ }))
     expect(await screen.findByText(/Ta montre a noté 2 séries/)).toBeInTheDocument()
-    await userEvent.selectOptions(screen.getAllByRole('combobox')[0]!, 'Squat')
+    await userEvent.click(screen.getAllByText('Choisir l’exercice…')[0]!)
+    await userEvent.click(screen.getAllByRole('button', { name: 'Squat' })[0]!)
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer la séance' }))
 
     expect(await screen.findByText('Séance enregistrée. Bravo !')).toBeInTheDocument()

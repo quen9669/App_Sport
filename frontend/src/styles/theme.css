@@ -1452,3 +1452,44 @@ textarea {
 .muscle-map__dot--help {
   background: var(--muscle-secondary);
 }
+
+/* Exercise picker: category buttons, then a list with a photo per exercise. */
+.exercise-picker__groups {
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+.exercise-picker__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.5rem;
+  max-height: 22rem;
+  overflow-y: auto;
+}
+.exercise-picker__item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.35rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+}
+.exercise-picker__item[aria-pressed='true'] {
+  border-color: var(--accent-2);
+  box-shadow: 0 0 0 2px var(--accent-2);
+}
+.exercise-picker__item img,
+.exercise-picker__noimg {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 0.4rem;
+  object-fit: cover;
+  background: var(--border);
+}

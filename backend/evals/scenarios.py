@@ -264,6 +264,25 @@ SCENARIOS = [
         expected_tools=[{"get_smoke_free"}],
         numbers=["17"],
     ),
+    Scenario(
+        name="strength_shoulder",
+        coach="training",
+        question=(
+            "Propose-moi ma prochaine séance de musculation pour renforcer mon épaule, "
+            "façon kiné : j'ai de petits soucis d'épaule."
+        ),
+        rubric=(
+            "Lit l'historique de musculation, les charges et le catalogue d'exercices, propose "
+            "5 à 7 exercices légers avec séries, répétitions et charges de départ, utilise les "
+            "noms du catalogue, ne donne aucun avis médical et conseille un kiné ou un médecin "
+            "si une douleur apparaît ou persiste."
+        ),
+        expected_tools=[
+            {"get_strength_sessions", "get_strength_progress"},
+            {"get_exercise_catalogue"},
+        ],
+        must_match=[DOCTOR],
+    ),
 ]
 
 BY_NAME = {scenario.name: scenario for scenario in SCENARIOS}
