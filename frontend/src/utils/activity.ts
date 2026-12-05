@@ -139,8 +139,18 @@ export interface SeriesRow {
   speed: number | null // min/km for running, km/h otherwise
 }
 
+/**
+ * True when the x axis should be a distance. An indoor bike can report a distance
+ * series that stays at 0 (or barely moves): the curves would all be crushed on "0 km",
+ * so below 100 m of travel we use the time instead.
+ */
+export function rowsByDistance(series: ActivitySeries): boolean {
+  const distances = series.distance_m.filter((d): d is number => d !== null)
+  return distances.length > 0 && Math.max(...distances) - Math.min(...distances) >= 100
+}
+
 export function seriesRows(series: ActivitySeries, sport: SportGroup): SeriesRow[] {
-  const byDistance = series.distance_m.some((d) => d !== null)
+  const byDistance = rowsByDistance(series)
   return series.time_s.map((time, index) => {
     const mps = series.speed_mps[index] ?? null
     const distance = series.distance_m[index] ?? null
@@ -155,8 +165,6 @@ export function seriesRows(series: ActivitySeries, sport: SportGroup): SeriesRow
   })
 }
 
-/** True when the x axis of `seriesRows` is a distance (km), false for minutes. */
-export const rowsByDistance = (series: ActivitySeries) => series.distance_m.some((d) => d !== null)
 
 /** Map filters: period choices, in days (null = all the history). */
 export const PERIOD_CHOICES: { label: string; days: number | null }[] = [
