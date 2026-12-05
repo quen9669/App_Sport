@@ -12,6 +12,7 @@ from app.db.session import get_db
 from app.services.activity_map import SportGroup, activity_series, detail_route, sport_group
 from app.services.classification import activity_automatic_category, effective_category
 from app.services.places import PlaceBook
+from app.services.power import activity_efforts, power_records
 
 router = APIRouter(prefix="/activities", tags=["activities"])
 
@@ -25,6 +26,20 @@ class SeriesOut(BaseModel):
     heartrate: list[float | None]
     speed_mps: list[float | None]
     latlng: list[list[float] | None]
+    watts: list[float | None]  # from the indoor bike (Strava twin), merged on the Garmin timeline
+    cadence: list[float | None]
+
+
+class EffortOut(BaseModel):
+    seconds: int
+    watts: float
+    average_hr: float | None  # heart rate during that effort
+
+
+class RecordOut(EffortOut):
+    activity_id: int
+    start_time: datetime
+    name: str
 
 
 class ActivityPlaceOut(BaseModel):
@@ -56,6 +71,17 @@ class ActivityDetailOut(BaseModel):
     polyline: str | None  # route for the map, None for indoor sessions
     place: ActivityPlaceOut | None  # only for activities without a route
     series: SeriesOut
+    efforts: list[EffortOut]  # best average power per duration (empty without watts)
+
+
+@router.get("/power-records", response_model=list[RecordOut])
+def read_power_records(db: Session = Depends(get_db)) -> list[RecordOut]:
+    """All-time best power for each duration, with the heart rate it took."""
+    found = power_records(db)
+    return [
+        RecordOut(**vars(effort), activity_id=a.id, start_time=a.start_time, name=a.name)
+        for _, (effort, a) in sorted(found.items())
+    ]
 
 
 @router.get("/{activity_id}", response_model=ActivityDetailOut)
@@ -101,6 +127,7 @@ def _detail(db: Session, activity: Activity) -> ActivityDetailOut:
         polyline=route,
         place=place_out,
         series=SeriesOut(**vars(series)),
+        efforts=[EffortOut(**vars(e)) for e in activity_efforts(activity)],
     )
 
 

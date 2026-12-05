@@ -93,6 +93,15 @@ export interface ActivitySeries {
   heartrate: (number | null)[]
   speed_mps: (number | null)[]
   latlng: ([number, number] | null)[]
+  watts: (number | null)[] // indoor bike: power, merged from the bike's recording
+  cadence: (number | null)[]
+}
+
+/** Best average power over `seconds`, with the heart rate during that effort. */
+export interface PowerEffort {
+  seconds: number
+  watts: number
+  average_hr: number | null
 }
 
 export interface ActivityDetail {
@@ -116,6 +125,7 @@ export interface ActivityDetail {
   polyline: string | null
   place: { id: number; name: string; latitude: number; longitude: number; chosen: boolean } | null
   series: ActivitySeries
+  efforts: PowerEffort[]
 }
 
 export interface CalendarActivity {
