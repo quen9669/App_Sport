@@ -32,7 +32,7 @@ from app.services.classification import (
     effective_category,
 )
 from app.services.places import PlaceBook
-from app.services.stream_codec import decode_streams
+from app.services.power import merged_streams
 
 # A chart is ~350 px wide on a phone: more points than this are invisible.
 MAX_DETAIL_POINTS = 1000
@@ -203,13 +203,14 @@ class DetailSeries:
     heartrate: list[float | None] = field(default_factory=list)
     speed_mps: list[float | None] = field(default_factory=list)
     latlng: list[list[float] | None] = field(default_factory=list)
+    watts: list[float | None] = field(default_factory=list)
+    cadence: list[float | None] = field(default_factory=list)
 
 
 def activity_series(activity: Activity) -> DetailSeries:
     """The activity's streams, aligned and thinned out (empty without streams)."""
-    if activity.stream is None:
-        return DetailSeries()
-    streams = decode_streams(activity.stream.data)
+    # Own streams, plus the watts of the Strava twin (indoor bike): services/power.py.
+    streams = merged_streams(activity)
     time = streams.get("time") or []
     if not time:
         return DetailSeries()
@@ -224,6 +225,8 @@ def activity_series(activity: Activity) -> DetailSeries:
         heartrate=_pick(streams.get("heartrate"), indexes),
         speed_mps=_pick(speed, indexes),
         latlng=_pick(streams.get("latlng"), indexes),
+        watts=_pick(streams.get("watts"), indexes),
+        cadence=_pick(streams.get("cadence"), indexes),
     )
 
 

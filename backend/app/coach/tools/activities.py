@@ -7,13 +7,14 @@ from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.coach.tools.base import Tool, ToolContext, Weeks, rounded
+from app.coach.tools.base import NoInput, Tool, ToolContext, Weeks, rounded
 from app.db.models import Activity, StrengthSession
 from app.repositories import activities as activities_repo
 from app.repositories import strength as strength_repo
 from app.services.activity_location import Locator
 from app.services.activity_map import DetailSeries, activity_series, sport_group
 from app.services.classification import Category, effective_category
+from app.services.power import Effort, activity_efforts, power_records
 from app.services.strength import counts_on_its_own
 from app.services.training_load import activity_load, heart_rate_params
 from app.services.weeks import current_week
@@ -125,6 +126,25 @@ def _km_splits(series: DetailSeries) -> list[dict[str, Any]]:
     return splits[:60]
 
 
+def _efforts_out(efforts: list[Effort]) -> list[dict[str, Any]]:
+    return [
+        {"minutes": rounded(e.seconds / 60, 2), "best_avg_watts": e.watts, "avg_hr": e.average_hr}
+        for e in efforts
+    ]
+
+
+def get_power_records(ctx: ToolContext, _: NoInput) -> dict[str, Any]:
+    found = power_records(ctx.db)
+    return {
+        "records": [
+            {**_efforts_out([e])[0], "date": _local(ctx, a.start_time), "activity_id": a.id}
+            for _, (e, a) in sorted(found.items())
+        ],
+        "note": "Indoor bike (ICG) power merged with the watch's heart rate; avg_hr is the heart "
+        "rate during that best effort.",
+    }
+
+
 def get_activity_detail(ctx: ToolContext, args: ActivityInput) -> dict[str, Any]:
     activity = ctx.db.get(Activity, args.activity_id)
     if activity is None or activity.hidden:
@@ -135,6 +155,7 @@ def get_activity_detail(ctx: ToolContext, args: ActivityInput) -> dict[str, Any]
     detail["town"] = Locator(ctx.db).locate(activity).city
     series = activity_series(activity)
     detail["km_splits"] = _km_splits(series) if series.time_s else []
+    detail["power_efforts"] = _efforts_out(activity_efforts(activity))
     if not series.time_s:
         detail["note"] = "No detailed streams for this activity (summary only)."
     return detail
@@ -225,6 +246,14 @@ def get_weekly_volume(ctx: ToolContext, args: Weeks) -> dict[str, Any]:
 
 TOOLS = [
     Tool(
+        "get_power_records",
+        "Best average power (watts) on indoor bike for 1 s, 5 s, 1, 5, 10, 15, 20, 30, 60 min, "
+        "with the heart rate during each effort and the date.",
+        "regarde tes records de puissance",
+        NoInput,
+        get_power_records,
+    ),
+    Tool(
         "get_recent_activities",
         "Activities of the last N days, newest first: date, name, sport, distance, duration, "
         "pace or speed, elevation, average and max heart rate, training load.",
@@ -235,7 +264,7 @@ TOOLS = [
     Tool(
         "get_activity_detail",
         "One activity in detail, with its kilometre splits (pace and heart rate) when the "
-        "watch recorded streams.",
+        "watch recorded streams, and its best power efforts with heart rate for an indoor bike.",
         "analyse une activité",
         ActivityInput,
         get_activity_detail,

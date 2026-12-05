@@ -337,6 +337,16 @@ waits for the next 15-min window, stops the run as `partial` near the daily limi
 - The app never alerts by itself: `jobs.ping_healthchecks` pings `HEALTHCHECKS_URL` (vault) after
   each scheduled sync, on `/fail` if one could not run.
 
+## Indoor bike power (owner's request 2026-12-05)
+
+- Gym ICG bike -> Strava (watts, cadence, no HR); watch -> Garmin (HR). Dedupe hides the Strava twin, but
+  `activities_missing_streams` still downloads streams of indoor rides (`_indoor_ride`) even when hidden.
+- `services/power.py`: `merged_streams()` lays the twin's watts/cadence on the Garmin timeline (offset = start
+  difference), nothing copied in the DB so it fixes itself each sync. `best_efforts()` = best average power for
+  1 s ... 60 min with the HR of that effort; `power_records()` = all-time best per duration.
+- Shown on the activity page (power chart + "Meilleures puissances"), `GET /api/activities/power-records`, and to
+  both coaches (`get_power_records`, `power_efforts` in `get_activity_detail`).
+
 ## Runs sent to the Garmin watch (owner's request, running only)
 
 - A `run` session of the weekly plan carries `workout` (`services/workouts.py`, `RunWorkout`:
