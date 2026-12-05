@@ -10,6 +10,7 @@ import {
   deleteStrengthSession,
   fetchExercises,
   fetchGarminSets,
+  fetchProgress,
   fetchStrengthSessions,
   fetchUnlogged,
   type GarminSet,
@@ -18,6 +19,7 @@ import {
 import ExerciseDemo from '../components/ExerciseDemo'
 import ExercisePicker from '../components/ExercisePicker'
 import GarminSetsForm from '../components/GarminSetsForm'
+import ProgressSection from '../components/ProgressSection'
 import { useLoad } from '../hooks/useLoad'
 import { rangeError, STRENGTH_BOUNDS } from '../utils/bounds'
 import { formatDateTime } from '../utils/format'
@@ -43,8 +45,10 @@ export default function StrengthPage() {
     data,
     error: loadError,
     reload,
-  } = useLoad(() => Promise.all([fetchExercises(), fetchStrengthSessions(), fetchUnlogged()]))
-  const [exercises, sessions, unlogged] = data ?? [[], [], []]
+  } = useLoad(() =>
+    Promise.all([fetchExercises(), fetchStrengthSessions(), fetchUnlogged(), fetchProgress()]),
+  )
+  const [exercises, sessions, unlogged, progress] = data ?? [[], [], [], []]
   // useState(function): read localStorage once, on the first render only.
   const [draft, setDraft] = useState<Draft | null>(() => loadDraft())
   const [choice, setChoice] = useState('')
@@ -326,6 +330,8 @@ export default function StrengthPage() {
           </ul>
         </section>
       )}
+
+      <ProgressSection progress={progress} />
 
       <section className="card" aria-labelledby="recent-title">
         <h2 id="recent-title">Dernières séances</h2>

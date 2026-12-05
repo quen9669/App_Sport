@@ -39,6 +39,7 @@ describe('StrengthPage', () => {
     fakeBackend({
       'GET /api/strength/exercises': exercises,
       'GET /api/strength/sessions': [],
+      'GET /api/strength/progress': [],
       'GET /api/strength/unlogged': [],
       'POST /api/strength/sessions': (_url: string, init?: RequestInit) => {
         saved = JSON.parse(String(init?.body)) as StrengthSessionInput
@@ -77,6 +78,7 @@ describe('StrengthPage', () => {
     fakeBackend({
       'GET /api/strength/exercises': exercises,
       'GET /api/strength/sessions': [],
+      'GET /api/strength/progress': [],
       'GET /api/strength/unlogged': [],
     })
 
@@ -104,6 +106,7 @@ describe('StrengthPage', () => {
     fakeBackend({
       'GET /api/strength/exercises': exercises,
       'GET /api/strength/sessions': [],
+      'GET /api/strength/progress': [],
       'GET /api/strength/unlogged': [
         { id: 7, name: 'Musculation', start_time: '2026-12-04T17:00:00Z', duration_min: 50 },
       ],
@@ -136,6 +139,7 @@ describe('StrengthPage', () => {
     fakeBackend({
       'GET /api/strength/exercises': exercises,
       'GET /api/strength/sessions': [],
+      'GET /api/strength/progress': [],
       'GET /api/strength/unlogged': [
         { id: 7, name: 'Musculation', start_time: '2026-12-04T17:00:00Z', duration_min: 50 },
       ],

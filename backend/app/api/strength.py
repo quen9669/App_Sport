@@ -1,7 +1,7 @@
 """Strength session routes: the exercise catalogue and the sessions typed at the gym."""
 
 from collections.abc import Callable
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -15,7 +15,12 @@ from app.integrations.health.garmin_strength import GarminSet, GarminStrengthApi
 from app.integrations.health.provider import HealthProviderError
 from app.repositories import strength as strength_repo
 from app.services.exercises import CUSTOM_GROUP, EXERCISES
-from app.services.strength import garmin_sets, session_detail, unlogged_activities
+from app.services.strength import (
+    garmin_sets,
+    progress_by_exercise,
+    session_detail,
+    unlogged_activities,
+)
 
 router = APIRouter(prefix="/strength", tags=["strength"])
 
@@ -58,6 +63,19 @@ class SessionIn(BaseModel):
         if value > datetime.now(UTC) + timedelta(hours=1):
             raise ValueError("performed_at cannot be in the future")
         return value.astimezone(UTC)  # stored and returned in UTC, like every datetime
+
+
+class ProgressPoint(BaseModel):
+    date: date
+    max_weight_kg: float | None  # heaviest set that day
+    e1rm_kg: float | None  # estimated one-rep max (Epley)
+    volume_kg: float
+    reps: int
+
+
+class ExerciseProgressOut(BaseModel):
+    exercise: str
+    points: list[ProgressPoint]
 
 
 class UnloggedActivityOut(BaseModel):
@@ -233,6 +251,12 @@ def read_garmin_sets(
         raise HTTPException(
             status.HTTP_502_BAD_GATEWAY, "Garmin n’a pas répondu. Réessaie plus tard."
         ) from None
+
+
+@router.get("/progress", response_model=list[ExerciseProgressOut])
+def read_progress(db: Session = Depends(get_db)) -> list[ExerciseProgressOut]:
+    """Load progression per exercise, to see what to raise next time."""
+    return [ExerciseProgressOut(**row) for row in progress_by_exercise(db)]
 
 
 @router.get("/sessions", response_model=list[SessionOut])

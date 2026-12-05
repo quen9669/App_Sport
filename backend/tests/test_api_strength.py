@@ -295,3 +295,21 @@ def test_session_detail_has_muscles_and_volume(client: TestClient, db: Session) 
     assert detail["sets"][0]["rest_s"] == 90
     free = next(e for e in detail["exercises"] if e["exercise"] == "Mon exercice libre")
     assert free["primary"] == []
+
+
+def test_progress_follows_the_load_over_sessions(client: TestClient) -> None:
+    def post(day: str, weight: float) -> None:
+        sets = [{"exercise": "Leg extension", "reps": 10, "weight_kg": weight}]
+        body = {**SESSION, "performed_at": f"{day}T18:00:00+01:00", "sets": sets}
+        assert client.post("/api/strength/sessions", json=body).status_code == 201
+
+    post("2026-11-10", 40)
+    post("2026-11-17", 50)
+
+    progress = client.get("/api/strength/progress").json()
+
+    points = progress[0]["points"]
+    assert progress[0]["exercise"] == "Leg extension"
+    assert [p["max_weight_kg"] for p in points] == [40, 50]
+    assert points[1]["e1rm_kg"] == 66.7  # 50 x (1 + 10/30)
+    assert points[1]["volume_kg"] == 500
