@@ -12,11 +12,11 @@ import {
   fetchGarminSets,
   fetchStrengthSessions,
   fetchUnlogged,
-  type Exercise,
   type GarminSet,
   type UnloggedActivity,
 } from '../api/strength'
 import ExerciseDemo from '../components/ExerciseDemo'
+import ExercisePicker from '../components/ExercisePicker'
 import GarminSetsForm from '../components/GarminSetsForm'
 import { useLoad } from '../hooks/useLoad'
 import { rangeError, STRENGTH_BOUNDS } from '../utils/bounds'
@@ -35,15 +35,6 @@ import {
 } from '../utils/strengthDraft'
 
 const OTHER = '__other__' // value of the "Autre exercice…" choice
-
-/** Group the catalogue for the <optgroup>s of the exercise list, keeping the backend's order. */
-function groupByMuscle(exercises: Exercise[]): [string, Exercise[]][] {
-  const groups = new Map<string, Exercise[]>()
-  for (const exercise of exercises) {
-    groups.set(exercise.group, [...(groups.get(exercise.group) ?? []), exercise])
-  }
-  return [...groups]
-}
 
 const parse = (value: string) => Number(value.replace(',', '.'))
 
@@ -193,22 +184,18 @@ export default function StrengthPage() {
               : 'Nouvelle séance'}
         </h2>
         <form className="form" onSubmit={add}>
-          <label>
-            Exercice
-            <select value={choice} onChange={(event) => pick(event.target.value)}>
-              <option value="">Choisir…</option>
-              {groupByMuscle(exercises).map(([group, items]) => (
-                <optgroup key={group} label={group}>
-                  {items.map((exercise) => (
-                    <option key={exercise.name} value={exercise.name}>
-                      {exercise.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-              <option value={OTHER}>Autre exercice…</option>
-            </select>
-          </label>
+          <fieldset className="exercise-field">
+            <legend>Exercice</legend>
+            <ExercisePicker exercises={exercises} value={choice} onChange={(name) => pick(name)} />
+            <button
+              type="button"
+              className="secondary"
+              aria-pressed={choice === OTHER}
+              onClick={() => pick(OTHER)}
+            >
+              Autre exercice…
+            </button>
+          </fieldset>
           <ExerciseDemo exercise={exercises.find((e) => e.name === choice)} />
           {choice === OTHER && (
             <label>
