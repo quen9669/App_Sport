@@ -54,5 +54,8 @@ class StrengthSet(Base):
     reps: Mapped[int] = mapped_column(Integer)
     weight_kg: Mapped[float | None] = mapped_column(Float)  # None = body weight only
     rpe: Mapped[int | None] = mapped_column(Integer)  # perceived effort, 1 (easy) to 10 (max)
+    # From the watch, when the session was filled in from Garmin's sets (seconds).
+    duration_s: Mapped[int | None] = mapped_column(Integer)
+    rest_s: Mapped[int | None] = mapped_column(Integer)
 
     session: Mapped[StrengthSession] = relationship(back_populates="sets")

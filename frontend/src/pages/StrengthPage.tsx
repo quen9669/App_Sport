@@ -2,15 +2,22 @@
 // Designed for a phone between two sets: big buttons, last load pre-filled,
 // "Répéter la série" in one tap, and nothing lost if the app is closed.
 import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 
 import { errorText } from '../api/http'
 import {
   createStrengthSession,
   deleteStrengthSession,
   fetchExercises,
+  fetchGarminSets,
   fetchStrengthSessions,
+  fetchUnlogged,
   type Exercise,
+  type GarminSet,
+  type UnloggedActivity,
 } from '../api/strength'
+import ExerciseDemo from '../components/ExerciseDemo'
+import GarminSetsForm from '../components/GarminSetsForm'
 import { useLoad } from '../hooks/useLoad'
 import { rangeError, STRENGTH_BOUNDS } from '../utils/bounds'
 import { formatDateTime } from '../utils/format'
@@ -45,8 +52,8 @@ export default function StrengthPage() {
     data,
     error: loadError,
     reload,
-  } = useLoad(() => Promise.all([fetchExercises(), fetchStrengthSessions()]))
-  const [exercises, sessions] = data ?? [[], []]
+  } = useLoad(() => Promise.all([fetchExercises(), fetchStrengthSessions(), fetchUnlogged()]))
+  const [exercises, sessions, unlogged] = data ?? [[], [], []]
   // useState(function): read localStorage once, on the first render only.
   const [draft, setDraft] = useState<Draft | null>(() => loadDraft())
   const [choice, setChoice] = useState('')
@@ -58,6 +65,11 @@ export default function StrengthPage() {
   const [notes, setNotes] = useState('')
   const [actionError, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  // A watch session whose sets Garmin recorded: only the exercise names are missing.
+  const [fromWatch, setFromWatch] = useState<{
+    activity: UnloggedActivity
+    sets: GarminSet[]
+  } | null>(null)
 
   // Keep the browser copy of the draft in sync with every change.
   useEffect(() => saveDraft(draft), [draft])
@@ -98,8 +110,31 @@ export default function StrengthPage() {
     )
   }
 
+  // Fill in a past watch session: same form, linked to the activity (counted once).
+  async function detail(activity: UnloggedActivity) {
+    setError(null)
+    try {
+      const sets = await fetchGarminSets(activity.id)
+      if (sets.length > 0) {
+        setFromWatch({ activity, sets })
+        return
+      }
+    } catch {
+      // Garmin unreachable or nothing recorded: type the sets by hand instead.
+    }
+    setDraft({
+      startedAt: activity.start_time,
+      activityId: activity.id,
+      durationMin: Math.min(Math.max(activity.duration_min, 1), 300),
+      sets: [],
+    })
+    setMessage(null)
+    window.scrollTo({ top: 0 })
+  }
+
   async function finish() {
     if (!draft) return
+    if (draft.sets.length === 0) return setError('Ajoute au moins une série')
     const minutes = duration.trim() ? parse(duration) : elapsedMinutes(draft)
     const problem = rangeError(minutes, STRENGTH_BOUNDS.duration_min, 'min')
     setError(problem)
@@ -107,6 +142,7 @@ export default function StrengthPage() {
     try {
       await createStrengthSession({
         performed_at: draft.startedAt,
+        activity_id: draft.activityId,
         duration_min: Math.round(minutes),
         notes: notes.trim() || null,
         sets: draft.sets,
@@ -135,8 +171,27 @@ export default function StrengthPage() {
       <h1>Musculation</h1>
       <p className="subtitle">Note tes séries pendant la séance</p>
 
+      {fromWatch && (
+        <GarminSetsForm
+          {...fromWatch}
+          exercises={exercises}
+          onCancel={() => setFromWatch(null)}
+          onSaved={() => {
+            setFromWatch(null)
+            setMessage('Séance enregistrée. Bravo !')
+            reload()
+          }}
+        />
+      )}
+
       <section className="card" aria-labelledby="set-form-title">
-        <h2 id="set-form-title">{draft ? 'Séance en cours' : 'Nouvelle séance'}</h2>
+        <h2 id="set-form-title">
+          {draft?.activityId !== undefined
+            ? `Séance du ${formatDateTime(draft.startedAt)}`
+            : draft
+              ? 'Séance en cours'
+              : 'Nouvelle séance'}
+        </h2>
         <form className="form" onSubmit={add}>
           <label>
             Exercice
@@ -154,6 +209,7 @@ export default function StrengthPage() {
               <option value={OTHER}>Autre exercice…</option>
             </select>
           </label>
+          <ExerciseDemo exercise={exercises.find((e) => e.name === choice)} />
           {choice === OTHER && (
             <label>
               Nom de l’exercice
@@ -254,6 +310,36 @@ export default function StrengthPage() {
         )}
       </section>
 
+      {unlogged.length > 0 && (
+        <section className="card" aria-labelledby="unlogged-title">
+          <h2 id="unlogged-title">Séances de la montre à détailler</h2>
+          <p className="hint">
+            Quels exercices as-tu faits ? Ajoute-les pour suivre ta progression.
+          </p>
+          <ul className="goal-list">
+            {unlogged.map((activity) => (
+              <li key={activity.id}>
+                <div>
+                  <strong>{formatDateTime(activity.start_time)}</strong>
+                  <span className="hint">
+                    {' '}
+                    · {activity.name} · {activity.duration_min} min
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  disabled={draft !== null}
+                  aria-label={`Ajouter les exercices de la séance du ${formatDateTime(activity.start_time)}`}
+                  onClick={() => void detail(activity)}
+                >
+                  Ajouter les exercices
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className="card" aria-labelledby="recent-title">
         <h2 id="recent-title">Dernières séances</h2>
         {sessions.length === 0 ? (
@@ -267,6 +353,7 @@ export default function StrengthPage() {
                   {session.duration_min !== null && (
                     <span className="hint"> · {session.duration_min} min</span>
                   )}
+                  <Link to={`/muscu/${session.id}`}> Voir le détail</Link>
                   {/* Collapsed by default: the list stays short, details are one tap away. */}
                   <details>
                     <summary className="hint">

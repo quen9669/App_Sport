@@ -6,6 +6,9 @@ import type { Exercise, StrengthSetInput } from '../api/strength'
 export interface Draft {
   startedAt: string // ISO date-time, when the first set was added
   sets: StrengthSetInput[]
+  // Set when filling in a past watch session: its link and its real duration.
+  activityId?: number
+  durationMin?: number
 }
 
 const STORAGE_KEY = 'app-sport:strength-draft'
@@ -40,7 +43,8 @@ export function addSet(draft: Draft | null, set: StrengthSetInput, now = new Dat
 
 export function removeSet(draft: Draft, index: number): Draft | null {
   const sets = draft.sets.filter((_, i) => i !== index)
-  return sets.length > 0 ? { ...draft, sets } : null
+  // A past session being filled in stays open even with no set left.
+  return sets.length > 0 || draft.activityId !== undefined ? { ...draft, sets } : null
 }
 
 /** "Répéter la série" : the same exercise, reps and load as the last set, in one tap. */
@@ -71,6 +75,7 @@ export function defaultsFor(
 
 /** Minutes since the first set, at least 1 and at most 300 (the backend's bounds). */
 export function elapsedMinutes(draft: Draft, now = new Date()): number {
+  if (draft.durationMin !== undefined) return draft.durationMin // past session: the watch's duration
   const minutes = Math.round((now.getTime() - Date.parse(draft.startedAt)) / 60000)
   return Math.min(Math.max(minutes, 1), 300)
 }
@@ -90,4 +95,15 @@ export function summarize(sets: StrengthSetInput[]): string[] {
     byExercise.set(set.exercise, [...(byExercise.get(set.exercise) ?? []), text])
   }
   return [...byExercise].map(([exercise, parts]) => `${exercise} : ${parts.join(', ')}`)
+}
+
+/**
+ * Name the exercise of set `index` and of the sets right after it that were
+ * still unnamed or had the same name as it (one choice names a whole block).
+ */
+export function assignFrom(names: string[], index: number, value: string): string[] {
+  const before = names[index]
+  const next = [...names]
+  for (let i = index; i < next.length && next[i] === before; i++) next[i] = value
+  return next
 }

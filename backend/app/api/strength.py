@@ -1,5 +1,6 @@
 """Strength session routes: the exercise catalogue and the sessions typed at the gym."""
 
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
@@ -7,10 +8,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session
 
+from app.api.plan_workouts import get_garmin_workout_login
 from app.db.models import Activity, StrengthSession
 from app.db.session import get_db
+from app.integrations.health.garmin_strength import GarminSet, GarminStrengthApi
+from app.integrations.health.provider import HealthProviderError
 from app.repositories import strength as strength_repo
 from app.services.exercises import CUSTOM_GROUP, EXERCISES
+from app.services.strength import garmin_sets, session_detail, unlogged_activities
 
 router = APIRouter(prefix="/strength", tags=["strength"])
 
@@ -23,6 +28,8 @@ class SetIn(BaseModel):
     reps: Annotated[int, Field(ge=1, le=100)]
     weight_kg: Annotated[float, Field(ge=0, le=500)] | None = None
     rpe: Annotated[int, Field(ge=1, le=10)] | None = None
+    duration_s: Annotated[int, Field(ge=1, le=7200)] | None = None  # from the watch
+    rest_s: Annotated[int, Field(ge=1, le=7200)] | None = None
 
     @field_validator("exercise")
     @classmethod
@@ -53,6 +60,15 @@ class SessionIn(BaseModel):
         return value.astimezone(UTC)  # stored and returned in UTC, like every datetime
 
 
+class UnloggedActivityOut(BaseModel):
+    """A watch strength session the owner has not detailed yet."""
+
+    id: int
+    name: str
+    start_time: datetime
+    duration_min: int
+
+
 class SetOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -61,6 +77,8 @@ class SetOut(BaseModel):
     reps: int
     weight_kg: float | None
     rpe: int | None
+    duration_s: int | None
+    rest_s: int | None
 
 
 class SessionOut(BaseModel):
@@ -78,9 +96,28 @@ class ExerciseOut(BaseModel):
     name: str
     group: str
     bodyweight: bool
+    media: str | None = None  # demo images folder (frontend/public/exercises/<media>)
+    tip: str | None = None
     # The last set done on this exercise: the default proposed at the gym.
     last_reps: int | None = None
     last_weight_kg: float | None = None
+
+
+class ExerciseMusclesOut(BaseModel):
+    exercise: str
+    sets: int
+    primary: list[str]
+    secondary: list[str]
+
+
+class SessionDetailOut(SessionOut):
+    """The session screen: totals and the muscles worked (codes, French names in the app)."""
+
+    average_heartrate: float | None
+    volume_kg: float
+    primary_muscles: list[str]
+    secondary_muscles: list[str]
+    exercises: list[ExerciseMusclesOut]
 
 
 def _check_activity(db: Session, activity_id: int | None, session_id: int | None) -> None:
@@ -110,6 +147,8 @@ def _sets_fields(sets: list[SetIn]) -> list[dict[str, object]]:
                 "reps": item.reps,
                 "weight_kg": item.weight_kg,
                 "rpe": item.rpe,
+                "duration_s": item.duration_s,
+                "rest_s": item.rest_s,
             }
         )
     return rows
@@ -140,7 +179,8 @@ def list_exercises(db: Session = Depends(get_db)) -> list[ExerciseOut]:
     """The catalogue, then the exercises typed freely before, each with its last set."""
     latest = strength_repo.latest_sets_by_exercise(db)
     catalogue = [
-        ExerciseOut(name=e.name, group=e.group, bodyweight=e.bodyweight) for e in EXERCISES
+        ExerciseOut(name=e.name, group=e.group, bodyweight=e.bodyweight, media=e.media, tip=e.tip)
+        for e in EXERCISES
     ]
     known = {exercise.name for exercise in catalogue}
     custom = [
@@ -157,6 +197,44 @@ def list_exercises(db: Session = Depends(get_db)) -> list[ExerciseOut]:
     return result
 
 
+@router.get("/unlogged", response_model=list[UnloggedActivityOut])
+def list_unlogged(db: Session = Depends(get_db)) -> list[UnloggedActivityOut]:
+    """Watch strength sessions of the last 60 days without exercises typed yet."""
+    return [
+        UnloggedActivityOut(
+            id=a.id,
+            name=a.name,
+            start_time=a.start_time,
+            duration_min=round((a.moving_time_s or a.elapsed_time_s) / 60),
+        )
+        for a in unlogged_activities(db, datetime.now(UTC))
+    ]
+
+
+@router.get("/unlogged/{activity_id}/garmin-sets", response_model=list[GarminSet])
+def read_garmin_sets(
+    activity_id: int,
+    db: Session = Depends(get_db),
+    login: Callable[[], GarminStrengthApi] | None = Depends(get_garmin_workout_login),
+) -> list[GarminSet]:
+    """The reps and weights the watch recorded for a Garmin strength activity.
+
+    The owner then only names the exercise of each set. Empty list = nothing
+    recorded (or not a Garmin activity): the screen falls back to typing.
+    """
+    activity = db.get(Activity, activity_id)
+    if activity is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Activity not found")
+    if activity.source != "garmin" or login is None:
+        return []
+    try:
+        return garmin_sets(db, activity, login)
+    except HealthProviderError:
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY, "Garmin n’a pas répondu. Réessaie plus tard."
+        ) from None
+
+
 @router.get("/sessions", response_model=list[SessionOut])
 def list_sessions(
     limit: int = Query(default=20, ge=1, le=200), db: Session = Depends(get_db)
@@ -164,9 +242,13 @@ def list_sessions(
     return [SessionOut.model_validate(s) for s in strength_repo.list_sessions(db, limit)]
 
 
-@router.get("/sessions/{session_id}", response_model=SessionOut)
-def read_session(session_id: int, db: Session = Depends(get_db)) -> SessionOut:
-    return SessionOut.model_validate(_get(db, session_id))
+@router.get("/sessions/{session_id}", response_model=SessionDetailOut)
+def read_session(session_id: int, db: Session = Depends(get_db)) -> SessionDetailOut:
+    """One session with its muscles, volume and (from the watch) average heart rate."""
+    session = _get(db, session_id)
+    return SessionDetailOut(
+        **SessionOut.model_validate(session).model_dump(), **session_detail(db, session)
+    )
 
 
 @router.post("/sessions", response_model=SessionOut, status_code=status.HTTP_201_CREATED)
