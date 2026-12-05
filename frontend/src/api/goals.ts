@@ -11,7 +11,7 @@ export type GoalKind =
   | 'training_load'
   | 'intensity_minutes'
   | 'steps' // per day by default
-  | 'floors' // per week by default
+  | 'floors' // per day by default
 
 /** "day": the week's average day; "week": the week's total. */
 export type GoalPeriod = 'day' | 'week'

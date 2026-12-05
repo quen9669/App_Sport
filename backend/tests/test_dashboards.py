@@ -287,7 +287,9 @@ def test_steps_floors_route_and_goals(client: TestClient, db: Session) -> None:
     db.add(DailyHealth(source="garmin", day=monday, steps=9000, floors_ascended=20))
     db.commit()
     steps = client.post("/api/goals", json={"kind": "steps", "target": 10000}).json()
-    floors = client.post("/api/goals", json={"kind": "floors", "target": 50}).json()
+    floors = client.post(
+        "/api/goals", json={"kind": "floors", "target": 50, "period": "week"}
+    ).json()
     assert client.post("/api/goals", json={"kind": "steps", "target": 500}).status_code == 422
 
     body = client.get("/api/steps-floors").json()

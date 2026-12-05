@@ -40,9 +40,9 @@ export const GOAL_DAILY_BOUNDS: Partial<Record<GoalKind, Range>> = {
   floors: { min: 1, max: 150 },
 }
 
-/** Steps are naturally counted per day, everything else per week. */
+/** Steps and floors are counted per day by default, everything else per week. */
 export function defaultPeriod(kind: GoalKind): GoalPeriod {
-  return kind === 'steps' ? 'day' : 'week'
+  return kind === 'steps' || kind === 'floors' ? 'day' : 'week'
 }
 
 export function goalBounds(kind: GoalKind, period: GoalPeriod): Range {

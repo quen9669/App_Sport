@@ -50,8 +50,8 @@ DAILY_TARGET_BOUNDS: dict[GoalKind, tuple[float, float]] = {
 
 
 def default_period(kind: GoalKind) -> GoalPeriod:
-    """Steps are naturally counted per day, everything else per week."""
-    return GoalPeriod.DAY if kind == GoalKind.STEPS else GoalPeriod.WEEK
+    """Steps and floors are counted per day by default, everything else per week."""
+    return GoalPeriod.DAY if kind in (GoalKind.STEPS, GoalKind.FLOORS) else GoalPeriod.WEEK
 
 
 def _check_goal(kind: GoalKind, target: float, sport: GoalSport | None, period: GoalPeriod) -> None:
