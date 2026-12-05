@@ -118,3 +118,36 @@ def session_detail(db: Session, session: StrengthSession) -> dict[str, Any]:
         "secondary_muscles": sorted(helping),
         "exercises": exercises,
     }
+
+
+def estimated_one_rep_max(weight_kg: float, reps: int) -> float:
+    """Epley formula: the weight you could lift once, guessed from a set of ``reps``."""
+    return weight_kg * (1 + reps / 30)
+
+
+def progress_by_exercise(db: Session) -> list[dict[str, Any]]:
+    """For each exercise, one point per session: heaviest set, estimated 1RM and volume.
+
+    Sets without a weight (body weight) only count in the volume (reps). Exercises
+    come most recently done first, so the screen opens on what was done lately.
+    """
+    per_exercise: dict[str, dict[str, dict[str, Any]]] = {}
+    for performed_at, item in strength_repo.all_sets(db):
+        day = performed_at.date().isoformat()
+        point = per_exercise.setdefault(item.exercise, {}).setdefault(
+            day, {"date": day, "max_weight_kg": None, "e1rm_kg": None, "volume_kg": 0.0, "reps": 0}
+        )
+        point["reps"] += item.reps
+        if item.weight_kg:
+            point["volume_kg"] += item.reps * item.weight_kg
+            e1rm = round(estimated_one_rep_max(item.weight_kg, item.reps), 1)
+            point["max_weight_kg"] = max(point["max_weight_kg"] or 0, item.weight_kg)
+            point["e1rm_kg"] = max(point["e1rm_kg"] or 0, e1rm)
+    result = [
+        {
+            "exercise": name,
+            "points": [{**p, "volume_kg": round(p["volume_kg"])} for p in days.values()],
+        }
+        for name, days in per_exercise.items()
+    ]
+    return sorted(result, key=lambda row: row["points"][-1]["date"], reverse=True)

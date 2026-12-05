@@ -87,3 +87,18 @@ export const deleteStrengthSession = (id: number) =>
   request<void>('DELETE', `/api/strength/sessions/${id}`)
 
 // --- Santé screen (phase 3a) ---
+
+export interface ProgressPoint {
+  date: string
+  max_weight_kg: number | null
+  e1rm_kg: number | null
+  volume_kg: number
+  reps: number
+}
+
+export interface ExerciseProgress {
+  exercise: string
+  points: ProgressPoint[]
+}
+
+export const fetchProgress = () => request<ExerciseProgress[]>('GET', '/api/strength/progress')

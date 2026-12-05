@@ -81,3 +81,13 @@ def latest_sets_by_exercise(db: Session) -> dict[str, StrengthSet]:
     for strength_set in db.scalars(query):
         result[strength_set.exercise] = strength_set  # later positions overwrite earlier ones
     return result
+
+
+def all_sets(db: Session) -> list[tuple[datetime, StrengthSet]]:
+    """Every typed set with the time of its session, oldest first (one user: a small table)."""
+    query = (
+        select(StrengthSession.performed_at, StrengthSet)
+        .join(StrengthSet, StrengthSet.session_id == StrengthSession.id)
+        .order_by(StrengthSession.performed_at, StrengthSet.position)
+    )
+    return [(performed_at, item) for performed_at, item in db.execute(query).all()]
