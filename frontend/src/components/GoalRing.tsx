@@ -1,6 +1,6 @@
 // A progress ring for one goal: "2 / 3" in the middle, the circle fills up.
 import type { GoalProgress } from '../api/goals'
-import { formatNumber, GOAL_UNITS, goalTitle } from '../utils/format'
+import { formatNumber, GOAL_UNITS, goalTitle, periodText } from '../utils/format'
 
 const SIZE = 96
 const STROKE = 10
@@ -12,7 +12,7 @@ export default function GoalRing({ progress }: { progress: GoalProgress }) {
   const ratio = Math.min(done / goal.target, 1)
   const title = goalTitle(goal.kind, goal.sport)
   const unit = GOAL_UNITS[goal.kind] ?? ''
-  const label = `${title} : ${formatNumber(done)} sur ${formatNumber(goal.target)} ${unit}`
+  const label = `${title} : ${formatNumber(done)} sur ${formatNumber(goal.target)} ${unit} ${periodText(goal.period)}`
 
   return (
     <figure className={`ring${achieved ? ' ring--achieved' : ''}`} aria-label={label}>
@@ -42,6 +42,7 @@ export default function GoalRing({ progress }: { progress: GoalProgress }) {
       <figcaption>
         {title}
         {achieved ? ' ✓' : ''}
+        {goal.period === 'day' && <small> (par jour)</small>}
       </figcaption>
     </figure>
   )

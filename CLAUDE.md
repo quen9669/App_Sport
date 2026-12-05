@@ -103,6 +103,7 @@ waits for the next 15-min window, stops the run as `partial` near the daily limi
   mirrored in `frontend/src/utils/bounds.ts`: change both together.
 - `body_metric` has one row per day (upsert on `measured_on`) and a `source` column so `make seed`
   weigh-ins can be removed without touching manual ones.
+- Goal period (`goal.period`, "week" total or "day" = average of the week's days with data, owner's request 2026-12-05): only goals read from the watch's daily summary (`DAILY_KINDS`: steps, floors, intensity minutes) can be per day; steps default to day, the rest to week. Bounds depend on the period (`TARGET_BOUNDS` / `DAILY_TARGET_BOUNDS`, mirrored in `bounds.ts`). Santé chart target lines convert (x7 or /7) with `_goal_target`. The period is chosen at creation (to change it, delete and recreate).
 - Frontend tests use `src/test/fakeBackend.ts` (fake `fetch` by "METHOD /path").
 - Typed strength sessions (`strength_session` / `strength_set`, `app/api/strength.py`) count for
   strength and minute goals only when not already recorded on Strava: linked by `activity_id`, or

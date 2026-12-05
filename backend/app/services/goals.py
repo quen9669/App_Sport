@@ -16,7 +16,12 @@ from app.services.classification import (
     Category,
     effective_category,
 )
-from app.services.health_dashboard import WeekSteps, weekly_intensity, weekly_steps
+from app.services.health_dashboard import (
+    WeekIntensity,
+    WeekSteps,
+    weekly_intensity,
+    weekly_steps,
+)
 from app.services.strength import counts_on_its_own
 from app.services.training_load import activity_load, heart_rate_params, session_load
 from app.services.weeks import Week, local_today
@@ -33,8 +38,17 @@ class GoalKind(StrEnum):
     TRAINING_LOAD = "training_load"  # training load points per week (Santé page chart)
     INTENSITY_MINUTES = "intensity_minutes"  # Garmin intensity minutes per week
     # The two below come from the watch's daily summary, like intensity minutes.
-    STEPS = "steps"  # steps PER DAY, averaged over the week's days with data
-    FLOORS = "floors"  # floors climbed per week
+    STEPS = "steps"  # steps (per day by default)
+    FLOORS = "floors"  # floors climbed (per week by default)
+
+
+class GoalPeriod(StrEnum):
+    WEEK = "week"  # the week's total
+    DAY = "day"  # the average day of the week's days with data
+
+
+# Kinds that come from the watch's daily summary: only these can be set per day.
+DAILY_KINDS = frozenset({GoalKind.STEPS, GoalKind.FLOORS, GoalKind.INTENSITY_MINUTES})
 
 
 class GoalStatus(StrEnum):
@@ -134,12 +148,22 @@ def _session_amount(goal: Goal, session: StrengthSession) -> float | None:
     return None  # no cardio, no distance in a typed strength session
 
 
+def _per_period(total: float, days: int, daily: bool) -> float:
+    """The week's total, or the average day of the days with data.
+
+    The average ignores days without data, so a week in progress is not penalised.
+    """
+    if not daily:
+        return float(total)
+    return float(round(total / days)) if days else 0.0
+
+
 def compute_progress(
     goal: Goal,
     activities: list[Activity],
     sessions: list[StrengthSession] | None = None,
     load_of: LoadOf | None = None,
-    intensity: float | None = None,
+    intensity: WeekIntensity | None = None,
     steps: WeekSteps | None = None,
 ) -> GoalProgress:
     """Count the activities (and typed strength sessions) of the week for one goal.
@@ -153,15 +177,18 @@ def compute_progress(
     for steps and floors.
     """
     progress = GoalProgress(goal=goal, done=0)
+    daily = goal.period == GoalPeriod.DAY
     if goal.kind == GoalKind.INTENSITY_MINUTES:
-        progress.done = float(intensity or 0)
+        total, days = (intensity.total, intensity.days) if intensity else (0, 0)
+        progress.done = _per_period(total, days, daily)
         return progress
     if goal.kind == GoalKind.STEPS:
-        # A daily target: the week is a success if the average day reaches it.
-        progress.done = float((steps.steps_per_day if steps else None) or 0)
+        total, days = (steps.steps, steps.step_days) if steps else (0, 0)
+        progress.done = _per_period(total, days, daily)
         return progress
     if goal.kind == GoalKind.FLOORS:
-        progress.done = float(steps.floors_ascended if steps else 0)
+        total, days = (steps.floors_ascended, steps.floor_days) if steps else (0, 0)
+        progress.done = _per_period(total, days, daily)
         return progress
     for activity in activities:
         if activity.hidden:
@@ -206,7 +233,7 @@ def week_progress(db: Session, week: Week, timezone: str) -> WeekData:
     activities = activities_in_week(db, week, timezone)
     sessions = strength_repo.sessions_between(db, start, end)
     load_of = load_function(db, timezone)
-    intensity = weekly_intensity(db, [week])[0].total
+    intensity = weekly_intensity(db, [week])[0]
     steps = weekly_steps(db, [week])[0]
     progress = [
         compute_progress(goal, activities, sessions, load_of, intensity, steps)
@@ -240,7 +267,7 @@ def weeks_history(db: Session, last: Week, count: int, timezone: str) -> list[We
         week_activities = [a for a in activities if week_start <= a.start_time < week_end]
         week_sessions = [s for s in sessions if week_start <= s.performed_at < week_end]
         progress = [
-            compute_progress(goal, week_activities, week_sessions, load_of, intensity.total, steps)
+            compute_progress(goal, week_activities, week_sessions, load_of, intensity, steps)
             for goal in goals
             if overlaps(goal, week)
         ]

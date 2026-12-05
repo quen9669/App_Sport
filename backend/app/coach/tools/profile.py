@@ -88,7 +88,8 @@ def get_goals_and_progress(ctx: ToolContext, args: WeekInput) -> dict[str, Any]:
             {
                 "kind": item.goal.kind,
                 "sport": item.goal.sport,
-                "target_per_week": item.goal.target,
+                "target": item.goal.target,
+                "target_period": item.goal.period,  # "week" or "day" (average day)
                 "done": rounded(item.done),
                 "unit": GOAL_UNITS.get(item.goal.kind, ""),
                 "achieved": item.achieved,

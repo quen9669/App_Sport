@@ -1,7 +1,7 @@
 // Validation bounds, identical to the backend's (backend/app/api/profile.py and goals.py).
 // Checking them here shows the error at once; the backend checks them again anyway.
 
-import type { GoalKind } from '../api/goals'
+import type { GoalKind, GoalPeriod } from '../api/goals'
 
 export interface Range {
   min: number
@@ -29,8 +29,24 @@ export const GOAL_TARGET_BOUNDS: Record<GoalKind, Range> = {
   distance_km: { min: 1, max: 1000 },
   training_load: { min: 10, max: 5000 },
   intensity_minutes: { min: 10, max: 3000 },
-  steps: { min: 1000, max: 50000 }, // per day
+  steps: { min: 7000, max: 350000 },
   floors: { min: 1, max: 1000 },
+}
+
+// Only these goals (read from the watch's daily summary) can be set per day.
+export const GOAL_DAILY_BOUNDS: Partial<Record<GoalKind, Range>> = {
+  intensity_minutes: { min: 1, max: 500 },
+  steps: { min: 1000, max: 50000 },
+  floors: { min: 1, max: 150 },
+}
+
+/** Steps are naturally counted per day, everything else per week. */
+export function defaultPeriod(kind: GoalKind): GoalPeriod {
+  return kind === 'steps' ? 'day' : 'week'
+}
+
+export function goalBounds(kind: GoalKind, period: GoalPeriod): Range {
+  return (period === 'day' && GOAL_DAILY_BOUNDS[kind]) || GOAL_TARGET_BOUNDS[kind]
 }
 
 export const STRENGTH_BOUNDS = {
