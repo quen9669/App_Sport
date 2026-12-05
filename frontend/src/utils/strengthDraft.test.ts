@@ -15,8 +15,24 @@ import {
 const squat = { exercise: 'Squat', reps: 8, weight_kg: 80, rpe: null }
 const pullUp = { exercise: 'Tractions', reps: 6, weight_kg: null, rpe: 9 }
 const catalogue: Exercise[] = [
-  { name: 'Squat', group: 'Jambes', bodyweight: false, last_reps: 5, last_weight_kg: 87.5 },
-  { name: 'Pompes', group: 'Pectoraux', bodyweight: true, last_reps: null, last_weight_kg: null },
+  {
+    name: 'Squat',
+    group: 'Jambes',
+    bodyweight: false,
+    media: null,
+    tip: null,
+    last_reps: 5,
+    last_weight_kg: 87.5,
+  },
+  {
+    name: 'Pompes',
+    group: 'Pectoraux',
+    bodyweight: true,
+    media: null,
+    tip: null,
+    last_reps: null,
+    last_weight_kg: null,
+  },
 ]
 
 afterEach(() => localStorage.clear())
