@@ -12,8 +12,24 @@ afterEach(() => {
 })
 
 const exercises: Exercise[] = [
-  { name: 'Squat', group: 'Jambes', bodyweight: false, last_reps: 8, last_weight_kg: 80 },
-  { name: 'Tractions', group: 'Dos', bodyweight: true, last_reps: null, last_weight_kg: null },
+  {
+    name: 'Squat',
+    group: 'Jambes',
+    bodyweight: false,
+    media: null,
+    tip: null,
+    last_reps: 8,
+    last_weight_kg: 80,
+  },
+  {
+    name: 'Tractions',
+    group: 'Dos',
+    bodyweight: true,
+    media: null,
+    tip: null,
+    last_reps: null,
+    last_weight_kg: null,
+  },
 ]
 
 describe('StrengthPage', () => {
@@ -22,6 +38,7 @@ describe('StrengthPage', () => {
     fakeBackend({
       'GET /api/strength/exercises': exercises,
       'GET /api/strength/sessions': [],
+      'GET /api/strength/unlogged': [],
       'POST /api/strength/sessions': (_url: string, init?: RequestInit) => {
         saved = JSON.parse(String(init?.body)) as StrengthSessionInput
         return { id: 1, activity_id: null, ...saved }
@@ -52,7 +69,11 @@ describe('StrengthPage', () => {
   })
 
   it('accepts a free exercise and checks the bounds', async () => {
-    fakeBackend({ 'GET /api/strength/exercises': exercises, 'GET /api/strength/sessions': [] })
+    fakeBackend({
+      'GET /api/strength/exercises': exercises,
+      'GET /api/strength/sessions': [],
+      'GET /api/strength/unlogged': [],
+    })
 
     render(<StrengthPage />)
     await screen.findByRole('option', { name: 'Squat' })
@@ -67,5 +88,33 @@ describe('StrengthPage', () => {
     await userEvent.type(screen.getByLabelText('Répétitions'), '12')
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter la série' }))
     expect(screen.getByText(/Hack squat : 12 rép\./)).toBeInTheDocument()
+  })
+
+  it('fills in a past watch session and links it to the activity', async () => {
+    let saved: StrengthSessionInput | null = null
+    fakeBackend({
+      'GET /api/strength/exercises': exercises,
+      'GET /api/strength/sessions': [],
+      'GET /api/strength/unlogged': [
+        { id: 7, name: 'Musculation', start_time: '2026-12-04T17:00:00Z', duration_min: 50 },
+      ],
+      'POST /api/strength/sessions': (_url: string, init?: RequestInit) => {
+        saved = JSON.parse(String(init?.body)) as StrengthSessionInput
+        return { id: 1, activity_id: 7, ...saved }
+      },
+    })
+
+    render(<StrengthPage />)
+    await userEvent.click(await screen.findByRole('button', { name: /Ajouter les exercices/ }))
+    await userEvent.selectOptions(screen.getByLabelText('Exercice'), 'Squat')
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter la série' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Terminer la séance' }))
+
+    expect(await screen.findByText('Séance enregistrée. Bravo !')).toBeInTheDocument()
+    expect(saved).toMatchObject({
+      activity_id: 7,
+      performed_at: '2026-12-04T17:00:00Z',
+      duration_min: 50,
+    })
   })
 })

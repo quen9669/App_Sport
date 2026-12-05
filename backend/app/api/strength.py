@@ -11,6 +11,7 @@ from app.db.models import Activity, StrengthSession
 from app.db.session import get_db
 from app.repositories import strength as strength_repo
 from app.services.exercises import CUSTOM_GROUP, EXERCISES
+from app.services.strength import unlogged_activities
 
 router = APIRouter(prefix="/strength", tags=["strength"])
 
@@ -53,6 +54,15 @@ class SessionIn(BaseModel):
         return value.astimezone(UTC)  # stored and returned in UTC, like every datetime
 
 
+class UnloggedActivityOut(BaseModel):
+    """A watch strength session the owner has not detailed yet."""
+
+    id: int
+    name: str
+    start_time: datetime
+    duration_min: int
+
+
 class SetOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -78,6 +88,8 @@ class ExerciseOut(BaseModel):
     name: str
     group: str
     bodyweight: bool
+    media: str | None = None  # demo images folder (frontend/public/exercises/<media>)
+    tip: str | None = None
     # The last set done on this exercise: the default proposed at the gym.
     last_reps: int | None = None
     last_weight_kg: float | None = None
@@ -140,7 +152,8 @@ def list_exercises(db: Session = Depends(get_db)) -> list[ExerciseOut]:
     """The catalogue, then the exercises typed freely before, each with its last set."""
     latest = strength_repo.latest_sets_by_exercise(db)
     catalogue = [
-        ExerciseOut(name=e.name, group=e.group, bodyweight=e.bodyweight) for e in EXERCISES
+        ExerciseOut(name=e.name, group=e.group, bodyweight=e.bodyweight, media=e.media, tip=e.tip)
+        for e in EXERCISES
     ]
     known = {exercise.name for exercise in catalogue}
     custom = [
@@ -155,6 +168,20 @@ def list_exercises(db: Session = Depends(get_db)) -> list[ExerciseOut]:
             exercise.last_reps = last.reps
             exercise.last_weight_kg = last.weight_kg
     return result
+
+
+@router.get("/unlogged", response_model=list[UnloggedActivityOut])
+def list_unlogged(db: Session = Depends(get_db)) -> list[UnloggedActivityOut]:
+    """Watch strength sessions of the last 60 days without exercises typed yet."""
+    return [
+        UnloggedActivityOut(
+            id=a.id,
+            name=a.name,
+            start_time=a.start_time,
+            duration_min=round((a.moving_time_s or a.elapsed_time_s) / 60),
+        )
+        for a in unlogged_activities(db, datetime.now(UTC))
+    ]
 
 
 @router.get("/sessions", response_model=list[SessionOut])

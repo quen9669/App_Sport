@@ -9,8 +9,11 @@ import {
   deleteStrengthSession,
   fetchExercises,
   fetchStrengthSessions,
+  fetchUnlogged,
   type Exercise,
+  type UnloggedActivity,
 } from '../api/strength'
+import ExerciseDemo from '../components/ExerciseDemo'
 import { useLoad } from '../hooks/useLoad'
 import { rangeError, STRENGTH_BOUNDS } from '../utils/bounds'
 import { formatDateTime } from '../utils/format'
@@ -45,8 +48,8 @@ export default function StrengthPage() {
     data,
     error: loadError,
     reload,
-  } = useLoad(() => Promise.all([fetchExercises(), fetchStrengthSessions()]))
-  const [exercises, sessions] = data ?? [[], []]
+  } = useLoad(() => Promise.all([fetchExercises(), fetchStrengthSessions(), fetchUnlogged()]))
+  const [exercises, sessions, unlogged] = data ?? [[], [], []]
   // useState(function): read localStorage once, on the first render only.
   const [draft, setDraft] = useState<Draft | null>(() => loadDraft())
   const [choice, setChoice] = useState('')
@@ -98,8 +101,21 @@ export default function StrengthPage() {
     )
   }
 
+  // Fill in a past watch session: same form, linked to the activity (counted once).
+  function detail(activity: UnloggedActivity) {
+    setDraft({
+      startedAt: activity.start_time,
+      activityId: activity.id,
+      durationMin: Math.min(Math.max(activity.duration_min, 1), 300),
+      sets: [],
+    })
+    setMessage(null)
+    window.scrollTo({ top: 0 })
+  }
+
   async function finish() {
     if (!draft) return
+    if (draft.sets.length === 0) return setError('Ajoute au moins une série')
     const minutes = duration.trim() ? parse(duration) : elapsedMinutes(draft)
     const problem = rangeError(minutes, STRENGTH_BOUNDS.duration_min, 'min')
     setError(problem)
@@ -107,6 +123,7 @@ export default function StrengthPage() {
     try {
       await createStrengthSession({
         performed_at: draft.startedAt,
+        activity_id: draft.activityId,
         duration_min: Math.round(minutes),
         notes: notes.trim() || null,
         sets: draft.sets,
@@ -136,7 +153,13 @@ export default function StrengthPage() {
       <p className="subtitle">Note tes séries pendant la séance</p>
 
       <section className="card" aria-labelledby="set-form-title">
-        <h2 id="set-form-title">{draft ? 'Séance en cours' : 'Nouvelle séance'}</h2>
+        <h2 id="set-form-title">
+          {draft?.activityId !== undefined
+            ? `Séance du ${formatDateTime(draft.startedAt)}`
+            : draft
+              ? 'Séance en cours'
+              : 'Nouvelle séance'}
+        </h2>
         <form className="form" onSubmit={add}>
           <label>
             Exercice
@@ -154,6 +177,7 @@ export default function StrengthPage() {
               <option value={OTHER}>Autre exercice…</option>
             </select>
           </label>
+          <ExerciseDemo exercise={exercises.find((e) => e.name === choice)} />
           {choice === OTHER && (
             <label>
               Nom de l’exercice
@@ -253,6 +277,36 @@ export default function StrengthPage() {
           </>
         )}
       </section>
+
+      {unlogged.length > 0 && (
+        <section className="card" aria-labelledby="unlogged-title">
+          <h2 id="unlogged-title">Séances de la montre à détailler</h2>
+          <p className="hint">
+            Quels exercices as-tu faits ? Ajoute-les pour suivre ta progression.
+          </p>
+          <ul className="goal-list">
+            {unlogged.map((activity) => (
+              <li key={activity.id}>
+                <div>
+                  <strong>{formatDateTime(activity.start_time)}</strong>
+                  <span className="hint">
+                    {' '}
+                    · {activity.name} · {activity.duration_min} min
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  disabled={draft !== null}
+                  aria-label={`Ajouter les exercices de la séance du ${formatDateTime(activity.start_time)}`}
+                  onClick={() => detail(activity)}
+                >
+                  Ajouter les exercices
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="card" aria-labelledby="recent-title">
         <h2 id="recent-title">Dernières séances</h2>

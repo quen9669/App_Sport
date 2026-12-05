@@ -4,6 +4,8 @@ export interface Exercise {
   name: string
   group: string
   bodyweight: boolean
+  media: string | null
+  tip: string | null
   last_reps: number | null
   last_weight_kg: number | null
 }
@@ -30,12 +32,23 @@ export interface StrengthSession {
 
 export interface StrengthSessionInput {
   performed_at: string
+  activity_id?: number
   duration_min: number | null
   notes: string | null
   sets: StrengthSetInput[]
 }
 
 export const fetchExercises = () => request<Exercise[]>('GET', '/api/strength/exercises')
+
+/** A watch strength session whose exercises were not typed yet. */
+export interface UnloggedActivity {
+  id: number
+  name: string
+  start_time: string
+  duration_min: number
+}
+
+export const fetchUnlogged = () => request<UnloggedActivity[]>('GET', '/api/strength/unlogged')
 
 export const fetchStrengthSessions = (limit = 10) =>
   request<StrengthSession[]>('GET', `/api/strength/sessions?limit=${limit}`)

@@ -199,3 +199,33 @@ def test_history_endpoint(client: TestClient, db: Session) -> None:
 def test_week_without_goals_breaks_streak(db: Session) -> None:
     history = weeks_history(db, parse_week("2026-W42"), 3, "Europe/Luxembourg")
     assert streak(history, parse_week("2026-W42")) == 0
+
+
+def test_catalogue_demo_images_exist() -> None:
+    """Every catalogue exercise has its two demo images, and names are unique."""
+    from pathlib import Path
+
+    from app.services.exercises import EXERCISES
+
+    public = Path(__file__).parents[2] / "frontend" / "public" / "exercises"
+    assert len({e.name for e in EXERCISES}) == len(EXERCISES)
+    for exercise in EXERCISES:
+        for frame in ("0.webp", "1.webp"):
+            assert (public / exercise.media / frame).is_file(), exercise.name
+
+
+def test_unlogged_lists_watch_sessions_without_exercises(client: TestClient, db: Session) -> None:
+    now = datetime.now(UTC)
+    old = add_activity(db, "WeightTraining", now - timedelta(days=3), minutes=45)
+    done = add_activity(db, "Workout", now - timedelta(days=2))
+    add_activity(db, "Run", now - timedelta(days=1))  # not strength: never listed
+    add_activity(db, "WeightTraining", now - timedelta(days=90))  # too old
+    client.post(
+        "/api/strength/sessions",
+        json={**SESSION, "performed_at": done.start_time.isoformat(), "activity_id": done.id},
+    )
+
+    listed = client.get("/api/strength/unlogged").json()
+
+    assert [a["id"] for a in listed] == [old.id]
+    assert listed[0]["duration_min"] == 45
