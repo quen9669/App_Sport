@@ -210,6 +210,8 @@ def test_catalogue_demo_images_exist() -> None:
     public = Path(__file__).parents[2] / "frontend" / "public" / "exercises"
     assert len({e.name for e in EXERCISES}) == len(EXERCISES)
     for exercise in EXERCISES:
+        if exercise.media is None:
+            continue  # no photo for this one yet
         for frame in ("0.webp", "1.webp"):
             assert (public / exercise.media / frame).is_file(), exercise.name
 

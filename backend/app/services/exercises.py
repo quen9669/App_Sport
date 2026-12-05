@@ -19,7 +19,7 @@ from dataclasses import dataclass
 class Exercise:
     name: str
     group: str
-    media: str  # folder of the two demo images
+    media: str | None  # folder of the two demo images (None: no photo yet)
     tip: str
     bodyweight: bool = False  # True: usually done without added load
 
@@ -49,6 +49,24 @@ EXERCISES: tuple[Exercise, ...] = (
         "Bodyweight_Squat",
         "Sans charge, bras devant, descends en gardant le dos droit.",
         bodyweight=True,
+    ),
+    Exercise(
+        "Leg press linéaire",
+        "Jambes",
+        "Leg_Press",
+        "Presse où la plateforme coulisse en ligne droite (à plat, pas inclinée). Même mouvement que la presse à cuisses : tu pousses.",
+    ),
+    Exercise(
+        "Fentes bulgares",
+        "Jambes",
+        "Split_Squat_with_Dumbbells",
+        "Pied arrière posé sur un banc, descends sur la jambe avant. Une série = un côté (note chaque jambe).",
+    ),
+    Exercise(
+        "Belt squat",
+        "Jambes",
+        None,
+        "Machine avec une ceinture lestée autour du bassin : squat sans charge sur le dos. Cuisses et fessiers.",
     ),
     Exercise(
         "Hack squat",
