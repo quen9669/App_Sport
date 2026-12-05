@@ -165,7 +165,6 @@ export function seriesRows(series: ActivitySeries, sport: SportGroup): SeriesRow
   })
 }
 
-
 /** Map filters: period choices, in days (null = all the history). */
 export const PERIOD_CHOICES: { label: string; days: number | null }[] = [
   { label: '14 jours', days: 14 },
