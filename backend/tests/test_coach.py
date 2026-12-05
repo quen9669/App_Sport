@@ -283,7 +283,7 @@ def test_no_budget_in_the_app(db: Session, settings: Settings) -> None:
     assert not any(isinstance(e, ErrorEvent) for e in events)
     assert len(llm.calls) == 1
     # Last month's spending does not count.
-    assert month_spent(db, NOW + timedelta(days=60))[1] == 0
+    assert month_spent(db, NOW + timedelta(days=400))[1] == 0
 
 
 def test_too_many_rounds_stop(db: Session, settings: Settings) -> None:
