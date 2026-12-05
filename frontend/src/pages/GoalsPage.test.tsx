@@ -21,6 +21,7 @@ function goalsBackend() {
       const goal: Goal = {
         id: goals.length + 1,
         sport: null,
+        period: 'week',
         start_date: '2026-10-18',
         end_date: null,
         status: 'active',
@@ -86,6 +87,24 @@ describe('GoalsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
 
     expect(screen.getByRole('alert')).toHaveTextContent('Entre 1 et 14 séances')
+    expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false)
+  })
+
+  it('lets steps be set per day or per week', async () => {
+    const fetchMock = goalsBackend()
+
+    render(<GoalsPage />)
+    await userEvent.selectOptions(await screen.findByLabelText('Type'), 'steps')
+    // Steps default to per day.
+    const target = screen.getByLabelText(/Cible par jour/)
+    await userEvent.clear(target)
+    await userEvent.type(target, '5000')
+    await userEvent.selectOptions(screen.getByLabelText('Période'), 'week')
+    expect(screen.getByLabelText(/Cible par semaine/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+
+    // 5,000 is too low for a whole week: refused before any request.
+    expect(screen.getByRole('alert')).toHaveTextContent('Entre 7000 et 350000')
     expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false)
   })
 })

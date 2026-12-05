@@ -287,7 +287,9 @@ def test_steps_floors_route_and_goals(client: TestClient, db: Session) -> None:
     db.add(DailyHealth(source="garmin", day=monday, steps=9000, floors_ascended=20))
     db.commit()
     steps = client.post("/api/goals", json={"kind": "steps", "target": 10000}).json()
-    floors = client.post("/api/goals", json={"kind": "floors", "target": 50}).json()
+    floors = client.post(
+        "/api/goals", json={"kind": "floors", "target": 50, "period": "week"}
+    ).json()
     assert client.post("/api/goals", json={"kind": "steps", "target": 500}).status_code == 422
 
     body = client.get("/api/steps-floors").json()
@@ -299,3 +301,43 @@ def test_steps_floors_route_and_goals(client: TestClient, db: Session) -> None:
     assert (progress[steps["id"]], progress[floors["id"]]) == (9000, 20)
     day = client.get("/api/health-metrics?days=7").json()["days"]
     assert any(d["steps"] == 9000 and d["floors_ascended"] == 20 for d in day)
+
+
+def test_goal_period_day_or_week(client: TestClient, db: Session) -> None:
+    """Steps default to per day, floors to per week, and each can be set the other way."""
+    monday = week_of(local_today(TZ)).monday
+    db.add(DailyHealth(source="garmin", day=monday, steps=9000, floors_ascended=20))
+    db.add(
+        DailyHealth(
+            source="garmin", day=monday + timedelta(days=1), steps=11000, floors_ascended=10
+        )
+    )
+    db.commit()
+
+    steps_day = client.post("/api/goals", json={"kind": "steps", "target": 10000}).json()
+    steps_week = client.post(
+        "/api/goals", json={"kind": "steps", "target": 70000, "period": "week"}
+    ).json()
+    floors_day = client.post(
+        "/api/goals", json={"kind": "floors", "target": 10, "period": "day"}
+    ).json()
+    assert (steps_day["period"], steps_week["period"], floors_day["period"]) == (
+        "day",
+        "week",
+        "day",
+    )
+
+    done = {i["goal"]["id"]: i["done"] for i in client.get("/api/goals/progress").json()["goals"]}
+    assert done[steps_day["id"]] == 10000  # average of the 2 days with data
+    assert done[steps_week["id"]] == 20000  # total
+    assert done[floors_day["id"]] == 15  # average floors per day
+
+    # Bounds follow the period; activity goals cannot be daily.
+    assert client.post("/api/goals", json={"kind": "steps", "target": 500}).status_code == 422
+    too_small = {"kind": "steps", "target": 5000, "period": "week"}
+    assert client.post("/api/goals", json=too_small).status_code == 422
+    daily_sessions = {"kind": "strength_sessions", "target": 2, "period": "day"}
+    assert client.post("/api/goals", json=daily_sessions).status_code == 422
+
+    # The Santé chart shows steps per day: the weekly goal is divided by 7.
+    assert client.get("/api/steps-floors").json()["steps_target"] == 10000

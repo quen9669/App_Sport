@@ -24,8 +24,10 @@ test('define 3 strength + 3 cardio and see the rings on the home page', async ({
   await expect(page.locator('.recharts-surface').first()).toBeVisible()
 
   await openTab(page, 'Entraînement', 'Ma semaine')
-  await expect(page.getByLabel(/^Séances de musculation : .* sur 3 séances$/)).toBeVisible()
-  await expect(page.getByLabel(/^Séances de cardio : .* sur 3 séances$/)).toBeVisible()
+  await expect(
+    page.getByLabel(/^Séances de musculation : .* sur 3 séances par semaine$/),
+  ).toBeVisible()
+  await expect(page.getByLabel(/^Séances de cardio : .* sur 3 séances par semaine$/)).toBeVisible()
 
   // The previous week is complete in the seed data: it has sessions.
   await page.getByRole('button', { name: 'Semaine précédente' }).click()

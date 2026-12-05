@@ -16,7 +16,9 @@ from app.services.activity_location import Locator
 from app.services.classification import activity_automatic_category, effective_category
 from app.services.dedupe import DuplicateStatus
 from app.services.goals import (
+    DAILY_KINDS,
     GoalKind,
+    GoalPeriod,
     GoalSport,
     GoalStatus,
     streak,
@@ -28,7 +30,7 @@ from app.services.weeks import current_week, parse_week
 
 router = APIRouter(prefix="/goals", tags=["goals"])
 
-# Allowed targets per kind (also in frontend/src/utils/bounds.ts).
+# Allowed targets per kind, for a weekly goal (also in frontend/src/utils/bounds.ts).
 TARGET_BOUNDS: dict[GoalKind, tuple[float, float]] = {
     GoalKind.STRENGTH_SESSIONS: (1, 14),
     GoalKind.CARDIO_SESSIONS: (1, 14),
@@ -36,13 +38,27 @@ TARGET_BOUNDS: dict[GoalKind, tuple[float, float]] = {
     GoalKind.DISTANCE_KM: (1, 1000),
     GoalKind.TRAINING_LOAD: (10, 5000),
     GoalKind.INTENSITY_MINUTES: (10, 3000),
-    GoalKind.STEPS: (1000, 50_000),  # per day
+    GoalKind.STEPS: (7000, 350_000),
     GoalKind.FLOORS: (1, 1000),
+}
+# The same, for the kinds that can be set per day.
+DAILY_TARGET_BOUNDS: dict[GoalKind, tuple[float, float]] = {
+    GoalKind.INTENSITY_MINUTES: (1, 500),
+    GoalKind.STEPS: (1000, 50_000),
+    GoalKind.FLOORS: (1, 150),
 }
 
 
-def _check_goal(kind: GoalKind, target: float, sport: GoalSport | None) -> None:
-    low, high = TARGET_BOUNDS[kind]
+def default_period(kind: GoalKind) -> GoalPeriod:
+    """Steps and floors are counted per day by default, everything else per week."""
+    return GoalPeriod.DAY if kind in (GoalKind.STEPS, GoalKind.FLOORS) else GoalPeriod.WEEK
+
+
+def _check_goal(kind: GoalKind, target: float, sport: GoalSport | None, period: GoalPeriod) -> None:
+    if period == GoalPeriod.DAY and kind not in DAILY_KINDS:
+        raise ValueError(f"{kind} can only be set per week")
+    bounds = DAILY_TARGET_BOUNDS if period == GoalPeriod.DAY else TARGET_BOUNDS
+    low, high = bounds[kind]
     if not low <= target <= high:
         raise ValueError(f"target for {kind} must be between {low:g} and {high:g}")
     if sport is not None and kind != GoalKind.DISTANCE_KM:
@@ -53,13 +69,15 @@ class GoalIn(BaseModel):
     kind: GoalKind
     target: Annotated[float, Field(gt=0)]
     sport: GoalSport | None = None
+    period: GoalPeriod | None = None  # default: per day for steps, else per week
     start_date: date | None = None  # default: today
     end_date: date | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         # mode="after": runs once every field is parsed, so fields can be compared.
-        _check_goal(self.kind, self.target, self.sport)
+        self.period = self.period or default_period(self.kind)
+        _check_goal(self.kind, self.target, self.sport, self.period)
         if self.end_date and self.start_date and self.end_date < self.start_date:
             raise ValueError("end_date must be after start_date")
         return self
@@ -80,6 +98,7 @@ class GoalOut(BaseModel):
     kind: str
     target: float
     sport: str | None
+    period: str  # "week" or "day"
     start_date: date
     end_date: date | None
     status: str
@@ -177,7 +196,7 @@ def update_goal(goal_id: int, payload: GoalPatch, db: Session = Depends(get_db))
     if fields.get("target") is not None:
         try:
             sport = GoalSport(goal.sport) if goal.sport else None
-            _check_goal(GoalKind(goal.kind), fields["target"], sport)
+            _check_goal(GoalKind(goal.kind), fields["target"], sport, GoalPeriod(goal.period))
         except ValueError as exc:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from None
     else:

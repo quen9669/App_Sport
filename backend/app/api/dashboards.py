@@ -11,7 +11,7 @@ from app.db.session import get_db
 from app.db.types import utc_now
 from app.services.activity_calendar import activity_calendar
 from app.services.activity_map import SportGroup
-from app.services.goals import GoalKind, goals_for_week
+from app.services.goals import GoalKind, GoalPeriod, goals_for_week
 from app.services.health_dashboard import (
     health_days,
     sleep_regularity,
@@ -88,10 +88,21 @@ class IntensityMinutesOut(BaseModel):
     target: float | None  # weekly target of the intensity minutes goal, if any
 
 
-def _goal_target(db: Session, week: Week, kind: GoalKind) -> float | None:
-    """Target of the goal of this kind counted this week (the most recent one)."""
+def _goal_target(
+    db: Session, week: Week, kind: GoalKind, period: GoalPeriod = GoalPeriod.WEEK
+) -> float | None:
+    """Target of the goal of this kind counted this week (the most recent one).
+
+    ``period`` is what the chart shows (a week total or a day): a goal set the
+    other way round is converted (x7 or /7) so the dashed line fits the bars.
+    """
     goals = [g for g in goals_for_week(db, week) if g.kind == kind]
-    return goals[-1].target if goals else None
+    if not goals:
+        return None
+    goal = goals[-1]
+    if goal.period == period:
+        return goal.target
+    return goal.target * 7 if period == GoalPeriod.WEEK else round(goal.target / 7)
 
 
 @router.get("/health-metrics", response_model=HealthMetricsOut)
@@ -216,7 +227,7 @@ def read_steps_and_floors(
             )
             for item in weekly_steps(db, period)
         ],
-        steps_target=_goal_target(db, last, GoalKind.STEPS),
+        steps_target=_goal_target(db, last, GoalKind.STEPS, GoalPeriod.DAY),
         floors_target=_goal_target(db, last, GoalKind.FLOORS),
     )
 

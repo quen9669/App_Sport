@@ -27,6 +27,7 @@ const week: WeekProgress = {
         kind: 'strength_sessions',
         target: 3,
         sport: null,
+        period: 'week',
         start_date: '2026-10-01',
         end_date: null,
         status: 'active',
@@ -42,6 +43,7 @@ const week: WeekProgress = {
         kind: 'cardio_sessions',
         target: 3,
         sport: null,
+        period: 'week',
         start_date: '2026-10-01',
         end_date: null,
         status: 'active',
@@ -113,9 +115,9 @@ describe('HomePage', () => {
     renderPage()
 
     expect(
-      await screen.findByLabelText('Séances de musculation : 2 sur 3 séances'),
+      await screen.findByLabelText('Séances de musculation : 2 sur 3 séances par semaine'),
     ).toBeInTheDocument()
-    expect(screen.getByLabelText('Séances de cardio : 3 sur 3 séances')).toHaveClass(
+    expect(screen.getByLabelText('Séances de cardio : 3 sur 3 séances par semaine')).toHaveClass(
       'ring--achieved',
     )
     expect(screen.getByRole('heading', { name: /Semaine du 12 oct\. au 18 oct\./ })).toBeVisible()

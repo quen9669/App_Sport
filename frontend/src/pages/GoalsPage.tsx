@@ -9,12 +9,19 @@ import {
   updateGoal,
   type GoalInput,
   type GoalKind,
+  type GoalPeriod,
   type GoalSport,
 } from '../api/goals'
 import { errorText } from '../api/http'
 import { useLoad } from '../hooks/useLoad'
-import { GOAL_TARGET_BOUNDS, rangeError } from '../utils/bounds'
-import { formatNumber, GOAL_KIND_LABELS, GOAL_UNITS, goalTitle } from '../utils/format'
+import {
+  defaultPeriod,
+  GOAL_DAILY_BOUNDS,
+  GOAL_TARGET_BOUNDS,
+  goalBounds,
+  rangeError,
+} from '../utils/bounds'
+import { formatNumber, GOAL_KIND_LABELS, GOAL_UNITS, goalTitle, periodText } from '../utils/format'
 import { historyRows } from '../utils/history'
 
 // Loaded on demand: Recharts is only downloaded when the history is shown.
@@ -32,6 +39,7 @@ const STATUS_TEXT: Record<string, string> = { active: 'actif', paused: 'en pause
 
 export default function GoalsPage() {
   const [kind, setKind] = useState<GoalKind>('strength_sessions')
+  const [period, setPeriod] = useState<GoalPeriod>('week')
   const [target, setTarget] = useState('3')
   const [sport, setSport] = useState<GoalSport | ''>('')
   const [actionError, setActionError] = useState<string | null>(null)
@@ -54,12 +62,13 @@ export default function GoalsPage() {
   function add(event: FormEvent) {
     event.preventDefault() // stay on the page instead of the browser's default form submit
     const value = Number(target.replace(',', '.'))
-    const problem = rangeError(value, GOAL_TARGET_BOUNDS[kind], GOAL_UNITS[kind])
+    const problem = rangeError(value, goalBounds(kind, period), GOAL_UNITS[kind])
     if (problem) {
       setActionError(problem)
       return
     }
     const goal: GoalInput = { kind, target: value }
+    if (kind in GOAL_DAILY_BOUNDS) goal.period = period
     if (kind === 'distance_km' && sport) goal.sport = sport
     void run(() => createGoal(goal))
   }
@@ -98,7 +107,8 @@ export default function GoalsPage() {
               <li key={goal.id} className={goal.status === 'active' ? '' : 'goal--inactive'}>
                 <span>
                   <strong>{goalTitle(goal.kind, goal.sport)}</strong> : {formatNumber(goal.target)}{' '}
-                  {GOAL_UNITS[goal.kind]} <span className="hint">({STATUS_TEXT[goal.status]})</span>
+                  {GOAL_UNITS[goal.kind]} {periodText(goal.period)}{' '}
+                  <span className="hint">({STATUS_TEXT[goal.status]})</span>
                 </span>
                 <span className="actions">
                   <button
@@ -189,7 +199,14 @@ export default function GoalsPage() {
         <form className="form" onSubmit={add}>
           <label>
             Type
-            <select value={kind} onChange={(event) => setKind(event.target.value as GoalKind)}>
+            <select
+              value={kind}
+              onChange={(event) => {
+                const next = event.target.value as GoalKind
+                setKind(next)
+                setPeriod(defaultPeriod(next)) // steps: per day, the rest: per week
+              }}
+            >
               {KINDS.map((value) => (
                 <option key={value} value={value}>
                   {GOAL_KIND_LABELS[value]}
@@ -197,9 +214,21 @@ export default function GoalsPage() {
               ))}
             </select>
           </label>
+          {/* Only goals read from the watch's daily summary can be set per day. */}
+          {kind in GOAL_DAILY_BOUNDS && (
+            <label>
+              Période
+              <select
+                value={period}
+                onChange={(event) => setPeriod(event.target.value as GoalPeriod)}
+              >
+                <option value="day">Par jour (moyenne de la semaine)</option>
+                <option value="week">Par semaine (total)</option>
+              </select>
+            </label>
+          )}
           <label>
-            {/* Steps are a daily target (the week's average day must reach it). */}
-            {kind === 'steps' ? 'Cible par jour' : 'Cible par semaine'} ({GOAL_UNITS[kind]})
+            Cible {periodText(kind in GOAL_DAILY_BOUNDS ? period : 'week')} ({GOAL_UNITS[kind]})
             <input
               inputMode="decimal"
               value={target}

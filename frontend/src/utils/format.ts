@@ -47,7 +47,7 @@ export const GOAL_KIND_LABELS: Record<string, string> = {
   distance_km: 'Kilomètres',
   training_load: 'Charge d’entraînement',
   intensity_minutes: 'Minutes d’intensité (Garmin)',
-  steps: 'Pas par jour (Garmin)',
+  steps: 'Pas (Garmin)',
   floors: 'Étages montés (Garmin)',
 }
 
@@ -65,6 +65,11 @@ export const GOAL_UNITS: Record<string, string> = {
 export const SPORT_LABELS: Record<string, string> = {
   run: 'course',
   ride: 'vélo',
+}
+
+/** "par jour" or "par semaine", after a target. */
+export function periodText(period: string): string {
+  return period === 'day' ? 'par jour' : 'par semaine'
 }
 
 /** "Séances de musculation", or "Kilomètres (course)" for a distance goal limited to one sport. */

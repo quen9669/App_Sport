@@ -10,8 +10,11 @@ export type GoalKind =
   | 'distance_km'
   | 'training_load'
   | 'intensity_minutes'
-  | 'steps' // steps per day, averaged over the week
-  | 'floors' // floors climbed per week
+  | 'steps' // per day by default
+  | 'floors' // per day by default
+
+/** "day": the week's average day; "week": the week's total. */
+export type GoalPeriod = 'day' | 'week'
 
 export type GoalSport = 'run' | 'ride'
 
@@ -22,6 +25,7 @@ export interface Goal {
   kind: GoalKind
   target: number
   sport: GoalSport | null
+  period: GoalPeriod
   start_date: string
   end_date: string | null
   status: GoalStatus
@@ -31,6 +35,7 @@ export interface GoalInput {
   kind: GoalKind
   target: number
   sport?: GoalSport | null
+  period?: GoalPeriod
 }
 
 export interface GoalProgress {
