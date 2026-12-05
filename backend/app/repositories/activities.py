@@ -7,6 +7,7 @@ from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.db.models import Activity, ActivityStream, RawPayload
+from app.services.classification import RIDE_SPORTS
 
 
 def upsert_activity(
@@ -103,6 +104,13 @@ def latest_start_time(db: Session, source: str) -> datetime | None:
     return db.scalar(select(func.max(Activity.start_time)).where(Activity.source == source))
 
 
+def _indoor_ride() -> ColumnElement[bool]:
+    """Ride on a trainer or without any route: its streams hold the power."""
+    return Activity.sport_type.in_(RIDE_SPORTS) & (
+        Activity.is_trainer.is_(True) | Activity.summary_polyline.is_(None)
+    )
+
+
 def activities_missing_streams(db: Session, source: str, limit: int) -> list[Activity]:
     """Activities that should have streams (GPS or heart rate) but don't yet, newest first."""
     query = (
@@ -112,9 +120,12 @@ def activities_missing_streams(db: Session, source: str, limit: int) -> list[Act
             Activity.source == source,
             ActivityStream.id.is_(None),
             Activity.is_manual.is_(False),
-            # Don't spend API quota on the details of a copy we never show.
-            not_duplicate(),
-            (Activity.summary_polyline.is_not(None)) | (Activity.has_heartrate.is_(True)),
+            # Don't spend API quota on the details of a copy we never show...
+            # except an indoor ride: its watts complete the Garmin twin (services/power.py).
+            not_duplicate() | _indoor_ride(),
+            (Activity.summary_polyline.is_not(None))
+            | (Activity.has_heartrate.is_(True))
+            | _indoor_ride(),
         )
         .order_by(Activity.start_time.desc())
         .limit(limit)

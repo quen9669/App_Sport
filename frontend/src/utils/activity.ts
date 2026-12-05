@@ -135,6 +135,7 @@ export interface SeriesRow {
   x: number
   altitude: number | null
   heartrate: number | null
+  watts: number | null
   speed: number | null // min/km for running, km/h otherwise
 }
 
@@ -148,6 +149,7 @@ export function seriesRows(series: ActivitySeries, sport: SportGroup): SeriesRow
       x: byDistance ? (distance ?? 0) / 1000 : time / 60,
       altitude: series.altitude_m[index] ?? null,
       heartrate: series.heartrate[index] ?? null,
+      watts: series.watts[index] ?? null,
       speed: sport === 'run' ? paceMinPerKm(mps) : mps === null ? null : mps * 3.6,
     }
   })

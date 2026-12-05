@@ -25,7 +25,7 @@ interface Props {
   onActive: (index: number | null) => void
 }
 
-type Metric = 'altitude' | 'speed' | 'heartrate'
+type Metric = 'altitude' | 'speed' | 'heartrate' | 'watts'
 
 export default function DetailCharts({ rows, sport, byDistance, onActive }: Props) {
   const has = (metric: Metric) => rows.some((row) => row[metric] !== null)
@@ -78,6 +78,27 @@ export default function DetailCharts({ rows, sport, byDistance, onActive }: Prop
               <Line
                 dataKey="speed"
                 stroke="var(--series-1)"
+                dot={false}
+                connectNulls
+                isAnimationActive={false}
+              />
+            </LineChart>
+          )}
+        </ChartBlock>
+      )}
+      {has('watts') && (
+        <ChartBlock title="Puissance" {...common}>
+          {(props) => (
+            <LineChart {...props}>
+              <Axes xLabel={xLabel} yLabel={(v) => `${Math.round(v)}`} />
+              <Tooltip
+                labelFormatter={(x) => xLabel(Number(x))}
+                formatter={(v) => [`${Math.round(Number(v))} W`, 'Puissance']}
+                contentStyle={TOOLTIP_STYLE}
+              />
+              <Line
+                dataKey="watts"
+                stroke="var(--series-4)"
                 dot={false}
                 connectNulls
                 isAnimationActive={false}

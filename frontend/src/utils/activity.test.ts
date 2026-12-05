@@ -19,6 +19,8 @@ const series: ActivitySeries = {
   heartrate: [120, 130, 140],
   speed_mps: [null, 10 / 3, 10 / 3],
   latlng: [[49.6, 6.1], null, [49.61, 6.12]],
+  watts: [null, 200, 210],
+  cadence: [null, null, null],
 }
 
 describe('activity helpers', () => {

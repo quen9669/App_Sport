@@ -9,6 +9,7 @@ import {
   fetchPlaces,
   setActivityPlace,
   type ActivityDetail,
+  type PowerEffort,
 } from '../api/activities'
 import { ApiError } from '../api/http'
 import { useLoad } from '../hooks/useLoad'
@@ -95,10 +96,42 @@ export default function ActivityPage() {
       ) : (
         <p className="hint">Pas de courbes détaillées pour cette activité.</p>
       )}
+      <PowerEfforts efforts={activity.efforts} />
       <p>
         <Link to="/carte">Retour à la carte</Link>
       </p>
     </>
+  )
+}
+
+/** Best average power per duration, with the heart rate it took (indoor bike). */
+function PowerEfforts({ efforts }: { efforts: PowerEffort[] }) {
+  if (efforts.length === 0) return null
+  const label = (s: number) => (s < 60 ? `${s} s` : `${s / 60} min`)
+  return (
+    <section>
+      <h2>Meilleures puissances</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Durée</th>
+            <th className="num">Puissance</th>
+            <th className="num">FC moy.</th>
+          </tr>
+        </thead>
+        <tbody>
+          {efforts.map((e) => (
+            <tr key={e.seconds}>
+              <td>{label(e.seconds)}</td>
+              <td className="num">{Math.round(e.watts)} W</td>
+              <td className="num">
+                {e.average_hr !== null ? `${Math.round(e.average_hr)} bpm` : ''}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   )
 }
 

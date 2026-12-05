@@ -53,7 +53,10 @@ const run: ActivityDetail = {
       [49.6, 6.11],
       [49.6, 6.12],
     ],
+    watts: [null, null, null],
+    cadence: [null, null, null],
   },
+  efforts: [],
 }
 
 const gym: ActivityDetail = {
@@ -68,7 +71,17 @@ const gym: ActivityDetail = {
   average_speed_mps: null,
   polyline: null,
   place: { id: 7, name: 'Jims Gare', latitude: 49.6, longitude: 6.13, chosen: false },
-  series: { time_s: [], distance_m: [], altitude_m: [], heartrate: [], speed_mps: [], latlng: [] },
+  series: {
+    time_s: [],
+    distance_m: [],
+    altitude_m: [],
+    heartrate: [],
+    speed_mps: [],
+    latlng: [],
+    watts: [],
+    cadence: [],
+  },
+  efforts: [],
 }
 
 const places: Place[] = [
