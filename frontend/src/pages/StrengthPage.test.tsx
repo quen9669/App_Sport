@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -45,7 +46,11 @@ describe('StrengthPage', () => {
       },
     })
 
-    render(<StrengthPage />)
+    render(
+      <MemoryRouter>
+        <StrengthPage />
+      </MemoryRouter>,
+    )
     await screen.findByRole('option', { name: 'Squat' })
     await userEvent.selectOptions(screen.getByLabelText('Exercice'), 'Squat')
     expect(screen.getByLabelText('Charge (kg)')).toHaveValue('80')
@@ -75,7 +80,11 @@ describe('StrengthPage', () => {
       'GET /api/strength/unlogged': [],
     })
 
-    render(<StrengthPage />)
+    render(
+      <MemoryRouter>
+        <StrengthPage />
+      </MemoryRouter>,
+    )
     await screen.findByRole('option', { name: 'Squat' })
     await userEvent.selectOptions(screen.getByLabelText('Exercice'), 'Autre exercice…')
     await userEvent.type(screen.getByLabelText('Nom de l’exercice'), 'Hack squat')
@@ -104,7 +113,11 @@ describe('StrengthPage', () => {
       },
     })
 
-    render(<StrengthPage />)
+    render(
+      <MemoryRouter>
+        <StrengthPage />
+      </MemoryRouter>,
+    )
     await userEvent.click(await screen.findByRole('button', { name: /Ajouter les exercices/ }))
     await userEvent.selectOptions(screen.getByLabelText('Exercice'), 'Squat')
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter la série' }))
@@ -136,7 +149,11 @@ describe('StrengthPage', () => {
       },
     })
 
-    render(<StrengthPage />)
+    render(
+      <MemoryRouter>
+        <StrengthPage />
+      </MemoryRouter>,
+    )
     await userEvent.click(await screen.findByRole('button', { name: /Ajouter les exercices/ }))
     expect(await screen.findByText(/Ta montre a noté 2 séries/)).toBeInTheDocument()
     await userEvent.selectOptions(screen.getAllByRole('combobox')[0]!, 'Squat')

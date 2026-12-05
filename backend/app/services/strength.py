@@ -11,6 +11,7 @@ count only once. A typed session is therefore counted on its own only when:
 
 from collections.abc import Callable
 from datetime import datetime, timedelta
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -24,6 +25,7 @@ from app.integrations.health.garmin_strength import (
 from app.repositories import activities as activities_repo
 from app.repositories import strength as strength_repo
 from app.services.classification import Category, effective_category
+from app.services.exercises import muscles_of
 
 MATCH_WINDOW = timedelta(hours=3)
 
@@ -90,3 +92,29 @@ def garmin_sets(
     )
     db.commit()
     return parse_exercise_sets(payload)
+
+
+def session_detail(db: Session, session: StrengthSession) -> dict[str, Any]:
+    """Totals of a session and the muscles it worked.
+
+    A muscle is "main" if any exercise works it as a main muscle, and "helping"
+    only if it is never a main one. Exercises typed freely have no muscles.
+    """
+    per_exercise: dict[str, int] = {}
+    for item in session.sets:
+        per_exercise[item.exercise] = per_exercise.get(item.exercise, 0) + 1
+    counts = [(name, count, *muscles_of(name)) for name, count in per_exercise.items()]
+    main = {m for _, _, primary, _ in counts for m in primary}
+    helping = {m for _, _, _, secondary in counts for m in secondary} - main
+    exercises = [
+        {"exercise": name, "sets": count, "primary": list(primary), "secondary": list(secondary)}
+        for name, count, primary, secondary in counts
+    ]
+    activity = db.get(Activity, session.activity_id) if session.activity_id else None
+    return {
+        "average_heartrate": activity.average_heartrate if activity else None,
+        "volume_kg": round(sum(s.reps * (s.weight_kg or 0) for s in session.sets)),
+        "primary_muscles": sorted(main),
+        "secondary_muscles": sorted(helping),
+        "exercises": exercises,
+    }

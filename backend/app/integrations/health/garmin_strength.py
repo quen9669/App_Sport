@@ -26,6 +26,8 @@ class GarminSet(BaseModel):
     reps: int
     weight_kg: float | None  # None = body weight / no weight recorded
     guess: str | None  # what the watch thought the exercise was, e.g. "LEG_PRESS"
+    duration_s: int | None = None  # how long the set lasted
+    rest_s: int | None = None  # the rest that followed it
 
 
 def _guess(entry: dict[str, Any]) -> str | None:
@@ -36,12 +38,20 @@ def _guess(entry: dict[str, Any]) -> str | None:
     return None
 
 
+def _seconds(value: Any) -> int | None:
+    return round(value) if isinstance(value, int | float) and 0 < value < 7200 else None
+
+
 def parse_exercise_sets(payload: Any) -> list[GarminSet]:
     """The working sets (rests and empty sets are dropped), in the order done."""
     entries = payload.get("exerciseSets") if isinstance(payload, dict) else None
     result: list[GarminSet] = []
     for entry in entries if isinstance(entries, list) else []:
-        if not isinstance(entry, dict) or entry.get("setType") == "REST":
+        if not isinstance(entry, dict):
+            continue
+        if entry.get("setType") == "REST":
+            if result:  # the rest belongs to the set just before it
+                result[-1].rest_s = _seconds(entry.get("duration"))
             continue
         reps = entry.get("repetitionCount")
         if not isinstance(reps, int | float) or not 1 <= reps <= 100:
@@ -50,5 +60,12 @@ def parse_exercise_sets(payload: Any) -> list[GarminSet]:
         kilos = round(grams / 1000, 1) if isinstance(grams, int | float) and grams > 0 else None
         if kilos is not None and kilos > MAX_WEIGHT_KG:
             kilos = None  # an absurd value is worse than none: the owner types it
-        result.append(GarminSet(reps=int(reps), weight_kg=kilos, guess=_guess(entry)))
+        result.append(
+            GarminSet(
+                reps=int(reps),
+                weight_kg=kilos,
+                guess=_guess(entry),
+                duration_s=_seconds(entry.get("duration")),
+            )
+        )
     return result

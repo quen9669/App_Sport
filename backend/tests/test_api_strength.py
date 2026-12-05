@@ -236,9 +236,9 @@ def test_unlogged_lists_watch_sessions_without_exercises(client: TestClient, db:
 
 GARMIN_SETS: dict[str, Any] = {
     "exerciseSets": [
-        {"setType": "ACTIVE", "repetitionCount": 10, "weight": 120000.0,
+        {"setType": "ACTIVE", "repetitionCount": 10, "weight": 120000.0, "duration": 40.4,
          "exercises": [{"category": "LEG_PRESS"}]},
-        {"setType": "REST", "duration": 90},
+        {"setType": "REST", "duration": 90.2},
         {"setType": "ACTIVE", "repetitionCount": 8, "weight": None, "exercises": []},
         {"setType": "ACTIVE", "repetitionCount": 0, "weight": 5000},  # empty set: dropped
     ]
@@ -263,8 +263,8 @@ def test_garmin_sets_keep_reps_and_weight(client: TestClient, db: Session) -> No
     sets = client.get(f"/api/strength/unlogged/{activity.id}/garmin-sets").json()
 
     assert sets == [
-        {"reps": 10, "weight_kg": 120.0, "guess": "LEG_PRESS"},
-        {"reps": 8, "weight_kg": None, "guess": None},
+        {"reps": 10, "weight_kg": 120.0, "guess": "LEG_PRESS", "duration_s": 40, "rest_s": 90},
+        {"reps": 8, "weight_kg": None, "guess": None, "duration_s": None, "rest_s": None},
     ]
 
 
@@ -272,3 +272,26 @@ def test_garmin_sets_empty_without_garmin(client: TestClient, db: Session) -> No
     activity = add_activity(db, "WeightTraining", datetime.now(UTC) - timedelta(days=1))  # strava
     assert client.get(f"/api/strength/unlogged/{activity.id}/garmin-sets").json() == []
     assert client.get("/api/strength/unlogged/9999/garmin-sets").status_code == 404
+
+
+def test_session_detail_has_muscles_and_volume(client: TestClient, db: Session) -> None:
+    activity = add_activity(db, "WeightTraining", datetime.now(UTC) - timedelta(days=1))
+    activity.average_heartrate = 100
+    db.commit()
+    sets = [
+        {"exercise": "Leg extension", "reps": 10, "weight_kg": 50, "duration_s": 40, "rest_s": 90},
+        {"exercise": "Mon exercice libre", "reps": 5, "weight_kg": None},
+    ]
+    created = client.post(
+        "/api/strength/sessions",
+        json={**SESSION, "activity_id": activity.id, "sets": sets},
+    ).json()
+
+    detail = client.get(f"/api/strength/sessions/{created['id']}").json()
+
+    assert detail["volume_kg"] == 500
+    assert detail["average_heartrate"] == 100
+    assert "quadriceps" in detail["primary_muscles"]
+    assert detail["sets"][0]["rest_s"] == 90
+    free = next(e for e in detail["exercises"] if e["exercise"] == "Mon exercice libre")
+    assert free["primary"] == []

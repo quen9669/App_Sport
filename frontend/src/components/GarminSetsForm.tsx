@@ -40,6 +40,8 @@ export default function GarminSetsForm({ activity, sets, exercises, onSaved, onC
           reps: set.reps,
           weight_kg: set.weight_kg,
           rpe: null,
+          duration_s: set.duration_s,
+          rest_s: set.rest_s,
         })),
       })
       onSaved()

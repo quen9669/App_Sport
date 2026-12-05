@@ -15,10 +15,22 @@ export interface StrengthSetInput {
   reps: number
   weight_kg: number | null
   rpe: number | null
+  // Only for sets filled in from the watch (seconds).
+  duration_s?: number | null
+  rest_s?: number | null
 }
 
 export interface StrengthSet extends StrengthSetInput {
   set_number: number
+}
+
+/** Muscle codes are the body-map ones; French names live in utils/muscles.ts. */
+export interface StrengthSessionDetail extends StrengthSession {
+  average_heartrate: number | null
+  volume_kg: number
+  primary_muscles: string[]
+  secondary_muscles: string[]
+  exercises: { exercise: string; sets: number; primary: string[]; secondary: string[] }[]
 }
 
 export interface StrengthSession {
@@ -53,6 +65,8 @@ export interface GarminSet {
   reps: number
   weight_kg: number | null
   guess: string | null
+  duration_s: number | null
+  rest_s: number | null
 }
 
 export const fetchGarminSets = (activityId: number) =>
@@ -62,6 +76,9 @@ export const fetchUnlogged = () => request<UnloggedActivity[]>('GET', '/api/stre
 
 export const fetchStrengthSessions = (limit = 10) =>
   request<StrengthSession[]>('GET', `/api/strength/sessions?limit=${limit}`)
+
+export const fetchStrengthSession = (id: number) =>
+  request<StrengthSessionDetail>('GET', `/api/strength/sessions/${id}`)
 
 export const createStrengthSession = (session: StrengthSessionInput) =>
   sendJson<StrengthSession>('POST', '/api/strength/sessions', session)

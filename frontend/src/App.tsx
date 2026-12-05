@@ -21,6 +21,7 @@ import StrengthPage from './pages/StrengthPage'
 // The map pages need Leaflet: loaded only when one of them is opened.
 const MapPage = lazy(() => import('./pages/MapPage'))
 const ActivityPage = lazy(() => import('./pages/ActivityPage'))
+const StrengthSessionPage = lazy(() => import('./pages/StrengthSessionPage'))
 
 function Lazy({ page }: { page: React.ReactNode }) {
   return <Suspense fallback={<p className="hint">Chargement…</p>}>{page}</Suspense>
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="/carte" element={<Navigate to="/activites" replace />} />
           <Route path="/activites/:id" element={<Lazy page={<ActivityPage />} />} />
           <Route path="/muscu" element={<StrengthPage />} />
+          <Route path="/muscu/:id" element={<Lazy page={<StrengthSessionPage />} />} />
           <Route path="/course" element={<RacePage />} />
           <Route path="/objectifs" element={<GoalsPage />} />
           <Route path="/sante" element={<HealthPage section="resume" />} />

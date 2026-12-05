@@ -2,6 +2,7 @@
 // Designed for a phone between two sets: big buttons, last load pre-filled,
 // "Répéter la série" in one tap, and nothing lost if the app is closed.
 import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 
 import { errorText } from '../api/http'
 import {
@@ -352,6 +353,7 @@ export default function StrengthPage() {
                   {session.duration_min !== null && (
                     <span className="hint"> · {session.duration_min} min</span>
                   )}
+                  <Link to={`/muscu/${session.id}`}> Voir le détail</Link>
                   {/* Collapsed by default: the list stays short, details are one tap away. */}
                   <details>
                     <summary className="hint">

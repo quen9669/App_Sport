@@ -15,7 +15,7 @@ from app.integrations.health.garmin_strength import GarminSet, GarminStrengthApi
 from app.integrations.health.provider import HealthProviderError
 from app.repositories import strength as strength_repo
 from app.services.exercises import CUSTOM_GROUP, EXERCISES
-from app.services.strength import garmin_sets, unlogged_activities
+from app.services.strength import garmin_sets, session_detail, unlogged_activities
 
 router = APIRouter(prefix="/strength", tags=["strength"])
 
@@ -28,6 +28,8 @@ class SetIn(BaseModel):
     reps: Annotated[int, Field(ge=1, le=100)]
     weight_kg: Annotated[float, Field(ge=0, le=500)] | None = None
     rpe: Annotated[int, Field(ge=1, le=10)] | None = None
+    duration_s: Annotated[int, Field(ge=1, le=7200)] | None = None  # from the watch
+    rest_s: Annotated[int, Field(ge=1, le=7200)] | None = None
 
     @field_validator("exercise")
     @classmethod
@@ -75,6 +77,8 @@ class SetOut(BaseModel):
     reps: int
     weight_kg: float | None
     rpe: int | None
+    duration_s: int | None
+    rest_s: int | None
 
 
 class SessionOut(BaseModel):
@@ -97,6 +101,23 @@ class ExerciseOut(BaseModel):
     # The last set done on this exercise: the default proposed at the gym.
     last_reps: int | None = None
     last_weight_kg: float | None = None
+
+
+class ExerciseMusclesOut(BaseModel):
+    exercise: str
+    sets: int
+    primary: list[str]
+    secondary: list[str]
+
+
+class SessionDetailOut(SessionOut):
+    """The session screen: totals and the muscles worked (codes, French names in the app)."""
+
+    average_heartrate: float | None
+    volume_kg: float
+    primary_muscles: list[str]
+    secondary_muscles: list[str]
+    exercises: list[ExerciseMusclesOut]
 
 
 def _check_activity(db: Session, activity_id: int | None, session_id: int | None) -> None:
@@ -126,6 +147,8 @@ def _sets_fields(sets: list[SetIn]) -> list[dict[str, object]]:
                 "reps": item.reps,
                 "weight_kg": item.weight_kg,
                 "rpe": item.rpe,
+                "duration_s": item.duration_s,
+                "rest_s": item.rest_s,
             }
         )
     return rows
@@ -219,9 +242,13 @@ def list_sessions(
     return [SessionOut.model_validate(s) for s in strength_repo.list_sessions(db, limit)]
 
 
-@router.get("/sessions/{session_id}", response_model=SessionOut)
-def read_session(session_id: int, db: Session = Depends(get_db)) -> SessionOut:
-    return SessionOut.model_validate(_get(db, session_id))
+@router.get("/sessions/{session_id}", response_model=SessionDetailOut)
+def read_session(session_id: int, db: Session = Depends(get_db)) -> SessionDetailOut:
+    """One session with its muscles, volume and (from the watch) average heart rate."""
+    session = _get(db, session_id)
+    return SessionDetailOut(
+        **SessionOut.model_validate(session).model_dump(), **session_detail(db, session)
+    )
 
 
 @router.post("/sessions", response_model=SessionOut, status_code=status.HTTP_201_CREATED)

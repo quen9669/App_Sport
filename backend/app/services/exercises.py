@@ -479,3 +479,100 @@ EXERCISES: tuple[Exercise, ...] = (
 )
 
 CUSTOM_GROUP = "Mes exercices"  # exercises typed freely in earlier sessions
+
+# Muscles worked, by demo folder (`media`): (main muscles, helping muscles).
+# Codes are the ones of the body-map drawing (frontend `utils/muscles.ts` gives the French names).
+# Derived from free-exercise-db, then adjusted for the belt squat (no photo).
+MUSCLES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "Ab_Roller": (("abs",), ("front-deltoids",)),
+    "Arnold_Dumbbell_Press": (("front-deltoids",), ("triceps",)),
+    "Band_Pull_Apart": (("back-deltoids",), ("upper-back", "trapezius")),
+    "Barbell_Bench_Press_-_Medium_Grip": (("chest",), ("front-deltoids", "triceps")),
+    "Barbell_Curl": (("biceps",), ("forearm",)),
+    "Barbell_Deadlift": (
+        ("lower-back",),
+        ("calves", "forearm", "gluteal", "hamstring", "upper-back", "quadriceps", "trapezius"),
+    ),
+    "Barbell_Glute_Bridge": (("gluteal",), ("calves", "hamstring")),
+    "Barbell_Hip_Thrust": (("gluteal",), ("calves", "hamstring")),
+    "Barbell_Shoulder_Press": (("front-deltoids",), ("chest", "triceps")),
+    "Barbell_Shrug": (("trapezius",), ()),
+    "Barbell_Squat": (("quadriceps",), ("calves", "gluteal", "hamstring", "lower-back")),
+    "Bench_Dips": (("triceps",), ("chest", "front-deltoids")),
+    "Bent_Over_Barbell_Row": (("upper-back",), ("biceps", "back-deltoids")),
+    "Bodyweight_Squat": (("quadriceps",), ("gluteal", "hamstring")),
+    "Butterfly": (("chest",), ()),
+    "Cable_Crossover": (("chest",), ("front-deltoids",)),
+    "Cable_Crunch": (("abs",), ()),
+    "Cable_Internal_Rotation": (("front-deltoids",), ()),
+    "Chin-Up": (("upper-back",), ("biceps", "forearm")),
+    "Close-Grip_Barbell_Bench_Press": (("triceps",), ("chest", "front-deltoids")),
+    "Close-Grip_Front_Lat_Pulldown": (("upper-back",), ("biceps", "front-deltoids")),
+    "Crunches": (("abs",), ()),
+    "Dead_Bug": (("abs",), ()),
+    "Dips_-_Chest_Version": (("chest",), ("front-deltoids", "triceps")),
+    "Dumbbell_Bench_Press": (("chest",), ("front-deltoids", "triceps")),
+    "Dumbbell_Bicep_Curl": (("biceps",), ("forearm",)),
+    "Dumbbell_Flyes": (("chest",), ()),
+    "Dumbbell_Lunges": (("quadriceps",), ("calves", "gluteal", "hamstring")),
+    "Dumbbell_Shoulder_Press": (("front-deltoids",), ("triceps",)),
+    "Dumbbell_Shrug": (("trapezius",), ()),
+    "Dumbbell_Step_Ups": (("quadriceps",), ("calves", "gluteal", "hamstring")),
+    "External_Rotation": (("back-deltoids",), ()),
+    "External_Rotation_with_Band": (("back-deltoids",), ()),
+    "Face_Pull": (("back-deltoids",), ("upper-back",)),
+    "Farmers_Walk": (
+        ("forearm",),
+        ("abs", "gluteal", "hamstring", "lower-back", "quadriceps", "trapezius"),
+    ),
+    "Front_Barbell_Squat": (("quadriceps",), ("calves", "gluteal", "hamstring")),
+    "Front_Dumbbell_Raise": (("front-deltoids",), ()),
+    "Goblet_Squat": (("quadriceps",), ("calves", "gluteal", "hamstring", "front-deltoids")),
+    "Hack_Squat": (("quadriceps",), ("calves", "gluteal", "hamstring")),
+    "Hammer_Curls": (("biceps",), ()),
+    "Hanging_Leg_Raise": (("abs",), ()),
+    "Hyperextensions_Back_Extensions": (("lower-back",), ("gluteal", "hamstring")),
+    "Incline_Dumbbell_Press": (("chest",), ("front-deltoids", "triceps")),
+    "Inverted_Row": (("upper-back",), ()),
+    "Leg_Extensions": (("quadriceps",), ()),
+    "Leg_Press": (("quadriceps",), ("calves", "gluteal", "hamstring")),
+    "Lying_Leg_Curls": (("hamstring",), ()),
+    "Lying_Triceps_Press": (("triceps",), ()),
+    "Machine_Bench_Press": (("chest",), ("front-deltoids", "triceps")),
+    "Machine_Shoulder_Military_Press": (("front-deltoids",), ("triceps",)),
+    "Mountain_Climbers": (("quadriceps",), ("chest", "hamstring", "front-deltoids")),
+    "One-Arm_Dumbbell_Row": (("upper-back",), ("biceps", "back-deltoids")),
+    "One-Arm_Kettlebell_Swings": (
+        ("hamstring",),
+        ("calves", "gluteal", "lower-back", "front-deltoids"),
+    ),
+    "Plank": (("abs",), ()),
+    "Preacher_Curl": (("biceps",), ()),
+    "Pullups": (("upper-back",), ("biceps",)),
+    "Pushups": (("chest",), ("front-deltoids", "triceps")),
+    "Reverse_Flyes": (("back-deltoids",), ()),
+    "Reverse_Machine_Flyes": (("back-deltoids",), ()),
+    "Romanian_Deadlift": (("hamstring",), ("calves", "gluteal", "lower-back")),
+    "Russian_Twist": (("abs",), ("lower-back",)),
+    "Seated_Cable_Rows": (("upper-back",), ("biceps", "back-deltoids")),
+    "Seated_Calf_Raise": (("calves",), ()),
+    "Seated_Leg_Curl": (("hamstring",), ()),
+    "Side_Bridge": (("abs",), ("front-deltoids",)),
+    "Side_Lateral_Raise": (("front-deltoids",), ()),
+    "Split_Squat_with_Dumbbells": (("quadriceps",), ("gluteal", "hamstring")),
+    "Standing_Calf_Raises": (("calves",), ()),
+    "Straight-Arm_Pulldown": (("upper-back",), ()),
+    "Triceps_Pushdown": (("triceps",), ()),
+    "Triceps_Pushdown_-_Rope_Attachment": (("triceps",), ()),
+    "Wide-Grip_Lat_Pulldown": (("upper-back",), ("biceps", "front-deltoids")),
+    "belt_squat": (("quadriceps", "gluteal"), ("hamstring", "adductor", "lower-back")),
+}
+
+
+def muscles_of(name: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """(main muscles, helping muscles) of a catalogue exercise; empty for a free-typed one."""
+    for exercise in EXERCISES:
+        if exercise.name == name:
+            key = exercise.media or "belt_squat"
+            return MUSCLES.get(key, ((), ()))
+    return (), ()
