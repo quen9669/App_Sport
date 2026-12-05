@@ -96,3 +96,14 @@ export function summarize(sets: StrengthSetInput[]): string[] {
   }
   return [...byExercise].map(([exercise, parts]) => `${exercise} : ${parts.join(', ')}`)
 }
+
+/**
+ * Name the exercise of set `index` and of the sets right after it that were
+ * still unnamed or had the same name as it (one choice names a whole block).
+ */
+export function assignFrom(names: string[], index: number, value: string): string[] {
+  const before = names[index]
+  const next = [...names]
+  for (let i = index; i < next.length && next[i] === before; i++) next[i] = value
+  return next
+}

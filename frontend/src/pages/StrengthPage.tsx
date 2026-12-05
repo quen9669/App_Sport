@@ -8,12 +8,15 @@ import {
   createStrengthSession,
   deleteStrengthSession,
   fetchExercises,
+  fetchGarminSets,
   fetchStrengthSessions,
   fetchUnlogged,
   type Exercise,
+  type GarminSet,
   type UnloggedActivity,
 } from '../api/strength'
 import ExerciseDemo from '../components/ExerciseDemo'
+import GarminSetsForm from '../components/GarminSetsForm'
 import { useLoad } from '../hooks/useLoad'
 import { rangeError, STRENGTH_BOUNDS } from '../utils/bounds'
 import { formatDateTime } from '../utils/format'
@@ -61,6 +64,11 @@ export default function StrengthPage() {
   const [notes, setNotes] = useState('')
   const [actionError, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  // A watch session whose sets Garmin recorded: only the exercise names are missing.
+  const [fromWatch, setFromWatch] = useState<{
+    activity: UnloggedActivity
+    sets: GarminSet[]
+  } | null>(null)
 
   // Keep the browser copy of the draft in sync with every change.
   useEffect(() => saveDraft(draft), [draft])
@@ -102,7 +110,17 @@ export default function StrengthPage() {
   }
 
   // Fill in a past watch session: same form, linked to the activity (counted once).
-  function detail(activity: UnloggedActivity) {
+  async function detail(activity: UnloggedActivity) {
+    setError(null)
+    try {
+      const sets = await fetchGarminSets(activity.id)
+      if (sets.length > 0) {
+        setFromWatch({ activity, sets })
+        return
+      }
+    } catch {
+      // Garmin unreachable or nothing recorded: type the sets by hand instead.
+    }
     setDraft({
       startedAt: activity.start_time,
       activityId: activity.id,
@@ -151,6 +169,19 @@ export default function StrengthPage() {
     <>
       <h1>Musculation</h1>
       <p className="subtitle">Note tes séries pendant la séance</p>
+
+      {fromWatch && (
+        <GarminSetsForm
+          {...fromWatch}
+          exercises={exercises}
+          onCancel={() => setFromWatch(null)}
+          onSaved={() => {
+            setFromWatch(null)
+            setMessage('Séance enregistrée. Bravo !')
+            reload()
+          }}
+        />
+      )}
 
       <section className="card" aria-labelledby="set-form-title">
         <h2 id="set-form-title">
@@ -298,7 +329,7 @@ export default function StrengthPage() {
                   type="button"
                   disabled={draft !== null}
                   aria-label={`Ajouter les exercices de la séance du ${formatDateTime(activity.start_time)}`}
-                  onClick={() => detail(activity)}
+                  onClick={() => void detail(activity)}
                 >
                   Ajouter les exercices
                 </button>

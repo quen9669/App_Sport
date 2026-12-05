@@ -48,6 +48,16 @@ export interface UnloggedActivity {
   duration_min: number
 }
 
+/** A set recorded by the watch: reps and weight are reliable, the exercise is only a guess. */
+export interface GarminSet {
+  reps: number
+  weight_kg: number | null
+  guess: string | null
+}
+
+export const fetchGarminSets = (activityId: number) =>
+  request<GarminSet[]>('GET', `/api/strength/unlogged/${activityId}/garmin-sets`)
+
 export const fetchUnlogged = () => request<UnloggedActivity[]>('GET', '/api/strength/unlogged')
 
 export const fetchStrengthSessions = (limit = 10) =>

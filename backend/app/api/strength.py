@@ -1,5 +1,6 @@
 """Strength session routes: the exercise catalogue and the sessions typed at the gym."""
 
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
@@ -7,11 +8,14 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session
 
+from app.api.plan_workouts import get_garmin_workout_login
 from app.db.models import Activity, StrengthSession
 from app.db.session import get_db
+from app.integrations.health.garmin_strength import GarminSet, GarminStrengthApi
+from app.integrations.health.provider import HealthProviderError
 from app.repositories import strength as strength_repo
 from app.services.exercises import CUSTOM_GROUP, EXERCISES
-from app.services.strength import unlogged_activities
+from app.services.strength import garmin_sets, unlogged_activities
 
 router = APIRouter(prefix="/strength", tags=["strength"])
 
@@ -182,6 +186,30 @@ def list_unlogged(db: Session = Depends(get_db)) -> list[UnloggedActivityOut]:
         )
         for a in unlogged_activities(db, datetime.now(UTC))
     ]
+
+
+@router.get("/unlogged/{activity_id}/garmin-sets", response_model=list[GarminSet])
+def read_garmin_sets(
+    activity_id: int,
+    db: Session = Depends(get_db),
+    login: Callable[[], GarminStrengthApi] | None = Depends(get_garmin_workout_login),
+) -> list[GarminSet]:
+    """The reps and weights the watch recorded for a Garmin strength activity.
+
+    The owner then only names the exercise of each set. Empty list = nothing
+    recorded (or not a Garmin activity): the screen falls back to typing.
+    """
+    activity = db.get(Activity, activity_id)
+    if activity is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Activity not found")
+    if activity.source != "garmin" or login is None:
+        return []
+    try:
+        return garmin_sets(db, activity, login)
+    except HealthProviderError:
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY, "Garmin n’a pas répondu. Réessaie plus tard."
+        ) from None
 
 
 @router.get("/sessions", response_model=list[SessionOut])

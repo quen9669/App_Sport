@@ -117,4 +117,38 @@ describe('StrengthPage', () => {
       duration_min: 50,
     })
   })
+
+  it('names the sets Garmin recorded and saves them linked to the activity', async () => {
+    let saved: StrengthSessionInput | null = null
+    fakeBackend({
+      'GET /api/strength/exercises': exercises,
+      'GET /api/strength/sessions': [],
+      'GET /api/strength/unlogged': [
+        { id: 7, name: 'Musculation', start_time: '2026-12-04T17:00:00Z', duration_min: 50 },
+      ],
+      'GET /api/strength/unlogged/7/garmin-sets': [
+        { reps: 10, weight_kg: 120, guess: 'LEG_PRESS' },
+        { reps: 8, weight_kg: null, guess: null },
+      ],
+      'POST /api/strength/sessions': (_url: string, init?: RequestInit) => {
+        saved = JSON.parse(String(init?.body)) as StrengthSessionInput
+        return { id: 1, activity_id: 7, ...saved }
+      },
+    })
+
+    render(<StrengthPage />)
+    await userEvent.click(await screen.findByRole('button', { name: /Ajouter les exercices/ }))
+    expect(await screen.findByText(/Ta montre a noté 2 séries/)).toBeInTheDocument()
+    await userEvent.selectOptions(screen.getAllByRole('combobox')[0]!, 'Squat')
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer la séance' }))
+
+    expect(await screen.findByText('Séance enregistrée. Bravo !')).toBeInTheDocument()
+    expect(saved).toMatchObject({
+      activity_id: 7,
+      sets: [
+        { exercise: 'Squat', reps: 10, weight_kg: 120 },
+        { exercise: 'Squat', reps: 8, weight_kg: null },
+      ],
+    })
+  })
 })

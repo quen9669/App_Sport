@@ -1,6 +1,7 @@
 """Strength sessions: typing sets, last loads, and counting each gym session once."""
 
 from datetime import UTC, date, datetime, timedelta
+from typing import Any
 
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
@@ -231,3 +232,43 @@ def test_unlogged_lists_watch_sessions_without_exercises(client: TestClient, db:
 
     assert [a["id"] for a in listed] == [old.id]
     assert listed[0]["duration_min"] == 45
+
+
+GARMIN_SETS: dict[str, Any] = {
+    "exerciseSets": [
+        {"setType": "ACTIVE", "repetitionCount": 10, "weight": 120000.0,
+         "exercises": [{"category": "LEG_PRESS"}]},
+        {"setType": "REST", "duration": 90},
+        {"setType": "ACTIVE", "repetitionCount": 8, "weight": None, "exercises": []},
+        {"setType": "ACTIVE", "repetitionCount": 0, "weight": 5000},  # empty set: dropped
+    ]
+}  # fmt: skip
+
+
+class FakeGarminSets:
+    def get_activity_exercise_sets(self, activity_id: str) -> dict[str, object]:
+        return GARMIN_SETS
+
+
+def test_garmin_sets_keep_reps_and_weight(client: TestClient, db: Session) -> None:
+    from app.api.plan_workouts import get_garmin_workout_login
+
+    activity = add_activity(db, "WeightTraining", datetime.now(UTC) - timedelta(days=1))
+    activity.source = "garmin"
+    db.commit()
+    client.app.dependency_overrides[get_garmin_workout_login] = (  # type: ignore[attr-defined]
+        lambda: lambda: FakeGarminSets()
+    )
+
+    sets = client.get(f"/api/strength/unlogged/{activity.id}/garmin-sets").json()
+
+    assert sets == [
+        {"reps": 10, "weight_kg": 120.0, "guess": "LEG_PRESS"},
+        {"reps": 8, "weight_kg": None, "guess": None},
+    ]
+
+
+def test_garmin_sets_empty_without_garmin(client: TestClient, db: Session) -> None:
+    activity = add_activity(db, "WeightTraining", datetime.now(UTC) - timedelta(days=1))  # strava
+    assert client.get(f"/api/strength/unlogged/{activity.id}/garmin-sets").json() == []
+    assert client.get("/api/strength/unlogged/9999/garmin-sets").status_code == 404

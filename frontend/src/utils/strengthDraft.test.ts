@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { Exercise } from '../api/strength'
 import {
   addSet,
+  assignFrom,
   defaultsFor,
   elapsedMinutes,
   loadDraft,
@@ -72,6 +73,23 @@ describe('strength draft', () => {
     expect(summarize([squat, { ...squat, weight_kg: 82.5 }, pullUp])).toEqual([
       'Squat : 8 × 80 kg, 8 × 82,5 kg',
       'Tractions : 6 rép.',
+    ])
+  })
+})
+
+describe('assignFrom', () => {
+  it('names a block of unnamed sets at once, and only until the next named one', () => {
+    expect(assignFrom(['', '', '', ''], 1, 'Squat')).toEqual(['', 'Squat', 'Squat', 'Squat'])
+    expect(assignFrom(['Squat', 'Squat', '', ''], 2, 'Leg curl')).toEqual([
+      'Squat',
+      'Squat',
+      'Leg curl',
+      'Leg curl',
+    ])
+    expect(assignFrom(['Squat', 'Squat', 'Leg curl'], 0, 'Fentes')).toEqual([
+      'Fentes',
+      'Fentes',
+      'Leg curl',
     ])
   })
 })

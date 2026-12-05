@@ -9,11 +9,18 @@ count only once. A typed session is therefore counted on its own only when:
   may be synced after the session was typed, so the link can't always exist yet).
 """
 
+from collections.abc import Callable
 from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
 from app.db.models import Activity, StrengthSession
+from app.integrations.health.garmin_connect import call_garmin
+from app.integrations.health.garmin_strength import (
+    GarminSet,
+    GarminStrengthApi,
+    parse_exercise_sets,
+)
 from app.repositories import activities as activities_repo
 from app.repositories import strength as strength_repo
 from app.services.classification import Category, effective_category
@@ -65,3 +72,21 @@ def unlogged_activities(db: Session, now: datetime, days: int = 60) -> list[Acti
         )
     ]
     return list(reversed(typed))
+
+
+def garmin_sets(
+    db: Session, activity: Activity, login: Callable[[], GarminStrengthApi]
+) -> list[GarminSet]:
+    """Ask Garmin for the sets of one watch strength activity (empty if it has none).
+
+    Raises HealthProviderError when Garmin does not answer. The raw answer is kept
+    (like every other API answer) in case the parser needs to be fixed later.
+    """
+    payload = call_garmin(login().get_activity_exercise_sets, activity.external_id)
+    if payload is None:
+        return []
+    activities_repo.upsert_raw_payload(
+        db, activity.source, "exercise_sets", activity.external_id, payload
+    )
+    db.commit()
+    return parse_exercise_sets(payload)
