@@ -30,6 +30,7 @@ import {
   speedText,
 } from '../utils/activity'
 import { formatDateTime, formatDuration } from '../utils/format'
+import { useTheme } from '../utils/theme'
 import { OSM_ATTRIBUTION, OSM_TILES } from '../utils/tiles'
 
 // Luxembourg city: where the map opens before the activities are known.
@@ -55,6 +56,8 @@ interface Props {
 }
 
 export default function RoutesMap({ routes, points, places, mode, fitTo, onViewChange }: Props) {
+  // Re-evaluate sport/heatmap canvas colours when the user switches Light / Dark.
+  useTheme()
   return (
     <MapContainer
       className="map"

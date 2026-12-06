@@ -12,6 +12,7 @@ import {
   YAxis,
 } from 'recharts'
 
+import { CHART_ANIMATED, CHART_ANIMATION_MS, CHART_TOOLTIP_STYLE } from '../utils/chart'
 import type { WeightPoint } from '../utils/weight'
 import { formatNumber } from '../utils/format'
 
@@ -44,7 +45,7 @@ export default function WeightChart({ points }: { points: WeightPoint[] }) {
           <Tooltip
             labelFormatter={(time) => dateLabel(Number(time))}
             formatter={(value) => `${formatNumber(Number(value))} kg`}
-            contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
+            contentStyle={CHART_TOOLTIP_STYLE}
           />
           {/* Legend text in the normal text color: the colored square carries the identity. */}
           <Legend
@@ -54,9 +55,10 @@ export default function WeightChart({ points }: { points: WeightPoint[] }) {
             name="Pesée"
             dataKey="weight"
             stroke="var(--text-muted)"
-            strokeWidth={1}
+            strokeWidth={1.25}
             dot={{ r: 2 }}
-            isAnimationActive={false}
+            isAnimationActive={CHART_ANIMATED}
+            animationDuration={CHART_ANIMATION_MS}
           />
           <Line
             name="Moyenne 7 jours"
@@ -64,7 +66,8 @@ export default function WeightChart({ points }: { points: WeightPoint[] }) {
             stroke="var(--accent)"
             strokeWidth={3}
             dot={false}
-            isAnimationActive={false}
+            isAnimationActive={CHART_ANIMATED}
+            animationDuration={CHART_ANIMATION_MS}
           />
         </LineChart>
       </ResponsiveContainer>

@@ -4,6 +4,8 @@
 // wants colour values, not CSS variables).
 import Model, { type Muscle } from 'react-body-highlighter'
 
+import { useTheme } from '../utils/theme'
+
 interface Props {
   primary: string[]
   secondary: string[]
@@ -14,6 +16,8 @@ function tokenColor(name: string): string {
 }
 
 export default function MuscleMap({ primary, secondary }: Props) {
+  // Re-read CSS tokens when the user flips between Light and Dark themes.
+  useTheme()
   // The library colours a muscle by how many exercises list it: main muscles
   // are listed twice (strong colour), helping ones once (light colour).
   const data = [

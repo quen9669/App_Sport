@@ -129,13 +129,16 @@ export default function HomePage() {
             séances de musculation et 3 de cardio par semaine.
           </p>
         )}
-        {progress && progress.goals.length > 0 && (
-          <div className="card rings">
-            {progress.goals.map((item) => (
-              <GoalRing key={item.goal.id} progress={item} />
-            ))}
-          </div>
-        )}
+        <div className="home-bento-top">
+          <TodayPlan />
+          {progress && progress.goals.length > 0 && (
+            <div className="card rings">
+              {progress.goals.map((item) => (
+                <GoalRing key={item.goal.id} progress={item} />
+              ))}
+            </div>
+          )}
+        </div>
 
         {totals && (
           <dl className="tiles">
@@ -147,67 +150,64 @@ export default function HomePage() {
         )}
       </section>
 
-      <ActivityCalendar />
+      <div className="home-bento-bottom">
+        <ActivityCalendar />
+        <section className="card home-weight-card" aria-labelledby="weight-title">
+          <h2 id="weight-title">Poids</h2>
+          <QuickWeight />
+          <p className="hint">
+            <Link to="/profil">Voir la courbe et mon profil</Link>
+          </p>
+        </section>
+      </div>
 
-      <TodayPlan />
-
-      <section className="card" aria-labelledby="sessions-title">
-        {progress && (
-          <>
-            <h2 id="sessions-title">Séances de la semaine</h2>
-            {progress.activities.length === 0 && progress.sessions.length === 0 && (
-              <p className="hint">Aucune séance pour l’instant.</p>
-            )}
-            {progress.activities.length > 0 && (
-              <ActivityTable
-                rows={progress.activities}
-                label="Séances de la semaine"
-                rowClass={(activity) => (activity.hidden ? 'row--hidden' : undefined)}
-                extra={[
-                  {
-                    header: 'Catégorie',
-                    cell: (activity) => (
-                      <CategoryCell
-                        activity={activity}
-                        onCategory={(category) => void changeCategory(activity, category)}
-                        onToggleHidden={() => void toggleHidden(activity)}
-                      />
-                    ),
-                  },
-                ]}
-              />
-            )}
-            {progress.sessions.length > 0 && (
-              <>
-                <h3>Musculation saisie</h3>
-                <ul className="activity-list">
-                  {progress.sessions.map((session) => (
-                    <li key={session.id}>
-                      <div>
-                        <strong>{session.exercises.join(', ')}</strong>
-                        <span className="hint">
-                          {' '}
-                          {formatDayTime(session.performed_at)} · {session.set_count} série
-                          {session.set_count > 1 ? 's' : ''}
-                        </span>
-                      </div>
-                      {!session.counted && <span className="hint">Déjà comptée via la montre</span>}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </>
-        )}
-      </section>
-
-      <section className="card" aria-labelledby="weight-title">
-        <h2 id="weight-title">Poids</h2>
-        <QuickWeight />
-        <p className="hint">
-          <Link to="/profil">Voir la courbe et mon profil</Link>
-        </p>
-      </section>
+      {progress && (
+        <section className="card" aria-labelledby="sessions-title">
+          <h2 id="sessions-title">Séances de la semaine</h2>
+          {progress.activities.length === 0 && progress.sessions.length === 0 && (
+            <p className="hint">Aucune séance pour l’instant.</p>
+          )}
+          {progress.activities.length > 0 && (
+            <ActivityTable
+              rows={progress.activities}
+              label="Séances de la semaine"
+              rowClass={(activity) => (activity.hidden ? 'row--hidden' : undefined)}
+              extra={[
+                {
+                  header: 'Catégorie',
+                  cell: (activity) => (
+                    <CategoryCell
+                      activity={activity}
+                      onCategory={(category) => void changeCategory(activity, category)}
+                      onToggleHidden={() => void toggleHidden(activity)}
+                    />
+                  ),
+                },
+              ]}
+            />
+          )}
+          {progress.sessions.length > 0 && (
+            <>
+              <h3>Musculation saisie</h3>
+              <ul className="activity-list">
+                {progress.sessions.map((session) => (
+                  <li key={session.id}>
+                    <div>
+                      <strong>{session.exercises.join(', ')}</strong>
+                      <span className="hint">
+                        {' '}
+                        {formatDayTime(session.performed_at)} · {session.set_count} série
+                        {session.set_count > 1 ? 's' : ''}
+                      </span>
+                    </div>
+                    {!session.counted && <span className="hint">Déjà comptée via la montre</span>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
     </>
   )
 }

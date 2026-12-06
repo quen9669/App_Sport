@@ -12,6 +12,7 @@ import {
   YAxis,
 } from 'recharts'
 
+import { CHART_ANIMATED, CHART_ANIMATION_MS, CHART_TOOLTIP_STYLE } from '../utils/chart'
 import { formatShortDate } from '../utils/format'
 
 export interface WeekValue {
@@ -43,15 +44,16 @@ export default function WeeklyBarChart({ weeks, name, unit, target }: Props) {
           />
           <Tooltip
             formatter={(value) => [`${String(value)}${suffix}`, name]}
-            contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
-            cursor={{ fill: 'var(--border)', opacity: 0.4 }}
+            contentStyle={CHART_TOOLTIP_STYLE}
+            cursor={{ fill: 'var(--border)', opacity: 0.35 }}
           />
           <Bar
             dataKey="value"
             name={name}
             fill="var(--series-1)"
-            radius={[4, 4, 0, 0]}
-            isAnimationActive={false}
+            radius={[6, 6, 0, 0]}
+            isAnimationActive={CHART_ANIMATED}
+            animationDuration={CHART_ANIMATION_MS}
           />
           {target !== null && (
             <ReferenceLine

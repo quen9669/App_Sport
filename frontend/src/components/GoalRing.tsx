@@ -1,4 +1,6 @@
-// A progress ring for one goal: "2 / 3" in the middle, the circle fills up.
+// A progress ring for one goal: "2 / 3" in the middle, the circle fills smoothly.
+import { useEffect, useState } from 'react'
+
 import type { GoalProgress } from '../api/goals'
 import { formatNumber, GOAL_UNITS, goalTitle, periodText } from '../utils/format'
 
@@ -10,6 +12,24 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 export default function GoalRing({ progress }: { progress: GoalProgress }) {
   const { goal, done, achieved } = progress
   const ratio = Math.min(done / goal.target, 1)
+  const targetOffset = CIRCUMFERENCE * (1 - ratio)
+  // Start empty on browser mount so CSS stroke-dashoffset animates smoothly;
+  // render the final offset directly under Vitest for deterministic assertions.
+  const [ready, setReady] = useState(() => Boolean(import.meta.env.VITEST))
+
+  useEffect(() => {
+    if (ready) return
+    let innerFrame = 0
+    const outerFrame = requestAnimationFrame(() => {
+      innerFrame = requestAnimationFrame(() => setReady(true))
+    })
+    return () => {
+      cancelAnimationFrame(outerFrame)
+      cancelAnimationFrame(innerFrame)
+    }
+  }, [ready])
+
+  const offset = ready ? targetOffset : CIRCUMFERENCE
   const title = goalTitle(goal.kind, goal.sport)
   const unit = GOAL_UNITS[goal.kind] ?? ''
   const label = `${title} : ${formatNumber(done)} sur ${formatNumber(goal.target)} ${unit} ${periodText(goal.period)}`
@@ -24,15 +44,15 @@ export default function GoalRing({ progress }: { progress: GoalProgress }) {
           r={RADIUS}
           strokeWidth={STROKE}
         />
-        {/* The dash trick: a dash as long as the done part, then a gap for the rest.
-            rotate(-90) starts the ring at the top instead of the right. */}
+        {/* rotate(-90) starts the ring at 12 o'clock instead of 3 o'clock. */}
         <circle
           className="ring__value"
           cx={SIZE / 2}
           cy={SIZE / 2}
           r={RADIUS}
           strokeWidth={STROKE}
-          strokeDasharray={`${ratio * CIRCUMFERENCE} ${CIRCUMFERENCE}`}
+          strokeDasharray={CIRCUMFERENCE}
+          strokeDashoffset={offset}
           transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
         />
         <text x="50%" y="50%" dominantBaseline="central" textAnchor="middle" className="ring__text">

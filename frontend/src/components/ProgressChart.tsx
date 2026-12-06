@@ -12,6 +12,7 @@ import {
 } from 'recharts'
 
 import type { ProgressPoint } from '../api/strength'
+import { CHART_ANIMATED, CHART_ANIMATION_MS, CHART_TOOLTIP_STYLE } from '../utils/chart'
 import { formatShortDate } from '../utils/format'
 
 export default function ProgressChart({ points }: { points: ProgressPoint[] }) {
@@ -29,17 +30,18 @@ export default function ProgressChart({ points }: { points: ProgressPoint[] }) {
           <YAxis stroke="var(--text-muted)" fontSize={12} unit=" kg" />
           <Tooltip
             formatter={(value) => `${String(value)} kg`}
-            contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
+            contentStyle={CHART_TOOLTIP_STYLE}
           />
           <Legend />
           <Line
             dataKey="max"
             name="Charge max"
             stroke="var(--series-1)"
-            strokeWidth={2}
+            strokeWidth={2.2}
             dot
             connectNulls
-            isAnimationActive={false}
+            isAnimationActive={CHART_ANIMATED}
+            animationDuration={CHART_ANIMATION_MS}
           />
           <Line
             dataKey="e1rm"
@@ -49,7 +51,8 @@ export default function ProgressChart({ points }: { points: ProgressPoint[] }) {
             strokeDasharray="5 4"
             dot={false}
             connectNulls
-            isAnimationActive={false}
+            isAnimationActive={CHART_ANIMATED}
+            animationDuration={CHART_ANIMATION_MS}
           />
         </LineChart>
       </ResponsiveContainer>

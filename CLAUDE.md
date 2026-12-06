@@ -248,12 +248,9 @@ waits for the next 15-min window, stops the run as `partial` near the daily limi
 
 ## Interface (design pass before phase 6)
 
-- Look (redesign 2026-11-24, owner's request): own palette in the tokens at the top of `styles/theme.css`
-  (day theme, and "night mode" via `prefers-color-scheme: dark`): soft crimson-red frame (top bar, sidebar, bottom
-  bar), red accent and highlighted text, font Figtree bundled (`@fontsource-variable/figtree`), FRANKS's red QF logo
-  (`src/assets/logo.png`, `QfLogo` on a white tile; PWA icons are the QF ones). Do not set `color-scheme` on `:root` (it broke an e2e click).
+- Look (redesign 2026-12-05 "Chrono Éditorial", owner's request): Light (`#f7f6f3` stone, `#ffffff` cards) and Dark (`#0e1014` slate, `#161920` cards) palettes in `styles/theme.css`, with an explicit Light/Dark switcher (`utils/theme.ts`, `components/ThemeToggle.tsx` in sidebar footer and mobile topbar, persisted in `localStorage` as `app_sport_theme` with OS fallback via `prefers-color-scheme: dark`). Surgical QF Crimson accent (`#c81e31` / `#ff5c6c`), frosted-glass mobile bars, 12-col PC Bento grids (`home-bento-top` / `home-bento-bottom`), dark editorial hero card (`TodayPlan`), animated `GoalRing` strokes, bundled `@fontsource-variable/space-grotesk` + `@fontsource-variable/figtree` + `@fontsource-variable/jetbrains-mono`, FRANKS's red QF logo (`src/assets/logo.png`, `QfLogo` on a white tile; PWA icons are the QF ones). Do not set `color-scheme` on `:root` (it broke an e2e click).
   `@quen9669/lignes` stays only for `Picto` and small badges (installed with `frontend/.npmrc` and
-  `NPM_TOKEN`: read:packages; PC: `gh auth token`; vault: `apps/app-sport/NPM_TOKEN`); theme.css overrides its tokens.
+  `NPM_TOKEN`: read:packages; PC: `gh auth token`; vault: `apps/app-sport/NPM_TOKEN`); theme.css overrides its tokens with explicit `[data-theme='light']` / `[data-theme='dark']` specificity.
   Sport colours (owner's choice: dark green run, light green walk, brown strength, orange ride, blue swim; `--sport-*`,
   `sportColorVar()`) colour routes, tags and calendar. Map heat uses `--line-ml` (`MAP_COLOR_VAR`). No colour outside the tokens.
   PWA icons in `public/icons/` are drawn from the library's `app-sport` logo (violet on `--bg`).

@@ -13,6 +13,7 @@ import {
   YAxis,
 } from 'recharts'
 
+import { CHART_ANIMATED, CHART_ANIMATION_MS, CHART_TOOLTIP_STYLE } from '../utils/chart'
 import { formatNumber } from '../utils/format'
 import type { TrendPoint } from '../utils/health'
 
@@ -56,7 +57,7 @@ export default function TrendChart({
           <Tooltip
             labelFormatter={(time) => dateLabel(Number(time))}
             formatter={(value) => `${formatNumber(Number(value), digits)} ${unit}`}
-            contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
+            contentStyle={CHART_TOOLTIP_STYLE}
           />
           <Legend
             formatter={(value: string) => <span style={{ color: 'var(--text)' }}>{value}</span>}
@@ -66,9 +67,10 @@ export default function TrendChart({
               name={name}
               dataKey="value"
               stroke="var(--text-muted)"
-              strokeWidth={1}
+              strokeWidth={1.25}
               dot={{ r: 2 }}
-              isAnimationActive={false}
+              isAnimationActive={CHART_ANIMATED}
+              animationDuration={CHART_ANIMATION_MS}
             />
           ) : (
             <Line
@@ -78,7 +80,8 @@ export default function TrendChart({
               stroke="var(--accent)"
               strokeWidth={3}
               dot={false}
-              isAnimationActive={false}
+              isAnimationActive={CHART_ANIMATED}
+              animationDuration={CHART_ANIMATION_MS}
             />
           )}
           {/* connectNulls: the average line continues over a night without data. */}
@@ -90,7 +93,8 @@ export default function TrendChart({
               strokeWidth={3}
               dot={false}
               connectNulls
-              isAnimationActive={false}
+              isAnimationActive={CHART_ANIMATED}
+              animationDuration={CHART_ANIMATION_MS}
             />
           )}
         </LineChart>
