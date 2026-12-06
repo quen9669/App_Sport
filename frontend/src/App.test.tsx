@@ -59,10 +59,7 @@ describe('App', () => {
     renderAt('/sante/data')
 
     const tabs = await screen.findByRole('navigation', { name: 'Onglets Santé' })
-    expect(within(tabs).getByRole('link', { name: 'Data' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
+    expect(within(tabs).getByRole('link', { name: 'Data' })).toHaveAttribute('aria-current', 'page')
     // The summary tab is not lit up by its sub-pages.
     expect(within(tabs).getByRole('link', { name: 'Résumé' })).not.toHaveAttribute('aria-current')
   })
