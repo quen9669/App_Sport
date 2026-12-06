@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 
 import { AUTH_REQUIRED_EVENT } from '../api/http'
 import { fetchAuthStatus } from '../api/system'
+import { clearLoadCache } from '../hooks/useLoad'
 import LoginPage from '../pages/LoginPage'
 
 type State = 'checking' | 'open' | 'login'
@@ -23,7 +24,10 @@ export default function AuthGate({ children }: { children: ReactNode }) {
         // missing (offline, the last data kept on the device is still shown).
         if (!cancelled) setState('open')
       })
-    const showLogin = () => setState('login')
+    const showLogin = () => {
+      clearLoadCache() // the kept answers belong to the signed-in session
+      setState('login')
+    }
     window.addEventListener(AUTH_REQUIRED_EVENT, showLogin)
     return () => {
       cancelled = true

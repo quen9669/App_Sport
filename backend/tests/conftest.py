@@ -21,6 +21,7 @@ from app.config import Settings, get_settings
 from app.db.base import Base
 from app.db.session import provide_session_factory
 from app.main import create_app
+from app.services import records as records_service
 from tests.fixtures.fake_llm import FakeLLM
 
 TEST_ENCRYPTION_KEY = Fernet.generate_key().decode()
@@ -39,8 +40,10 @@ def test_settings(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setenv("STRAVA_CLIENT_SECRET", "test-client-secret")
     monkeypatch.setenv("FRONTEND_URL", "http://frontend.test")
     get_settings.cache_clear()
+    records_service.clear_cache()  # kept results must not leak between tests
     yield
     get_settings.cache_clear()
+    records_service.clear_cache()  # kept results must not leak between tests
 
 
 @pytest.fixture

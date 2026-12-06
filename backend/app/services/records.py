@@ -11,20 +11,24 @@ Read-only: nothing is stored, everything is computed from activities and
 strength sessions on each request (single user, a few hundred outings).
 """
 
+import logging
+import threading
 from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
 
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, sessionmaker
 
-from app.db.models import Activity
+from app.db.models import Activity, ActivityStream, StrengthSession
 from app.repositories import activities as activities_repo
 from app.services import strength as strength_service
 from app.services.classification import RIDE_SPORTS, RUN_SPORTS, SKI_SPORTS, SWIM_SPORTS
 from app.services.power import EFFORT_SECONDS, activity_efforts
 from app.services.race.efforts import best_segment
 from app.services.stream_codec import decode_streams
+
+logger = logging.getLogger(__name__)
 
 MEDALS = 3  # gold, silver, bronze
 
@@ -239,9 +243,58 @@ BUILDERS = {
 }
 
 
+# --- Cache --------------------------------------------------------------------------
+# Reading every stream (decompress + JSON) and sliding windows over each ride took
+# 5 to 8 seconds on the VPS, at every visit. The result only changes when an activity,
+# a stream or a typed session changes, so it is kept in memory under a "fingerprint"
+# of those tables (a cheap query). Nothing is stored in the database.
+_cache: dict[tuple[str, Sport], tuple[tuple[object, ...], list[Metric]]] = {}
+_lock = threading.Lock()  # four identical requests at once compute once, not four times
+
+
+def clear_cache() -> None:
+    """Forget every kept result (tests)."""
+    with _lock:
+        _cache.clear()
+
+
+def _fingerprint(db: Session) -> tuple[object, ...]:
+    """Changes whenever the data behind the records changes."""
+    return (
+        db.execute(select(func.count(Activity.id), func.max(Activity.updated_at))).one().tuple(),
+        db.execute(select(func.count(ActivityStream.id), func.max(ActivityStream.fetched_at)))
+        .one()
+        .tuple(),
+        db.execute(select(func.count(StrengthSession.id), func.max(StrengthSession.updated_at)))
+        .one()
+        .tuple(),
+    )
+
+
 def sport_records(db: Session, sport: Sport) -> list[Metric]:
-    """The metrics of one sport, medals given, entries in date order."""
-    metrics = BUILDERS[sport](db)
-    for metric in metrics:
-        rank_entries(metric)
-    return metrics
+    """The metrics of one sport, medals given, entries in date order (kept until data changes)."""
+    key = (str(db.get_bind().engine.url), sport)
+    fingerprint = _fingerprint(db)
+    with _lock:
+        kept = _cache.get(key)
+        if kept is not None and kept[0] == fingerprint:
+            return kept[1]
+        metrics = BUILDERS[sport](db)
+        for metric in metrics:
+            rank_entries(metric)
+        _cache[key] = (fingerprint, metrics)
+        return metrics
+
+
+def warm_cache(session_factory: sessionmaker[Session]) -> None:
+    """Compute every sport now, so the first visit of "Mes records" is instant.
+
+    Called at start-up and after each scheduled sync (the data just changed).
+    A failure only means the first visit computes them itself.
+    """
+    try:
+        with session_factory() as db:
+            for sport in Sport:
+                sport_records(db, sport)
+    except Exception:
+        logger.exception("Could not warm the records cache")

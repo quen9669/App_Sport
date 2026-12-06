@@ -5,6 +5,7 @@ Run it in development with ``make dev-backend`` (or
 to see and try every route.
 """
 
+import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -43,6 +44,7 @@ from app.logging_config import configure_logging
 from app.scheduler import build_scheduler
 from app.security import SecurityHeadersMiddleware
 from app.services.auth import LoginThrottle
+from app.services.records import warm_cache as warm_records_cache
 
 # Routers that need a signed-in user (all of them except health, auth and Strava,
 # whose callback must stay reachable: Strava's redirect carries no cookie).
@@ -74,6 +76,10 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     if settings.scheduler_enabled:
         scheduler = build_scheduler(settings, get_session_factory())
         scheduler.start()
+        # Compute "Mes records" in the background: the first visit then costs nothing.
+        threading.Thread(
+            target=warm_records_cache, args=(get_session_factory(),), daemon=True
+        ).start()
     yield
     if scheduler is not None:
         scheduler.shutdown(wait=False)
