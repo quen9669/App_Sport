@@ -26,6 +26,7 @@ const TRAINING = folder('training', 'Entraînement', { to: '/', label: 'Ma semai
   { to: '/activites', label: 'Activités' },
   { to: '/muscu', label: 'Muscu' },
   { to: '/course', label: 'Course' },
+  { to: '/records', label: 'Mes records' },
   { to: '/objectifs', label: 'Objectifs' },
 ])
 

@@ -102,6 +102,17 @@ RIDE_SPORTS = frozenset(
 # Walks and hikes: one group in the lists and on the map ("Marche").
 WALK_SPORTS = frozenset({*_WALKING, "Hike", "hiking"})
 SWIM_SPORTS = frozenset({"Swim", "swimming", "lap_swimming", "open_water_swimming"})
+# Downhill skiing for "Mes records" (names unverified on real data: Strava "AlpineSki",
+# Garmin "resort_skiing..."; a missing name only means a ski outing is not listed).
+SKI_SPORTS = frozenset(
+    {
+        "AlpineSki",
+        "alpine_skiing",
+        "resort_skiing",
+        "resort_skiing_snowboarding",
+        "resort_skiing_snowboarding_ws",
+    }
+)
 
 
 def is_motorized(sport_type: str) -> bool:

@@ -17,12 +17,14 @@ import PlanPage from './pages/PlanPage'
 import ProfilePage from './pages/ProfilePage'
 import RacePage from './pages/RacePage'
 import SourcesPage from './pages/SourcesPage'
+import RecordsPage from './pages/RecordsPage'
 import StrengthPage from './pages/StrengthPage'
 
 // The map pages need Leaflet: loaded only when one of them is opened.
 const MapPage = lazy(() => import('./pages/MapPage'))
 const ActivityPage = lazy(() => import('./pages/ActivityPage'))
 const StrengthSessionPage = lazy(() => import('./pages/StrengthSessionPage'))
+const RecordsSportPage = lazy(() => import('./pages/RecordsSportPage'))
 
 function Lazy({ page }: { page: React.ReactNode }) {
   return <Suspense fallback={<PageSkeleton />}>{page}</Suspense>
@@ -52,6 +54,8 @@ export default function App() {
           <Route path="/muscu" element={<StrengthPage />} />
           <Route path="/muscu/:id" element={<Lazy page={<StrengthSessionPage />} />} />
           <Route path="/course" element={<RacePage />} />
+          <Route path="/records" element={<RecordsPage />} />
+          <Route path="/records/:sport" element={<Lazy page={<RecordsSportPage />} />} />
           <Route path="/objectifs" element={<GoalsPage />} />
           <Route path="/sante" element={<HealthPage section="resume" />} />
           <Route path="/sante/:section" element={<HealthSection />} />
