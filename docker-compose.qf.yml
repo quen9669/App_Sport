@@ -1,0 +1,59 @@
+# QF-Sport: a SEPARATE test copy of App Sport (new interface), next to production.
+# Own Coolify app, own volumes, own Tailscale device (https://qf-sport.<tailnet>.ts.net).
+# It works on a COPY of the production database. Automatic syncs are OFF
+# (SCHEDULER_ENABLED=false) so Garmin/Strava are not called twice. No obs-net:
+# the supervision must not probe this copy.
+# Coolify: Docker Compose, compose file "/docker-compose.qf.yml".
+
+services:
+  qf-app:
+    build:
+      context: .
+      args:
+        NPM_TOKEN: ${NPM_TOKEN:-}
+    restart: unless-stopped
+    environment:
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:?}
+      APP_PASSWORD_HASH: ${APP_PASSWORD_HASH:?}
+      FRONTEND_URL: ${FRONTEND_URL:?}
+      # No Strava/Garmin credentials and no scheduler: this copy never calls them.
+      SCHEDULER_ENABLED: "false"
+      OMNIROUTE_API_KEY: ${OMNIROUTE_API_KEY:-}
+      OMNIROUTE_BASE_URL: http://omniroute:20128/v1
+      APP_TIMEZONE: Europe/Luxembourg
+    volumes:
+      - qf-sport-data:/data
+    networks: [default, llm-net]
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+
+  qf-tailscale:
+    build: ./deploy/tailscale-qf
+    restart: unless-stopped
+    hostname: qf-sport
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:?}
+      TS_HOSTNAME: qf-sport
+      TS_USERSPACE: "true"
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_AUTH_ONCE: "true"
+      TS_TAILSCALED_EXTRA_ARGS: --no-logs-no-support
+    volumes:
+      - qf-sport-tailscale:/var/lib/tailscale
+    depends_on: [qf-app]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+
+volumes:
+  qf-sport-data:
+  qf-sport-tailscale:
+
+networks:
+  llm-net:
+    external: true
