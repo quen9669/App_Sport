@@ -34,6 +34,7 @@ from app.api import (
     smoking,
     strava,
     strength,
+    strength_templates,
     sync,
 )
 from app.config import Settings, get_settings
@@ -56,6 +57,7 @@ PROTECTED_ROUTERS: list[APIRouter] = [
     dashboards.router,
     activities.router,
     strength.router,
+    strength_templates.router,
     maps.router,
     places.router,
     smoking.router,

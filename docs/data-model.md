@@ -166,6 +166,12 @@ erDiagram
         float weight_kg "vide = poids du corps"
         int rpe "effort ressenti, 1 à 10"
     }
+    strength_template {
+        int id PK
+        string name "séance type (Full body...)"
+        json exercises "nom, séries, reps ou secondes, charge, repos"
+        json garmin "ids Garmin et jour, vide si pas sur la montre"
+    }
     goal {
         int id PK
         string kind "strength_sessions, cardio_sessions, active_minutes, distance_km, training_load, intensity_minutes, steps (par jour), floors"

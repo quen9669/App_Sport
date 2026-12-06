@@ -2413,3 +2413,12 @@ textarea:focus {
   margin-left: auto;
   font-size: 0.85rem;
 }
+
+/* Strength templates: one block per exercise while a template is edited. */
+.template-row {
+  display: grid;
+  gap: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 0.5rem);
+  padding: 0.5rem;
+}

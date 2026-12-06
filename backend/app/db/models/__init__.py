@@ -18,6 +18,7 @@ from app.db.models.race import RaceTarget
 from app.db.models.raw import RawPayload
 from app.db.models.smoking import SmokingDay
 from app.db.models.strength import StrengthSession, StrengthSet
+from app.db.models.strength_template import StrengthTemplate
 from app.db.models.sync import SyncCursor, SyncLog
 
 __all__ = [
@@ -40,6 +41,7 @@ __all__ = [
     "SourceCredential",
     "StrengthSession",
     "StrengthSet",
+    "StrengthTemplate",
     "SyncCursor",
     "SyncLog",
     "UserProfile",
