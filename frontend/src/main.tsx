@@ -8,9 +8,7 @@ import flagFont from 'country-flag-emoji-polyfill/dist/TwemojiCountryFlags.woff2
 
 // Bundled typography (zero CDN, strict CSP): Space Grotesk for editorial display &
 // KPI numbers, Figtree for body copy, JetBrains Mono for telemetry/paces/watts.
-import '@fontsource-variable/space-grotesk'
-import '@fontsource-variable/figtree'
-import '@fontsource-variable/jetbrains-mono'
+import './styles/fonts.css'
 import '@quen9669/lignes/tokens.css'
 import '@quen9669/lignes/composants.css'
 
