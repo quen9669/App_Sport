@@ -1173,8 +1173,12 @@ textarea:focus {
 .ring__value {
   fill: none;
   stroke-linecap: round;
-  /* The goal is a guide, not a duty: grey when far, green when close, never red. */
-  stroke: color-mix(in srgb, var(--success) var(--pct, 0%), var(--muted));
+  /* The goal is a guide, not a duty: very light red when far, green when reached. */
+  stroke: color-mix(
+    in oklch,
+    var(--success) var(--pct, 0%),
+    color-mix(in srgb, var(--accent-2) 45%, var(--bg-subtle))
+  );
   transition:
     stroke-dashoffset 700ms var(--ease-out),
     stroke 240ms ease;

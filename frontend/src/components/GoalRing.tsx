@@ -38,7 +38,7 @@ export default function GoalRing({ progress }: { progress: GoalProgress }) {
     <figure
       className={`ring${achieved ? ' ring--achieved' : ''}`}
       aria-label={label}
-      // Share of the goal reached (0-100%): the CSS blends grey -> green with it.
+      // Share of the goal reached (0-100%): the CSS blends light red -> green with it.
       style={{ '--pct': `${Math.round(ratio * 100)}%` } as CSSProperties}
     >
       <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
