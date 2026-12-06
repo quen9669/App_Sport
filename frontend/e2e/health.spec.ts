@@ -4,12 +4,13 @@ import { expect, test } from '@playwright/test'
 
 import { openTab } from './nav'
 
-test('Santé: the summary, sleep, then recovery and activity tabs', async ({ page }) => {
+test('Santé: the summary, then the Data tab (sleep, recovery, load, activity)', async ({ page }) => {
   await page.goto('/')
   await openTab(page, 'Santé', 'Résumé')
   const summary = page.getByRole('navigation', { name: 'Résumé santé' })
   await expect(summary.getByRole('link', { name: /Sommeil moyen/ })).toBeVisible()
 
+  // Every tile opens the Data tab, where sleep, recovery and load now live.
   await summary.getByRole('link', { name: /Sommeil moyen/ }).click()
   await expect(page.getByRole('heading', { name: 'Sommeil', level: 2 })).toBeVisible()
   await expect(page.getByText('Durée moyenne')).toBeVisible()
@@ -24,12 +25,10 @@ test('Santé: the summary, sleep, then recovery and activity tabs', async ({ pag
   )
   await expect(page.getByText(/sur [1-7] nuits\.$/)).toBeVisible()
 
-  await openTab(page, 'Santé', 'Récupération')
   await expect(page.getByRole('heading', { name: 'Charge d’entraînement' })).toBeVisible()
   await expect(page.getByText(/pas un diagnostic/)).toBeVisible()
 
   // Intensity minutes: the seed has some every day, and no goal yet.
-  await openTab(page, 'Santé', 'Data')
   const intensity = page.getByRole('region', { name: 'Minutes d’intensité' })
   await expect(intensity.locator('.recharts-surface')).toBeVisible()
   await expect(intensity.getByRole('link', { name: /Ajoute un objectif/ })).toBeVisible()
