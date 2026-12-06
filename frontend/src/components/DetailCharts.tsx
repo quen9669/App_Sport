@@ -29,7 +29,8 @@ interface Props {
 type Metric = 'altitude' | 'speed' | 'heartrate' | 'watts'
 
 export default function DetailCharts({ rows, sport, byDistance, onActive }: Props) {
-  const has = (metric: Metric) => rows.some((row) => row[metric] !== null)
+  // A curve stuck at 0 (indoor bike: no speed) is hidden, an empty chart says nothing.
+  const has = (metric: Metric) => rows.some((row) => row[metric] !== null && row[metric] !== 0)
   const xLabel = (x: number) => (byDistance ? `${formatNumber(x)} km` : `${Math.round(x)} min`)
   const common = { rows, xLabel, onActive }
   return (

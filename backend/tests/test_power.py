@@ -10,7 +10,7 @@ from app.db.models import Activity, ActivityStream
 from app.db.models.enums import DataSource
 from app.repositories import activities as activities_repo
 from app.services.dedupe import reconcile_duplicates
-from app.services.power import best_efforts, merged_streams, power_records
+from app.services.power import best_efforts, merge_streams, merged_streams, power_records
 from app.services.stream_codec import encode_streams, point_count
 
 START = datetime(2026, 12, 5, 12, 0, tzinfo=UTC)
@@ -76,7 +76,7 @@ def test_strava_watts_are_laid_on_the_garmin_timeline(db: Session) -> None:
     db.refresh(garmin)
     merged = merged_streams(garmin)
     # ...but its watts reach the Garmin ride, shifted by the 3 s start difference.
-    assert merged["watts"][0] is None and merged["watts"][3] == 200
+    assert merged["watts"][3] == 200 and merged["watts"][400] == 300
     assert merged["heartrate"][10] == 140
 
 
@@ -106,3 +106,17 @@ def test_indoor_strava_ride_without_hr_nor_route_still_gets_streams(db: Session)
     db.commit()
     missing = activities_repo.activities_missing_streams(db, DataSource.STRAVA, 10)
     assert [a.id for a in missing] == [strava.id]
+
+
+def test_watts_are_found_even_when_the_two_devices_do_not_sample_together() -> None:
+    """Garmin: a point every 2.4 s; the bike: every second. Nearly no exact second matches."""
+    garmin_time = [round(i * 2.4, 1) for i in range(500)]
+    bike = {"time": list(range(1200)), "watts": [250] * 1200}
+    merged = merge_streams({"time": garmin_time, "heartrate": [150] * 500}, bike, 0)
+    assert all(w == 250 for w in merged["watts"])
+
+
+def test_best_efforts_hold_the_last_reading_between_sparse_samples() -> None:
+    time = list(range(0, 1800, 3))  # one sample every 3 s
+    efforts = {e.seconds: e for e in best_efforts(time, [280] * len(time), [160] * len(time))}
+    assert efforts[600].watts == 280 and efforts[1200].watts == 280
