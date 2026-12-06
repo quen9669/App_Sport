@@ -8,6 +8,7 @@ import { CircleMarker, MapContainer, Polyline, TileLayer, useMap } from 'react-l
 
 import { cssColor, decodePolyline, sportColorVar, type LatLng } from '../utils/activity'
 import type { SportGroup } from '../api/activities'
+import { useTheme } from '../utils/theme'
 import { OSM_ATTRIBUTION, OSM_TILES } from '../utils/tiles'
 
 interface Props {
@@ -18,6 +19,8 @@ interface Props {
 }
 
 export default function ActivityMap({ polyline, place, sport, marker }: Props) {
+  // Re-read CSS tokens when the user flips between Light and Dark themes.
+  useTheme()
   const route = useMemo(() => (polyline ? decodePolyline(polyline) : []), [polyline])
   const color = cssColor(sportColorVar(sport))
   const start = route[0]

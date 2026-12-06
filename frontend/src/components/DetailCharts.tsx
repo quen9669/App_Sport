@@ -16,6 +16,7 @@ import {
 
 import type { SportGroup } from '../api/activities'
 import { formatPace, type SeriesRow } from '../utils/activity'
+import { CHART_ANIMATED, CHART_ANIMATION_MS, CHART_TOOLTIP_STYLE } from '../utils/chart'
 import { formatNumber } from '../utils/format'
 
 interface Props {
@@ -37,19 +38,25 @@ export default function DetailCharts({ rows, sport, byDistance, onActive }: Prop
         <ChartBlock title="Profil d’altitude" {...common}>
           {(props) => (
             <AreaChart {...props}>
+              <defs>
+                <linearGradient id="altitudeGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="var(--series-3)" stopOpacity={0.35} />
+                  <stop offset="95%" stopColor="var(--series-3)" stopOpacity={0.04} />
+                </linearGradient>
+              </defs>
               <Axes xLabel={xLabel} yLabel={(v) => `${Math.round(v)} m`} />
               <Tooltip
                 labelFormatter={(x) => xLabel(Number(x))}
                 formatter={(v) => [`${Math.round(Number(v))} m`, 'Altitude']}
-                contentStyle={TOOLTIP_STYLE}
+                contentStyle={CHART_TOOLTIP_STYLE}
               />
               <Area
                 dataKey="altitude"
                 stroke="var(--series-3)"
-                fill="var(--series-3)"
-                fillOpacity={0.25}
+                fill="url(#altitudeGrad)"
                 connectNulls
-                isAnimationActive={false}
+                isAnimationActive={CHART_ANIMATED}
+                animationDuration={CHART_ANIMATION_MS}
               />
             </AreaChart>
           )}
@@ -73,14 +80,16 @@ export default function DetailCharts({ rows, sport, byDistance, onActive }: Prop
                   sport === 'run' ? formatPace(Number(v)) : `${formatNumber(Number(v))} km/h`,
                   sport === 'run' ? 'Allure' : 'Vitesse',
                 ]}
-                contentStyle={TOOLTIP_STYLE}
+                contentStyle={CHART_TOOLTIP_STYLE}
               />
               <Line
                 dataKey="speed"
                 stroke="var(--series-1)"
+                strokeWidth={2}
                 dot={false}
                 connectNulls
-                isAnimationActive={false}
+                isAnimationActive={CHART_ANIMATED}
+                animationDuration={CHART_ANIMATION_MS}
               />
             </LineChart>
           )}
@@ -94,14 +103,16 @@ export default function DetailCharts({ rows, sport, byDistance, onActive }: Prop
               <Tooltip
                 labelFormatter={(x) => xLabel(Number(x))}
                 formatter={(v) => [`${Math.round(Number(v))} W`, 'Puissance']}
-                contentStyle={TOOLTIP_STYLE}
+                contentStyle={CHART_TOOLTIP_STYLE}
               />
               <Line
                 dataKey="watts"
                 stroke="var(--series-4)"
+                strokeWidth={2}
                 dot={false}
                 connectNulls
-                isAnimationActive={false}
+                isAnimationActive={CHART_ANIMATED}
+                animationDuration={CHART_ANIMATION_MS}
               />
             </LineChart>
           )}
@@ -115,14 +126,16 @@ export default function DetailCharts({ rows, sport, byDistance, onActive }: Prop
               <Tooltip
                 labelFormatter={(x) => xLabel(Number(x))}
                 formatter={(v) => [`${Math.round(Number(v))} bpm`, 'FC']}
-                contentStyle={TOOLTIP_STYLE}
+                contentStyle={CHART_TOOLTIP_STYLE}
               />
               <Line
                 dataKey="heartrate"
                 stroke="var(--series-2)"
+                strokeWidth={2}
                 dot={false}
                 connectNulls
-                isAnimationActive={false}
+                isAnimationActive={CHART_ANIMATED}
+                animationDuration={CHART_ANIMATION_MS}
               />
             </LineChart>
           )}
@@ -131,8 +144,6 @@ export default function DetailCharts({ rows, sport, byDistance, onActive }: Prop
     </>
   )
 }
-
-const TOOLTIP_STYLE = { background: 'var(--surface)', border: '1px solid var(--border)' }
 
 interface ChartProps {
   data: SeriesRow[]

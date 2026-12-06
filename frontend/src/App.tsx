@@ -5,6 +5,7 @@ import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 
 import AppShell from './components/AppShell'
 import AuthGate from './components/AuthGate'
+import PageSkeleton from './components/Skeleton'
 import CoachPage from './pages/CoachPage'
 import GoalsPage from './pages/GoalsPage'
 import { isHealthSection } from './navigation'
@@ -24,7 +25,7 @@ const ActivityPage = lazy(() => import('./pages/ActivityPage'))
 const StrengthSessionPage = lazy(() => import('./pages/StrengthSessionPage'))
 
 function Lazy({ page }: { page: React.ReactNode }) {
-  return <Suspense fallback={<p className="hint">Chargement…</p>}>{page}</Suspense>
+  return <Suspense fallback={<PageSkeleton />}>{page}</Suspense>
 }
 
 /** /sante/sommeil, /sante/poids...: an unknown section goes back to the summary. */

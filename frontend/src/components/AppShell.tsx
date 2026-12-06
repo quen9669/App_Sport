@@ -1,12 +1,13 @@
-// The frame around every page, in the Garmin Connect spirit (FRANKS's choice):
-// - phone: a dark top bar with the folder's tabs, and the 3 folders at the bottom;
-// - PC (wide screen, see theme.css): a dark sidebar with every folder and tab.
+// The frame around every page, in the Chrono Éditorial spirit:
+// - phone: a translucent top bar with the folder's tabs, and the 3 folders at the bottom;
+// - PC (wide screen, see theme.css): a crisp sidebar with every folder, tab and theme toggle.
 // Both are always in the page; CSS shows the right one for the screen width.
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
 import AppBanners from './AppBanners'
 import QfLogo from './QfLogo'
+import ThemeToggle from './ThemeToggle'
 import { FOLDERS, locate, SETTINGS, type Folder } from '../navigation'
 import { FolderIcon, GearIcon } from './icons'
 
@@ -27,6 +28,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
           ))}
           <FolderLinks folder={SETTINGS} current={tab?.to} />
         </nav>
+        <div className="sidebar-footer">
+          <ThemeToggle />
+        </div>
       </aside>
 
       <div className="shell-main">
@@ -36,9 +40,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
               <QfLogo size={36} />
             </Link>
             <span className="topbar-folder">{folder.label}</span>
-            <Link to="/profil" className="icon-button" aria-label="Réglages">
-              <GearIcon />
-            </Link>
+            <div className="topbar-actions">
+              <ThemeToggle compact />
+              <Link to="/profil" className="icon-button" aria-label="Réglages">
+                <GearIcon />
+              </Link>
+            </div>
           </div>
           <nav aria-label={`Onglets ${folder.label}`} className="tabs">
             {folder.tabs.map((t) => (
@@ -56,7 +63,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
         <main className="app">
           <AppBanners />
-          {children}
+          <div key={pathname} className="page-transition">
+            {children}
+          </div>
         </main>
       </div>
 
@@ -68,8 +77,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
             className={f.id === folder.id ? 'active' : undefined}
             aria-current={f.id === folder.id ? 'true' : undefined}
           >
-            <FolderIcon id={f.id} />
-            {f.label}
+            <span className="bottom-bar-icon">
+              <FolderIcon id={f.id} />
+            </span>
+            <span>{f.label}</span>
           </Link>
         ))}
       </nav>

@@ -12,6 +12,7 @@ import {
   YAxis,
 } from 'recharts'
 
+import { CHART_ANIMATED, CHART_ANIMATION_MS, CHART_TOOLTIP_STYLE } from '../utils/chart'
 import type { HistoryRow, HistorySeries } from '../utils/history'
 
 // Fixed order of colors: goal 1 always gets the first color, and so on.
@@ -44,8 +45,8 @@ export default function HistoryChart({
           <ReferenceLine y={100} stroke="var(--text-muted)" strokeDasharray="4 4" />
           <Tooltip
             formatter={(value) => `${String(value)} %`}
-            contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)' }}
-            cursor={{ fill: 'var(--border)', opacity: 0.4 }}
+            contentStyle={CHART_TOOLTIP_STYLE}
+            cursor={{ fill: 'var(--border)', opacity: 0.35 }}
           />
           {/* Legend text in the normal text color: the colored square carries the identity. */}
           <Legend
@@ -58,8 +59,9 @@ export default function HistoryChart({
               name={item.label}
               // Slots beyond the 4th reuse a neutral color instead of inventing hues.
               fill={SERIES_COLORS[index] ?? 'var(--text-muted)'}
-              radius={[4, 4, 0, 0]}
-              isAnimationActive={false}
+              radius={[6, 6, 0, 0]}
+              isAnimationActive={CHART_ANIMATED}
+              animationDuration={CHART_ANIMATION_MS}
             />
           ))}
         </BarChart>

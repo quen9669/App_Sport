@@ -69,7 +69,11 @@ export default function QuickWeight({ onSaved }: { onSaved?: () => void }) {
         <button type="button" onClick={() => void start()}>
           + Poids
         </button>
-        {saved && <span role="status">{saved}</span>}
+        {saved && (
+          <span role="status" className="status-pill">
+            {saved}
+          </span>
+        )}
       </div>
     )
   }

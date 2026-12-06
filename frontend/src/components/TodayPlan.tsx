@@ -14,7 +14,7 @@ export default function TodayPlan({ today = todayIso() }: { today?: string }) {
   const plan = plans.this_week
   if (!plan) {
     return (
-      <Link to="/coach" className="card card-link">
+      <Link to="/coach" className="card card-link card-hero">
         <span className="hint">Aujourd’hui dans ton plan</span>
         <span>Pas de plan accepté : demande-le au coach</span>
       </Link>
@@ -32,7 +32,7 @@ export default function TodayPlan({ today = todayIso() }: { today?: string }) {
           )
           .join(' + ')
   return (
-    <Link to="/plan" className="card card-link">
+    <Link to="/plan" className="card card-link card-hero">
       <span className="hint">Aujourd’hui dans ton plan</span>
       <strong>{text}</strong>
     </Link>
