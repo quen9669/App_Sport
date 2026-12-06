@@ -28,9 +28,13 @@ function Lazy({ page }: { page: React.ReactNode }) {
   return <Suspense fallback={<PageSkeleton />}>{page}</Suspense>
 }
 
-/** /sante/sommeil, /sante/poids...: an unknown section goes back to the summary. */
+/** /sante/activite, /sante/poids...: an unknown section goes back to the summary. */
 function HealthSection() {
   const { section } = useParams()
+  // Sleep, recovery and load now live in the Activité tab: old bookmarks still work.
+  if (section === 'sommeil' || section === 'recuperation') {
+    return <Navigate to="/sante/activite" replace />
+  }
   if (!isHealthSection(section)) return <Navigate to="/sante" replace />
   return <HealthPage section={section} />
 }

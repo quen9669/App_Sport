@@ -32,8 +32,6 @@ const TRAINING = folder('training', 'Entraînement', { to: '/', label: 'Ma semai
 export const FOLDERS: Folder[] = [
   TRAINING,
   folder('health', 'Santé', { to: '/sante', label: 'Résumé' }, [
-    { to: '/sante/sommeil', label: 'Sommeil' },
-    { to: '/sante/recuperation', label: 'Récupération' },
     { to: '/sante/activite', label: 'Activité' },
     { to: '/sante/poids', label: 'Poids' },
     { to: '/sante/tabac', label: 'Tabac' },
@@ -57,7 +55,7 @@ const ALL = [...FOLDERS, SETTINGS]
 /** True if `path` is this tab's page or one of its sub-pages (/activites/42). */
 function matches(tab: Tab, path: string): boolean {
   if (tab.to === '/') return path === '/'
-  // "/sante" must not also light up for "/sante/sommeil": only exact for folder roots.
+  // "/sante" must not also light up for "/sante/activite": only exact for folder roots.
   const isRootOfOthers = ALL.some((f) =>
     f.tabs.some((t) => t !== tab && t.to.startsWith(`${tab.to}/`)),
   )
@@ -74,18 +72,10 @@ export function locate(path: string): { folder: Folder; tab: Tab | undefined } {
 }
 
 // The tabs of the Santé folder, as they appear in /sante/<section>.
-export const HEALTH_SECTIONS = [
-  'resume',
-  'sommeil',
-  'recuperation',
-  'activite',
-  'poids',
-  'tabac',
-  'longevite',
-] as const
+export const HEALTH_SECTIONS = ['resume', 'activite', 'poids', 'tabac', 'longevite'] as const
 export type HealthSection = (typeof HEALTH_SECTIONS)[number]
 
-/** True for a known tab name, such as "sommeil" in /sante/sommeil. */
+/** True for a known tab name, such as "poids" in /sante/poids. */
 export function isHealthSection(value: string | undefined): value is HealthSection {
   return HEALTH_SECTIONS.some((section) => section === value)
 }

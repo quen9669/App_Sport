@@ -1,6 +1,6 @@
 // "Santé" folder: one page per tab (see navigation.ts). The summary shows one
-// tile per measure, each opening its tab; the tabs hold the cards and charts:
-// sleep, recovery (resting HR, HRV, training load), activity (intensity
+// tile per measure with a mini chart, each opening its tab; the tabs hold the
+// cards and charts: activity (sleep, resting HR, HRV, training load, intensity
 // minutes, steps, floors), weight, the smoke-free counters and the long-term
 // overview (Longévité).
 import { useState } from 'react'
@@ -31,9 +31,7 @@ import {
 // The line under the title, so each tab says what it holds.
 const SUBTITLES: Record<HealthSection, string> = {
   resume: 'Tes 7 derniers jours en un coup d’œil',
-  sommeil: 'Durée, score et régularité de tes nuits',
-  recuperation: 'FC au repos, HRV et charge d’entraînement',
-  activite: 'Minutes d’intensité, pas et étages',
+  activite: 'Sommeil, récupération, charge d’entraînement, intensité, pas et étages',
   poids: 'Tes pesées Garmin et celles saisies dans l’app',
   tabac: 'Tes jours sans cigarette',
   longevite: 'Les leviers de ta santé sur le long terme',
@@ -50,7 +48,7 @@ export default function HealthPage({ section = 'resume' }: { section?: HealthSec
   const needs = {
     // These two tabs load their own data.
     metrics: section !== 'tabac' && section !== 'longevite',
-    load: section === 'resume' || section === 'recuperation',
+    load: section === 'resume' || section === 'activite',
     intensity: section === 'resume' || section === 'activite',
     steps: section === 'resume' || section === 'activite',
   }
@@ -110,23 +108,16 @@ export default function HealthPage({ section = 'resume' }: { section?: HealthSec
       {section === 'resume' && (
         <SummaryTiles days={days} load={load} intensity={intensity} steps={steps} />
       )}
-      {section === 'sommeil' && metrics && (
-        <>
-          <SleepSection metrics={metrics} />
-          <DaysTable days={days} />
-        </>
-      )}
-      {section === 'recuperation' && (
-        <>
-          <RecoverySection days={days} />
-          {load && <LoadSection load={load} />}
-        </>
-      )}
+      {/* One page for the body's "form": sleep and recovery first, then the activity. */}
       {section === 'activite' && (
         <>
+          {metrics && <SleepSection metrics={metrics} />}
+          <RecoverySection days={days} />
+          {load && <LoadSection load={load} />}
           {intensity && <IntensitySection intensity={intensity} />}
           {steps && <StepsSection steps={steps} days={days} />}
           {steps && <FloorsSection steps={steps} />}
+          <DaysTable days={days} />
         </>
       )}
       {section === 'poids' && <WeightSection days={days} />}

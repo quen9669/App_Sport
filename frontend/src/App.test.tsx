@@ -56,10 +56,10 @@ describe('App', () => {
   })
 
   it('shows the tabs of the folder of the current page', async () => {
-    renderAt('/sante/sommeil')
+    renderAt('/sante/activite')
 
     const tabs = await screen.findByRole('navigation', { name: 'Onglets Santé' })
-    expect(within(tabs).getByRole('link', { name: 'Sommeil' })).toHaveAttribute(
+    expect(within(tabs).getByRole('link', { name: 'Activité' })).toHaveAttribute(
       'aria-current',
       'page',
     )

@@ -258,7 +258,7 @@ waits for the next 15-min window, stops the run as `partial` near the daily limi
 - Governance (SPT-11, R-23): `components/Governance.tsx` on Sources (freshness of each sync from the journal, ● fine under 6 h,
   ◆ older or last run failed; completeness ✓; colour legend) and `CalcSource` (source + method under TRIMP/ratio on Santé and VDOT on Course).
 - Menu in 3 folders (owner's request), all in `src/navigation.ts`: Entraînement (Ma semaine,
-  Activités, Muscu, Course, Objectifs), Santé (Résumé, Sommeil, Récupération, Activité, Poids,
+  Activités, Muscu, Course, Objectifs), Santé (Résumé, Activité (sommeil, récupération, charge, intensité, pas, étages), Poids,
   Tabac, Bilan longévité), Coach (Muscu et cardio, Longévité, Mon plan); Réglages (Profil, Sources, Mes lieux)
   behind the gear. `AppShell` renders both a phone layout (dark top bar with the folder's tabs,
   bottom bar with the folders) and a PC sidebar (>= 60rem); CSS shows one. In unit tests both are in
