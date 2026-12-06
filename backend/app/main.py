@@ -11,6 +11,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from app.api import (
     activities,
@@ -121,6 +122,10 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.add_middleware(SecurityHeadersMiddleware, https=settings.is_production)
+    # Compress text answers (JS, CSS, JSON): the server sent the 800 kB of JavaScript
+    # as-is over Tailscale. Added last = outermost. Starlette leaves SSE (the coach's
+    # streamed answers) and already-small bodies alone.
+    app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=6)
 
     # Every route lives under /api so the frontend and the API never clash.
     app.include_router(health.router, prefix="/api")

@@ -80,3 +80,18 @@ def test_referrer_policy_lets_openstreetmap_tiles_load(client: TestClient) -> No
     # Without a Referer the OSM tile server answers "Access blocked" (map shows no tiles).
     response = client.get("/api/health")
     assert response.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
+
+
+def test_production_compresses_big_text_files_and_caches_exercise_photos(
+    prod_client: TestClient, dist: Path
+) -> None:
+    # A big script is sent gzipped (TestClient decodes it, the header proves it).
+    (dist / "assets" / "big-abc.js").write_text("console.log('app');\n" * 500)
+    big = prod_client.get("/assets/big-abc.js")
+    assert big.headers["content-encoding"] == "gzip"
+    assert big.text.startswith("console.log")
+    # Photos never change: kept a week, not an hour.
+    (dist / "exercises").mkdir()
+    (dist / "exercises" / "x.webp").write_bytes(b"RIFF")
+    photo = prod_client.get("/exercises/x.webp")
+    assert photo.headers["cache-control"] == "public, max-age=604800"

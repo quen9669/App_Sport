@@ -1,0 +1,28 @@
+/* Bundled fonts, latin cut only (zero CDN, strict CSP).
+   The packages' own CSS also declares cyrillic, greek, vietnamese and latin-ext cuts:
+   the browser never downloads them, but the build copied them and the service worker
+   cached them. French only needs the latin cut (accents, œ, « », €). */
+@font-face {
+  font-family: 'Space Grotesk Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url(../../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2)
+    format('woff2-variations');
+}
+@font-face {
+  font-family: 'Figtree Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url(../../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2)
+    format('woff2-variations');
+}
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url(../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2)
+    format('woff2-variations');
+}

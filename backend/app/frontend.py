@@ -40,4 +40,7 @@ def _cache_headers(name: str, path: str) -> dict[str, str]:
     if path.startswith("assets/"):
         # Vite puts a content hash in these names: a new version = a new name.
         return {"Cache-Control": "public, max-age=31536000, immutable"}
+    if path.startswith("exercises/"):
+        # Exercise photos never change (an entry is never renamed): one week.
+        return {"Cache-Control": "public, max-age=604800"}
     return {"Cache-Control": "public, max-age=3600"}
