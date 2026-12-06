@@ -1,6 +1,6 @@
 // Root component: the app frame (menu in 3 folders, see navigation.ts) and the
 // page matching the current URL.
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Route, Routes, useParams } from 'react-router-dom'
 
 import AppShell from './components/AppShell'
@@ -28,6 +28,42 @@ const ActivityPage = lazy(() => import('./pages/ActivityPage'))
 const StrengthSessionPage = lazy(() => import('./pages/StrengthSessionPage'))
 const RecordsSportPage = lazy(() => import('./pages/RecordsSportPage'))
 
+const pageLoaders = [
+  () => import('./pages/CoachPage'),
+  () => import('./pages/GoalsPage'),
+  () => import('./pages/HealthPage'),
+  () => import('./pages/MonitoringPage'),
+  () => import('./pages/PlacesPage'),
+  () => import('./pages/PlanPage'),
+  () => import('./pages/ProfilePage'),
+  () => import('./pages/RacePage'),
+  () => import('./pages/SourcesPage'),
+  () => import('./pages/RecordsPage'),
+  () => import('./pages/StrengthPage'),
+  () => import('./pages/MapPage'),
+  () => import('./pages/ActivityPage'),
+  () => import('./pages/StrengthSessionPage'),
+  () => import('./pages/RecordsSportPage'),
+]
+
+// Once the first page is shown and the browser is idle, download the other pages' code
+// in the background (one at a time): opening them later is then instant.
+function useWarmPages() {
+  useEffect(() => {
+    let cancelled = false
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500))
+    idle(async () => {
+      for (const load of pageLoaders) {
+        if (cancelled) return
+        await load().catch(() => undefined) // offline: the page loads normally when opened
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+}
+
 function Lazy({ page }: { page: React.ReactNode }) {
   return <Suspense fallback={<PageSkeleton />}>{page}</Suspense>
 }
@@ -44,6 +80,7 @@ function HealthSection() {
 }
 
 export default function App() {
+  useWarmPages()
   return (
     <AuthGate>
       <AppShell>

@@ -5,6 +5,7 @@ import { AUTH_REQUIRED_EVENT } from '../api/http'
 import { fetchAuthStatus, logout } from '../api/system'
 import { useLoad } from '../hooks/useLoad'
 import { canInstall, isInstalled, onInstallChange, promptInstall } from '../pwa/install'
+import { clearLoadCache } from '../hooks/useLoad'
 import { clearOfflineData } from '../pwa/offlineData'
 
 export default function DeviceSection() {
@@ -28,6 +29,7 @@ export default function DeviceSection() {
       // Even if the backend is unreachable, forget everything on this device.
     }
     await clearOfflineData()
+    clearLoadCache()
     window.dispatchEvent(new Event(AUTH_REQUIRED_EVENT)) // back to the login screen
   }
 

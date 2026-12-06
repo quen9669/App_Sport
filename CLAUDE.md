@@ -274,6 +274,7 @@ waits for the next 15-min window, stops the run as `partial` near the daily limi
 ## Performance (2026-12-06)
 
 - Every page but `HomePage` is `React.lazy` in `App.tsx` (first load ~97 kB gzip of JS). Fonts: only the latin cut, declared in `styles/fonts.css` (do not import the fontsource packages' own CSS: it adds 4 more cuts to the build). The service worker precaches only `assets/*-latin-wght-*.woff2`, `assets/*.webp` and code, never `exercises/` (144 photos, cached at first view, 1 week).
+- Slow API (HAR of 2026-12-06): `/api/records` took 5-8 s on the VPS (decoding every stream, 8 identical calls at once). `services/records.py` now keeps its result in memory under a fingerprint of activities, streams and strength sessions (`sport_records`, one lock), warmed at start-up and after each scheduled sync (`warm_cache`). Any new heavy read-only computation should do the same. `useLoad` keeps the last answer of each load (memory + localStorage, `utils/loadCache.ts`) and shows it at once on the next visit, even after a restart, while refreshing; `App.tsx` also downloads every page's code when idle (`useWarmPages`) (`clearLoadCache()` in tests that render twice with different data; cleared on sign-out).
 - The backend gzips text answers (`GZipMiddleware` in `main.py`; SSE is left alone by Starlette). Keep new big images small (webp, displayed size).
 
 ## Security and PWA (phase 6a)

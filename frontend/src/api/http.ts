@@ -30,6 +30,28 @@ export function errorText(error: unknown): string {
 /** Message shown when a change is tried without network. */
 export const OFFLINE_MESSAGE = 'Hors ligne : cette action attendra le retour du réseau.'
 
+// Dry run (see `probeRequests`): while set, requests are only written down, never sent.
+let probe: string[] | null = null
+
+/**
+ * Which GET addresses would `run` ask for? Nothing is sent: `run` is a loader such as
+ * `() => fetchWeekProgress(week)`, and the answer names the data it reads. useLoad uses
+ * it as the key of the kept answer (a name that stays right after minification, unlike
+ * the loader's own text).
+ */
+export function probeRequests(run: () => unknown): string[] {
+  const seen: string[] = []
+  probe = seen
+  try {
+    run()
+  } catch {
+    // A loader that cannot run without data: no key, so nothing is kept for it.
+  } finally {
+    probe = null
+  }
+  return seen
+}
+
 /** Send a request and parse the JSON answer. Errors carry the backend's `detail` message. */
 export async function request<T>(
   method: string,
@@ -39,6 +61,10 @@ export async function request<T>(
 ): Promise<T> {
   // Offline, reading may still work (the service worker keeps the last answers),
   // but a change cannot reach the backend: say so instead of a cryptic error.
+  if (probe) {
+    if (method === 'GET') probe.push(path)
+    return new Promise<T>(() => {}) // never answers: only used to learn the address
+  }
   if (method !== 'GET' && !navigator.onLine) throw new ApiError(0, OFFLINE_MESSAGE)
   // credentials: the session cookie travels with every call (phase 6 login).
   const response = await fetch(`${API_BASE_URL}${path}`, {

@@ -1,4 +1,5 @@
 // Unit tests for <HealthPage />, against a fake backend.
+import { clearLoadCache } from '../hooks/useLoad'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
@@ -255,6 +256,7 @@ describe('HealthPage', () => {
       await screen.findByRole('link', { name: /objectif « Charge d’entraînement »/ }),
     ).toBeInTheDocument()
     unmount()
+    clearLoadCache() // a second visit would first show the kept answer
 
     fakeBackend({
       'GET /api/health-metrics': metrics,

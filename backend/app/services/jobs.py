@@ -24,6 +24,7 @@ from app.repositories import credentials as credentials_repo
 from app.services.crypto import TokenCipher
 from app.services.garmin_activity_sync import GarminActivitySyncService
 from app.services.health_sync import run_provider_sync
+from app.services.records import warm_cache as warm_records_cache
 from app.services.strava_auth import StravaCredentialService
 from app.services.strava_sync import StravaSyncService, SyncLimits
 
@@ -108,6 +109,9 @@ def run_scheduled_syncs(session_factory: sessionmaker[Session]) -> None:
         except Exception:
             failed = True
             logger.exception("Scheduled Garmin sync could not run")
+    warm_records_cache(
+        session_factory
+    )  # new data: recompute the records now, not at the next visit
     ping_healthchecks(settings.healthchecks_url, failed)
 
 

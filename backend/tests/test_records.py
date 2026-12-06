@@ -129,3 +129,14 @@ def test_overview_has_every_sport_headlines_and_no_history(client: TestClient) -
 
 def test_unknown_sport_is_refused(client: TestClient) -> None:
     assert client.get("/api/records/golf").status_code == 422
+
+
+def test_records_are_kept_until_the_data_changes(client: TestClient, db: Session) -> None:
+    add(db, "c1", "lap_swimming", 5, distance_m=1000.0, moving_time_s=1800)
+    first = client.get("/api/records/swim").json()
+    assert client.get("/api/records/swim").json() == first  # served from memory
+    longer = add(db, "c2", "lap_swimming", 6, distance_m=2000.0, moving_time_s=3600)
+    assert client.get("/api/records/swim").json()["metrics"][0]["best"]["value"] == 2000
+    longer.hidden = True  # hiding an outing must take it out at once
+    db.commit()
+    assert client.get("/api/records/swim").json()["metrics"][0]["best"]["value"] == 1000
