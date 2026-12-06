@@ -44,7 +44,7 @@ export interface StrengthSession {
 
 export interface StrengthSessionInput {
   performed_at: string
-  activity_id?: number
+  activity_id?: number | null
   duration_min: number | null
   notes: string | null
   sets: StrengthSetInput[]
@@ -82,6 +82,9 @@ export const fetchStrengthSession = (id: number) =>
 
 export const createStrengthSession = (session: StrengthSessionInput) =>
   sendJson<StrengthSession>('POST', '/api/strength/sessions', session)
+
+export const updateStrengthSession = (id: number, session: StrengthSessionInput) =>
+  sendJson<StrengthSession>('PUT', `/api/strength/sessions/${id}`, session)
 
 export const deleteStrengthSession = (id: number) =>
   request<void>('DELETE', `/api/strength/sessions/${id}`)

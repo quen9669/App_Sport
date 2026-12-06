@@ -16,6 +16,7 @@ import {
   type GarminSet,
   type UnloggedActivity,
 } from '../api/strength'
+import ExerciseThumb from '../components/ExerciseThumb'
 import ExerciseDemo from '../components/ExerciseDemo'
 import ExercisePicker from '../components/ExercisePicker'
 import GarminSetsForm from '../components/GarminSetsForm'
@@ -113,6 +114,7 @@ export default function StrengthPage() {
       const sets = await fetchGarminSets(activity.id)
       if (sets.length > 0) {
         setFromWatch({ activity, sets })
+        window.scrollTo({ top: 0 }) // the form opens at the top of the page
         return
       }
     } catch {
@@ -350,12 +352,19 @@ export default function StrengthPage() {
                     <span className="hint"> · {session.duration_min} min</span>
                   )}
                   <Link to={`/muscu/${session.id}`}> Voir le détail</Link>
+                  {' · '}
+                  <Link to={`/muscu/${session.id}?modifier=1`}>Modifier</Link>
                   {/* Collapsed by default: the list stays short, details are one tap away. */}
                   <details>
                     <summary className="hint">
                       {session.sets.length} séries ·{' '}
                       {[...new Set(session.sets.map((set) => set.exercise))].join(', ')}
                     </summary>
+                    <div className="thumb-row">
+                      {[...new Set(session.sets.map((set) => set.exercise))].map((name) => (
+                        <ExerciseThumb key={name} exercises={exercises} name={name} />
+                      ))}
+                    </div>
                     {summarize(session.sets).map((line) => (
                       <div key={line} className="hint">
                         {line}

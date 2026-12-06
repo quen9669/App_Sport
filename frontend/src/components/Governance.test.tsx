@@ -24,14 +24,16 @@ describe('Governance', () => {
     render(
       <Governance logs={[log('garmin', 1), log('strava', 10)]} garmin={garmin} strava={strava} />,
     )
-    expect(screen.getByText(/Synchro il y a 1 h/)).toBeInTheDocument()
-    expect(screen.getByText(/Synchro il y a 10 h/)).toBeInTheDocument()
-    expect(screen.getByText(/Historique en cours d’import/)).toBeInTheDocument()
-    expect(screen.getByText('Carte des couleurs')).toBeInTheDocument()
+    expect(screen.getByText('il y a 1 h')).toBeInTheDocument()
+    expect(screen.getByText('il y a 10 h')).toBeInTheDocument()
+    expect(screen.getAllByText('1/1 réussies · 0 lignes importées')).toHaveLength(2)
+    expect(screen.getByText('En cours')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('synchronisation Strava')
+    expect(screen.queryByText('Carte des couleurs')).not.toBeInTheDocument()
   })
 
   it('says never synchronised without any log', () => {
     render(<Governance logs={[]} garmin={garmin} strava={null} />)
-    expect(screen.getByText(/jamais synchronisé/)).toBeInTheDocument()
+    expect(screen.getByText('Jamais')).toBeInTheDocument()
   })
 })

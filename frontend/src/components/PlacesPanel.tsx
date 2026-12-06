@@ -39,7 +39,7 @@ export default function PlacesPanel() {
 
   return (
     <section className="card" aria-labelledby="places-title">
-      <h2 id="places-title">Mes lieux</h2>
+      <h2 id="places-title">Lieux enregistrés</h2>
       <p className="hint">
         Les séances sans GPS sont placées ici sur la carte. Tu peux aussi choisir le lieu d’une
         séance depuis son détail.
@@ -49,6 +49,7 @@ export default function PlacesPanel() {
           {error}
         </p>
       )}
+      {places.length === 0 && <p className="hint">Aucun lieu pour l’instant.</p>}
       <ul className="place-list">
         {places.map((place) => (
           <PlaceRow
@@ -102,38 +103,57 @@ function PlaceRow({
   }
 
   return (
-    <li>
-      <form className="place-form" onSubmit={submit} aria-label={`Lieu ${place.name}`}>
-        <label>
-          Nom
-          <input value={name} maxLength={120} onChange={(event) => setName(event.target.value)} />
-        </label>
-        <label>
-          Ville (affichée dans les listes)
-          <input value={city} maxLength={120} onChange={(event) => setCity(event.target.value)} />
-        </label>
-        <label>
-          Coordonnées (latitude, longitude)
-          <input value={coords} onChange={(event) => setCoords(event.target.value)} />
-        </label>
-        {!parsed && <p className="field-error">Format attendu : 49.6004, 6.1319</p>}
-        <label>
-          Rôle
-          <select value={role} onChange={(event) => setRole(event.target.value as PlaceRole | '')}>
-            <option value="">Aucun</option>
-            <option value="strength_default">{ROLE_LABELS.strength_default}</option>
-            <option value="other_default">{ROLE_LABELS.other_default}</option>
-          </select>
-        </label>
-        <div className="actions">
-          <button type="submit" disabled={!parsed || !name.trim()}>
-            Enregistrer
-          </button>
-          <button type="button" className="secondary" onClick={onDelete}>
-            Supprimer
-          </button>
+    <li className="place-card">
+      <div className="place-head">
+        <span className="place-pin" aria-hidden="true">
+          📍
+        </span>
+        <div>
+          <strong>{place.name}</strong>
+          <div className="hint">
+            {place.city ?? 'Ville non renseignée'} · {place.latitude.toFixed(4)},{' '}
+            {place.longitude.toFixed(4)}
+          </div>
+          {place.role && <span className="place-role">{ROLE_LABELS[place.role]}</span>}
         </div>
-      </form>
+      </div>
+      <details className="place-edit">
+        <summary>Modifier</summary>
+        <form className="form place-form" onSubmit={submit} aria-label={`Lieu ${place.name}`}>
+          <label>
+            Nom
+            <input value={name} maxLength={120} onChange={(event) => setName(event.target.value)} />
+          </label>
+          <label>
+            Ville (affichée dans les listes)
+            <input value={city} maxLength={120} onChange={(event) => setCity(event.target.value)} />
+          </label>
+          <label>
+            Coordonnées (latitude, longitude)
+            <input value={coords} onChange={(event) => setCoords(event.target.value)} />
+          </label>
+          {!parsed && <p className="field-error">Format attendu : 49.6004, 6.1319</p>}
+          <label>
+            Rôle
+            <select
+              value={role}
+              onChange={(event) => setRole(event.target.value as PlaceRole | '')}
+            >
+              <option value="">Aucun</option>
+              <option value="strength_default">{ROLE_LABELS.strength_default}</option>
+              <option value="other_default">{ROLE_LABELS.other_default}</option>
+            </select>
+          </label>
+          <div className="actions">
+            <button type="submit" disabled={!parsed || !name.trim()}>
+              Enregistrer
+            </button>
+            <button type="button" className="secondary" onClick={onDelete}>
+              Supprimer
+            </button>
+          </div>
+        </form>
+      </details>
     </li>
   )
 }
@@ -156,25 +176,27 @@ function NewPlaceForm({
   }
 
   return (
-    <form className="place-form" onSubmit={submit} aria-label="Nouveau lieu">
-      <h3>Ajouter un lieu</h3>
-      <label>
-        Nom
-        <input value={name} maxLength={120} onChange={(event) => setName(event.target.value)} />
-      </label>
-      <label>
-        Coordonnées (latitude, longitude)
-        <input
-          value={coords}
-          placeholder="49.6004, 6.1319"
-          onChange={(event) => setCoords(event.target.value)}
-        />
-      </label>
-      <div className="actions">
-        <button type="submit" disabled={!parsed || !name.trim()}>
-          Ajouter
-        </button>
-      </div>
-    </form>
+    <details className="place-edit place-new">
+      <summary>+ Ajouter un lieu</summary>
+      <form className="form place-form" onSubmit={submit} aria-label="Nouveau lieu">
+        <label>
+          Nom
+          <input value={name} maxLength={120} onChange={(event) => setName(event.target.value)} />
+        </label>
+        <label>
+          Coordonnées (latitude, longitude)
+          <input
+            value={coords}
+            placeholder="49.6004, 6.1319"
+            onChange={(event) => setCoords(event.target.value)}
+          />
+        </label>
+        <div className="actions">
+          <button type="submit" disabled={!parsed || !name.trim()}>
+            Ajouter
+          </button>
+        </div>
+      </form>
+    </details>
   )
 }

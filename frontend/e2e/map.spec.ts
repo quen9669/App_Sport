@@ -62,7 +62,8 @@ test('map: routes, filters, heatmap, then the detail of an activity', async ({ p
 test('places: the gyms are listed in Mes lieux', async ({ page }) => {
   await page.goto('/')
   await openTab(page, 'Réglages', 'Mes lieux')
-  const panel = page.getByRole('region', { name: 'Mes lieux' })
-  await expect(panel.getByRole('form', { name: 'Lieu Jims Gasperich' })).toBeVisible()
-  await expect(panel.getByRole('form', { name: 'Lieu Jims Gare' })).toBeVisible()
+  // Each place is a card; its edit form is folded under "Modifier".
+  const panel = page.getByRole('region', { name: 'Lieux enregistrés' })
+  await expect(panel.getByText('Jims Gasperich', { exact: true })).toBeVisible()
+  await expect(panel.getByText('Jims Gare', { exact: true })).toBeVisible()
 })

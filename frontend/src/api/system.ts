@@ -67,7 +67,7 @@ export const fetchStravaStatus = () => request<StravaStatus>('GET', '/api/strava
 
 export const fetchGarminStatus = () => request<GarminStatus>('GET', '/api/garmin/status')
 
-export const fetchSyncLogs = (limit = 15) =>
+export const fetchSyncLogs = (limit = 100) =>
   request<SyncLog[]>('GET', `/api/sync/logs?limit=${limit}`)
 
 export const startStravaSync = () => request<{ status: string }>('POST', '/api/sync/strava')

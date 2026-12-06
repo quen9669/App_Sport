@@ -1373,16 +1373,84 @@ textarea:focus {
 }
 
 .place-list {
-  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.75rem 0 1rem;
   padding: 0;
+  list-style: none;
 }
 
-.place-form {
+.place-card {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.place-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.place-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Round tile behind the pin, same size as the sport pictograms elsewhere. */
+.place-pin {
   display: grid;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--border);
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent-2) 12%, transparent);
+  font-size: 1.1rem;
+}
+
+.place-role {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-2) 12%, transparent);
+  color: var(--accent-2);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.place-edit summary {
+  margin-top: 0.75rem;
+  color: var(--accent-2);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Fields in a tidy two-column grid; the buttons take the full row. */
+.place-form {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  align-items: start;
+  margin-top: 0.85rem;
+}
+
+.place-form .actions,
+.place-form .field-error,
+.place-form h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.place-new {
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.place-new summary {
+  margin: 0;
 }
 
 /* --- Activity tables --- */
@@ -1806,6 +1874,58 @@ textarea:focus {
   list-style: none;
 }
 
+.data-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.data-tile {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+
+/* One neutral accent only: the red marks what needs attention. */
+.data-tile--degrade,
+.data-tile--arrete {
+  border-left-color: var(--accent-2);
+}
+
+.run-strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 1.25rem;
+  margin-top: 0.4rem;
+}
+
+.run-strip__bar {
+  flex: 1;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+.run-strip__bar--partial {
+  height: 60%;
+}
+
+.run-strip__bar--failed {
+  background: var(--accent-2);
+}
+
+.data-todo {
+  margin: 0;
+  font-weight: 600;
+}
+
 .governance-source {
   font-family: var(--font-mono);
   font-size: 0.82rem;
@@ -2034,6 +2154,44 @@ textarea:focus {
   border-radius: 0.45rem;
   object-fit: cover;
   background: var(--border);
+}
+
+.exercise-thumb {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-right: 0.4rem;
+  border-radius: 0.4rem;
+  object-fit: cover;
+  vertical-align: middle;
+  background: var(--border);
+}
+
+.thumb-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.4rem 0;
+}
+
+.set-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.set-edit details {
+  flex: 1 1 10rem;
+}
+
+.set-edit label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.set-edit input {
+  width: 4.5rem;
 }
 
 /* Motion-sensitive users: disable all non-essential animations & transitions. */

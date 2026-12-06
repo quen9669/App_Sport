@@ -1,9 +1,11 @@
 // Detail of one gym session: key numbers, the muscles worked (front and back
 // drawings), the muscles of each exercise, and every set with its rest.
-import { lazy, Suspense } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { lazy, Suspense, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 
-import { fetchStrengthSession } from '../api/strength'
+import { fetchExercises, fetchStrengthSession } from '../api/strength'
+import ExerciseThumb from '../components/ExerciseThumb'
+import SessionEditor from '../components/SessionEditor'
 import { ApiError } from '../api/http'
 import { useLoad } from '../hooks/useLoad'
 import { formatDateTime, formatNumber } from '../utils/format'
@@ -16,7 +18,13 @@ const mmss = (seconds: number | null | undefined) =>
 
 export default function StrengthSessionPage() {
   const id = Number(useParams().id)
-  const { data: session, error } = useLoad(() => fetchStrengthSession(id), [id])
+  const { data: session, error, reload } = useLoad(() => fetchStrengthSession(id), [id])
+  // The photos are a bonus: if the catalogue cannot load, the page still works.
+  const { data: catalogue } = useLoad(() => fetchExercises().catch(() => []))
+  const exercises = catalogue ?? []
+  // "?modifier=1" (link from the Muscu list) opens the editor straight away.
+  const [params] = useSearchParams()
+  const [editing, setEditing] = useState(params.get('modifier') === '1')
 
   if (error) {
     const missing = error instanceof ApiError && error.status === 404
@@ -49,6 +57,24 @@ export default function StrengthSessionPage() {
       <h1>Séance de musculation</h1>
       <p className="subtitle">{formatDateTime(session.performed_at)}</p>
 
+      {editing ? (
+        <SessionEditor
+          session={session}
+          exercises={exercises}
+          onCancel={() => setEditing(false)}
+          onSaved={() => {
+            setEditing(false)
+            reload()
+          }}
+        />
+      ) : (
+        <p>
+          <button type="button" onClick={() => setEditing(true)}>
+            Modifier les exercices
+          </button>
+        </p>
+      )}
+
       <dl className="stats">
         {stats
           .filter(([, value]) => value !== null)
@@ -70,6 +96,7 @@ export default function StrengthSessionPage() {
             {session.exercises.map((exercise) => (
               <li key={exercise.exercise}>
                 <div>
+                  <ExerciseThumb exercises={exercises} name={exercise.exercise} />
                   <strong>{exercise.exercise}</strong>
                   <span className="hint"> · {exercise.sets} séries</span>
                   <div className="hint">
@@ -105,7 +132,9 @@ export default function StrengthSessionPage() {
               {session.sets.map((set, index) => (
                 <tr key={index}>
                   <td>{index + 1}</td>
-                  <td>{set.exercise}</td>
+                  <td>
+                    <ExerciseThumb exercises={exercises} name={set.exercise} /> {set.exercise}
+                  </td>
                   <td className="num">{mmss(set.duration_s)}</td>
                   <td className="num">{mmss(set.rest_s)}</td>
                   <td className="num">{set.reps}</td>

@@ -25,7 +25,7 @@ describe('PlacesPage', () => {
     fakeBackend({ 'GET /api/places': places })
     render(<PlacesPage />)
 
-    const panel = await screen.findByRole('region', { name: 'Mes lieux' })
+    const panel = await screen.findByRole('region', { name: 'Lieux enregistrés' })
     const form = await within(panel).findByRole('form', { name: 'Lieu Jims Gare' })
     expect(within(form).getByDisplayValue('49.6, 6.13')).toBeInTheDocument()
     expect(within(form).getByLabelText(/Ville/)).toHaveValue('Luxembourg')
