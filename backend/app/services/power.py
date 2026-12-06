@@ -7,6 +7,7 @@ copied in the database: the Strava twin's watts are read and laid over the
 Garmin timeline when needed, so the merge fixes itself on every sync.
 """
 
+import bisect
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
@@ -37,14 +38,27 @@ def _streams(activity: Activity) -> StreamSet:
     return decode_streams(activity.stream.data)
 
 
-def _by_second(streams: StreamSet, name: str, offset_s: int) -> dict[int, float]:
-    """Values of one series keyed by second on the *Garmin* timeline."""
-    times, values = streams.get("time") or [], streams.get(name) or []
-    return {
-        int(t) + offset_s: v
-        for t, v in zip(times, values, strict=False)
-        if t is not None and v is not None
-    }
+# The two devices do not sample at the same instants (Garmin keeps ~2000 points per
+# ride, the bike one per second), so a sample is looked up by NEAREST time, not by
+# exact second. Farther than this from any sample = no value.
+MAX_GAP_S = 5
+
+
+def _nearest(
+    sample_times: list[float], values: list[float], wanted: list[float | None]
+) -> list[float | None]:
+    """For each wanted time, the value of the nearest sample within MAX_GAP_S (else None)."""
+    out: list[float | None] = []
+    for t in wanted:
+        if t is None:
+            out.append(None)
+            continue
+        i = bisect.bisect_left(sample_times, t)
+        near = [j for j in (i - 1, i) if 0 <= j < len(sample_times)]
+        j = min(near, key=lambda k: abs(sample_times[k] - t), default=None)
+        ok = j is not None and abs(sample_times[j] - t) <= MAX_GAP_S
+        out.append(values[j] if ok and j is not None else None)
+    return out
 
 
 def merge_streams(base: StreamSet, power: StreamSet, offset_s: int) -> StreamSet:
@@ -55,12 +69,16 @@ def merge_streams(base: StreamSet, power: StreamSet, offset_s: int) -> StreamSet
     power recording lacks stay ``None``.
     """
     merged = dict(base)
-    times = base.get("time") or []
+    wanted = base.get("time") or []
     for name in _FROM_POWER:
         if base.get(name) or not power.get(name):
             continue
-        values = _by_second(power, name, offset_s)
-        merged[name] = [values.get(int(t)) if t is not None else None for t in times]
+        pairs = sorted(
+            (float(t) + offset_s, float(v))
+            for t, v in zip(power.get("time") or [], power[name], strict=False)
+            if t is not None and v is not None
+        )
+        merged[name] = _nearest([p[0] for p in pairs], [p[1] for p in pairs], wanted)
     return merged
 
 
@@ -88,21 +106,32 @@ def best_efforts(
 ) -> list[Effort]:
     """Best average power for each duration that fits, with the heart rate at that time.
 
-    The series are put on a 1-second grid (a missing watt sample counts as 0,
-    which is what coasting is), then a sliding window is moved over prefix sums.
+    The series are put on a 1-second grid (last reading held across small gaps),
+    then a sliding window is moved over prefix sums.
     """
     if not time_s or not watts:
         return []
     size = int(max(t for t in time_s if t is not None)) + 1
+    known: dict[int, tuple[float, float | None]] = {}
+    for i, t in enumerate(time_s):
+        w = watts[i] if i < len(watts) else None
+        if t is None or w is None or not 0 <= int(t) < size:
+            continue
+        h = heartrate[i] if heartrate and i < len(heartrate) else None
+        known[int(t)] = (float(w), float(h) if h is not None else None)
+    # Samples are not one per second: hold the last reading for up to MAX_GAP_S
+    # seconds (a real pause longer than that counts as 0 W, like coasting).
     grid: list[float] = [0.0] * size
     heart: list[float | None] = [None] * size
-    for i, t in enumerate(time_s):
-        if t is None or not 0 <= int(t) < size:
-            continue
-        w = watts[i] if i < len(watts) else None
-        grid[int(t)] = float(w) if w is not None else 0.0
-        h = heartrate[i] if heartrate and i < len(heartrate) else None
-        heart[int(t)] = float(h) if h is not None else None
+    last: tuple[float, float | None] = (0.0, None)
+    age = MAX_GAP_S + 1
+    for sec in range(size):
+        if sec in known:
+            last, age = known[sec], 0
+        else:
+            age += 1
+        if age <= MAX_GAP_S:
+            grid[sec], heart[sec] = last
     return _windows(grid, heart)
 
 
