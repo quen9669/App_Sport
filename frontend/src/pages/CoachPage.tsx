@@ -369,7 +369,7 @@ function QuestionForm({
         id="coach-question"
         rows={2}
         maxLength={4000}
-        placeholder="Pose ta question au coach…"
+        placeholder="Écris ta question ici, puis appuie sur Envoyer"
         value={text}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => {
@@ -380,7 +380,12 @@ function QuestionForm({
           }
         }}
       />
-      <button type="submit" className="button" disabled={disabled || !text.trim()}>
+      <button
+        type="submit"
+        className="button"
+        disabled={disabled || !text.trim()}
+        title={text.trim() ? undefined : 'Écris ta question pour pouvoir envoyer'}
+      >
         Envoyer
       </button>
     </form>
