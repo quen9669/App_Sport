@@ -7,6 +7,7 @@ import {
   formatPace,
   parseCoordinates,
   positionAt,
+  rowsByDistance,
   seriesRows,
   shownDistance,
   speedText,
@@ -78,5 +79,11 @@ describe('flags and distances of the activity tables', () => {
     expect(shownDistance({ sport: 'strength', distance_m: 1200 })).toBeNull()
     expect(shownDistance({ sport: 'other', distance_m: null })).toBeNull()
     expect(shownDistance({ sport: 'run', distance_m: 5000 })).toBe(5000)
+  })
+
+  it('uses minutes on the x axis when the distance never moves (indoor bike)', () => {
+    const indoor = { ...series, distance_m: [0, 0, 0] }
+    expect(rowsByDistance(indoor)).toBe(false)
+    expect(seriesRows(indoor, 'ride').map((r) => r.x)).toEqual([0, 1, 2])
   })
 })
