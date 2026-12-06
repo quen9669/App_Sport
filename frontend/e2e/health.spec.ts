@@ -29,14 +29,14 @@ test('Santé: the summary, sleep, then recovery and activity tabs', async ({ pag
   await expect(page.getByText(/pas un diagnostic/)).toBeVisible()
 
   // Intensity minutes: the seed has some every day, and no goal yet.
-  await openTab(page, 'Santé', 'Activité')
+  await openTab(page, 'Santé', 'Data')
   const intensity = page.getByRole('region', { name: 'Minutes d’intensité' })
   await expect(intensity.locator('.recharts-surface')).toBeVisible()
   await expect(intensity.getByRole('link', { name: /Ajoute un objectif/ })).toBeVisible()
 })
 
 test('Santé page: steps per day and floors per week', async ({ page }, testInfo) => {
-  await page.goto('/sante/activite')
+  await page.goto('/sante/data')
   // The seed has steps and floors every day, and no goal for them.
   const steps = page.getByRole('region', { name: 'Pas' })
   await expect(steps.locator('.recharts-surface')).toBeVisible()

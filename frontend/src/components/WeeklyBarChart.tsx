@@ -5,6 +5,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -54,7 +55,17 @@ export default function WeeklyBarChart({ weeks, name, unit, target }: Props) {
             radius={[6, 6, 0, 0]}
             isAnimationActive={CHART_ANIMATED}
             animationDuration={CHART_ANIMATION_MS}
-          />
+          >
+            {/* With a goal: green when reached, a very light red when not (same colours as
+                the rings of "Ma semaine"; the goal is only a guide, so no alarm red). */}
+            {target !== null &&
+              rows.map((row) => (
+                <Cell
+                  key={row.label}
+                  fill={row.value >= target ? 'var(--goal-met)' : 'var(--goal-miss)'}
+                />
+              ))}
+          </Bar>
           {target !== null && (
             <ReferenceLine
               y={target}

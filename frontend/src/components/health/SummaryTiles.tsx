@@ -30,35 +30,35 @@ export function SummaryTiles(props: {
     // Links rather than a <dl>: each tile is a door to its tab.
     <nav className="tiles tiles--links" aria-label="Résumé santé">
       <SummaryTile
-        to="/sante/activite"
+        to="/sante/data"
         label="Sommeil moyen"
         value={sleep === null ? null : formatDuration(sleep * 3600)}
         series={pick(sleepHours)}
         bars
       />
       <SummaryTile
-        to="/sante/activite"
+        to="/sante/data"
         label="FC au repos"
         value={formatOrNull(mean(pick((d) => d.resting_hr)), 0)}
         unit="bpm"
         series={pick((d) => d.resting_hr)}
       />
       <SummaryTile
-        to="/sante/activite"
+        to="/sante/data"
         label="HRV"
         value={formatOrNull(mean(pick((d) => d.hrv_ms)), 0)}
         unit="ms"
         series={pick((d) => d.hrv_ms)}
       />
       <SummaryTile
-        to="/sante/activite"
+        to="/sante/data"
         label="Charge 7 jours"
         value={load ? String(load.acute) : null}
         series={tail(load?.weeks.map((w) => w.load) ?? [])}
         bars
       />
       <SummaryTile
-        to="/sante/activite"
+        to="/sante/data"
         label="Intensité cette semaine"
         value={intensityWeek && intensityWeek.days > 0 ? String(intensityWeek.total) : null}
         unit="min"
@@ -66,14 +66,14 @@ export function SummaryTiles(props: {
         bars
       />
       <SummaryTile
-        to="/sante/activite"
+        to="/sante/data"
         label="Pas par jour"
         value={week?.steps_per_day != null ? formatNumber(week.steps_per_day, 0) : null}
         series={pick((d) => d.steps)}
         bars
       />
       <SummaryTile
-        to="/sante/activite"
+        to="/sante/data"
         label="Étages cette semaine"
         value={week && week.floor_days > 0 ? String(week.floors_ascended) : null}
         series={tail(steps?.weeks.map((w) => w.floors_ascended) ?? [])}

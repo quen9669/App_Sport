@@ -889,6 +889,12 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
+/* Goal reached / not reached on the Data charts: same colours as the "Ma semaine" rings. */
+:root {
+  --goal-met: var(--success);
+  --goal-miss: color-mix(in srgb, var(--accent-2) 45%, var(--bg-subtle));
+}
+
 /* Mini chart of a summary tile: colour follows the tile's top stripe. */
 .sparkline {
   width: 100%;

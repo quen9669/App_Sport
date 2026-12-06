@@ -133,10 +133,10 @@ describe('HealthPage', () => {
     const tiles = await screen.findByRole('navigation', { name: 'Résumé santé' })
     const tile = (name: RegExp) => within(tiles).getByRole('link', { name })
     expect(await within(tiles).findByText('7 h 00')).toBeInTheDocument()
-    expect(tile(/Sommeil moyen/)).toHaveAttribute('href', '/sante/activite')
+    expect(tile(/Sommeil moyen/)).toHaveAttribute('href', '/sante/data')
     expect(tile(/FC au repos/)).toHaveTextContent('51 bpm')
     expect(tile(/Intensité cette semaine/)).toHaveTextContent('330 min')
-    expect(tile(/Intensité cette semaine/)).toHaveAttribute('href', '/sante/activite')
+    expect(tile(/Intensité cette semaine/)).toHaveAttribute('href', '/sante/data')
     expect(tile(/^Poids/)).toHaveTextContent('79,5 kg')
     expect(tile(/^Poids/)).toHaveAttribute('href', '/sante/poids')
     // The summary always covers 7 days: no period buttons.
@@ -152,7 +152,7 @@ describe('HealthPage', () => {
       'GET /api/smoking': smoking,
     })
 
-    renderPage('activite')
+    renderPage('data')
 
     // Mean of 7 h 30 and 6 h 30.
     expect(await screen.findByText('7 h 00')).toBeInTheDocument()
@@ -202,7 +202,7 @@ describe('HealthPage', () => {
       'GET /api/smoking': smoking,
     })
 
-    renderPage('activite')
+    renderPage('data')
     await userEvent.click(await screen.findByRole('button', { name: '90 jours' }))
 
     expect(screen.getByRole('button', { name: '90 jours' })).toHaveAttribute('aria-pressed', 'true')
@@ -218,7 +218,7 @@ describe('HealthPage', () => {
       'GET /api/smoking': smoking,
     })
 
-    renderPage('activite')
+    renderPage('data')
 
     expect(await screen.findByText('Un peu plus que d’habitude.')).toBeInTheDocument()
     expect(await screen.findByText('51 bpm')).toBeInTheDocument() // mean resting HR
@@ -237,7 +237,7 @@ describe('HealthPage', () => {
       'GET /api/smoking': smoking,
     })
 
-    renderPage('activite')
+    renderPage('data')
 
     expect(await screen.findByText(/la plus haute mesurée par ta montre/)).toBeInTheDocument()
   })
@@ -250,7 +250,7 @@ describe('HealthPage', () => {
       'GET /api/steps-floors': steps,
       'GET /api/smoking': smoking,
     })
-    const { unmount } = renderPage('activite')
+    const { unmount } = renderPage('data')
     expect(
       await screen.findByRole('link', { name: /objectif « Charge d’entraînement »/ }),
     ).toBeInTheDocument()
@@ -263,7 +263,7 @@ describe('HealthPage', () => {
       'GET /api/steps-floors': steps,
       'GET /api/smoking': smoking,
     })
-    renderPage('activite')
+    renderPage('data')
     const section = await screen.findByRole('region', { name: 'Charge d’entraînement' })
     expect(within(section).getByText('Objectif par semaine')).toBeInTheDocument()
     expect(within(section).getByText('350')).toBeInTheDocument()
@@ -277,7 +277,7 @@ describe('HealthPage', () => {
       'GET /api/steps-floors': steps,
       'GET /api/smoking': smoking,
     })
-    renderPage('activite')
+    renderPage('data')
 
     const section = await screen.findByRole('region', { name: 'Minutes d’intensité' })
     expect(within(section).getByText('330 min')).toBeInTheDocument()
@@ -299,7 +299,7 @@ describe('HealthPage', () => {
       'GET /api/steps-floors': steps,
       'GET /api/smoking': smoking,
     })
-    renderPage('activite')
+    renderPage('data')
 
     const stepsCard = await screen.findByRole('region', { name: 'Pas' })
     expect(within(stepsCard).getByText(/11\s200/)).toBeInTheDocument() // this week

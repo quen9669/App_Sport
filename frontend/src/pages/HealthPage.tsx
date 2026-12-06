@@ -31,7 +31,7 @@ import {
 // The line under the title, so each tab says what it holds.
 const SUBTITLES: Record<HealthSection, string> = {
   resume: 'Tes 7 derniers jours en un coup d’œil',
-  activite: 'Sommeil, récupération, charge d’entraînement, intensité, pas et étages',
+  data: 'Sommeil, récupération, charge d’entraînement, intensité, pas et étages',
   poids: 'Tes pesées Garmin et celles saisies dans l’app',
   tabac: 'Tes jours sans cigarette',
   longevite: 'Les leviers de ta santé sur le long terme',
@@ -48,9 +48,9 @@ export default function HealthPage({ section = 'resume' }: { section?: HealthSec
   const needs = {
     // These two tabs load their own data.
     metrics: section !== 'tabac' && section !== 'longevite',
-    load: section === 'resume' || section === 'activite',
-    intensity: section === 'resume' || section === 'activite',
-    steps: section === 'resume' || section === 'activite',
+    load: section === 'resume' || section === 'data',
+    intensity: section === 'resume' || section === 'data',
+    steps: section === 'resume' || section === 'data',
   }
 
   const { data: metrics, error: metricsError } = useLoadWhen(
@@ -109,7 +109,7 @@ export default function HealthPage({ section = 'resume' }: { section?: HealthSec
         <SummaryTiles days={days} load={load} intensity={intensity} steps={steps} />
       )}
       {/* One page for the body's "form": sleep and recovery first, then the activity. */}
-      {section === 'activite' && (
+      {section === 'data' && (
         <>
           {metrics && <SleepSection metrics={metrics} />}
           <RecoverySection days={days} />
