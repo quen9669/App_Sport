@@ -4,7 +4,9 @@ import { expect, test } from '@playwright/test'
 
 import { openTab } from './nav'
 
-test('Santé: the summary, then the Data tab (sleep, recovery, load, activity)', async ({ page }) => {
+test('Santé: the summary, then the Data tab (sleep, recovery, load, activity)', async ({
+  page,
+}) => {
   await page.goto('/')
   await openTab(page, 'Santé', 'Résumé')
   const summary = page.getByRole('navigation', { name: 'Résumé santé' })
