@@ -1143,7 +1143,7 @@ textarea:focus {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-around;
-  align-items: center;
+  align-items: flex-start; /* rings line up at the top whatever the caption length */
   gap: 1.1rem;
   margin: 1rem 0;
 }
@@ -1154,7 +1154,7 @@ textarea:focus {
   justify-items: center;
   gap: 0.35rem;
   min-width: 6.25rem;
-  max-width: 7.5rem;
+  max-width: 8.5rem;
   text-align: center;
   font-size: 0.85rem;
   font-weight: 600;
@@ -1173,7 +1173,12 @@ textarea:focus {
 .ring__value {
   fill: none;
   stroke-linecap: round;
-  stroke: var(--accent-2);
+  /* The goal is a guide, not a duty: very light red when far, green when reached. */
+  stroke: color-mix(
+    in oklch,
+    var(--success) var(--pct, 0%),
+    color-mix(in srgb, var(--accent-2) 45%, var(--bg-subtle))
+  );
   transition:
     stroke-dashoffset 700ms var(--ease-out),
     stroke 240ms ease;
@@ -1186,12 +1191,13 @@ textarea:focus {
 .ring__text {
   fill: var(--text);
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: 1.1rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .ring figcaption small {
+  display: block;
   color: var(--text-muted);
   font-weight: 500;
 }
