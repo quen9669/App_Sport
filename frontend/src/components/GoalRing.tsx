@@ -1,5 +1,5 @@
 // A progress ring for one goal: "2 / 3" in the middle, the circle fills smoothly.
-import { useEffect, useState } from 'react'
+import { type CSSProperties, useEffect, useState } from 'react'
 
 import type { GoalProgress } from '../api/goals'
 import { formatNumber, GOAL_UNITS, goalTitle, periodText } from '../utils/format'
@@ -35,7 +35,12 @@ export default function GoalRing({ progress }: { progress: GoalProgress }) {
   const label = `${title} : ${formatNumber(done)} sur ${formatNumber(goal.target)} ${unit} ${periodText(goal.period)}`
 
   return (
-    <figure className={`ring${achieved ? ' ring--achieved' : ''}`} aria-label={label}>
+    <figure
+      className={`ring${achieved ? ' ring--achieved' : ''}`}
+      aria-label={label}
+      // Share of the goal reached (0-100%): the CSS blends grey -> green with it.
+      style={{ '--pct': `${Math.round(ratio * 100)}%` } as CSSProperties}
+    >
       <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
         <circle
           className="ring__track"
@@ -56,13 +61,17 @@ export default function GoalRing({ progress }: { progress: GoalProgress }) {
           transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
         />
         <text x="50%" y="50%" dominantBaseline="central" textAnchor="middle" className="ring__text">
-          {formatNumber(done)}/{formatNumber(goal.target)}
+          {formatNumber(done)}
         </text>
       </svg>
       <figcaption>
         {title}
         {achieved ? ' ✓' : ''}
-        {goal.period === 'day' && <small> (par jour)</small>}
+        {/* The target lives in the caption, not in the ring: it never gets cut off. */}
+        <small className="ring__target">
+          objectif {formatNumber(goal.target)} {unit}
+        </small>
+        {goal.period === 'day' && <small className="ring__target">par jour</small>}
       </figcaption>
     </figure>
   )
