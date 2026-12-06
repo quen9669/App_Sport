@@ -22,6 +22,7 @@ import ExercisePicker from '../components/ExercisePicker'
 import GarminSetsForm from '../components/GarminSetsForm'
 import NextSessionCard from '../components/NextSessionCard'
 import ProgressSection from '../components/ProgressSection'
+import StrengthTemplates from '../components/StrengthTemplates'
 import { useLoad } from '../hooks/useLoad'
 import { rangeError, STRENGTH_BOUNDS } from '../utils/bounds'
 import { formatDateTime } from '../utils/format'
@@ -333,6 +334,8 @@ export default function StrengthPage() {
           </ul>
         </section>
       )}
+
+      <StrengthTemplates exercises={exercises} />
 
       <NextSessionCard />
 

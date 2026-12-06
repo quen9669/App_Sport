@@ -41,6 +41,7 @@ describe('StrengthPage', () => {
       'GET /api/strength/sessions': [],
       'GET /api/strength/progress': [],
       'GET /api/strength/unlogged': [],
+      'GET /api/strength/templates': [],
       'POST /api/strength/sessions': (_url: string, init?: RequestInit) => {
         saved = JSON.parse(String(init?.body)) as StrengthSessionInput
         return { id: 1, activity_id: null, ...saved }
@@ -80,6 +81,7 @@ describe('StrengthPage', () => {
       'GET /api/strength/sessions': [],
       'GET /api/strength/progress': [],
       'GET /api/strength/unlogged': [],
+      'GET /api/strength/templates': [],
     })
 
     render(

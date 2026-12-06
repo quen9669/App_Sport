@@ -57,6 +57,16 @@ export const STRENGTH_BOUNDS = {
   max_sets: 100,
 } as const
 
+/** Strength templates; same limits as app/services/garmin_strength_workout.py. */
+export const TEMPLATE_BOUNDS = {
+  sets: { min: 1, max: 10 },
+  reps: { min: 1, max: 100 },
+  duration_s: { min: 5, max: 600 },
+  weight_kg: { min: 0, max: 500 },
+  rest_s: { min: 10, max: 600 },
+  max_exercises: 30,
+} as const
+
 /** French error message if `value` is outside `range`, otherwise null. */
 export function rangeError(value: number, range: Range, unit = ''): string | null {
   if (Number.isNaN(value)) return 'Nombre invalide'

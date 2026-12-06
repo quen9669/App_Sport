@@ -351,6 +351,11 @@ waits for the next 15-min window, stops the run as `partial` near the daily limi
 - The app never alerts by itself: `jobs.ping_healthchecks` pings `HEALTHCHECKS_URL` (vault) after
   each scheduled sync, on `/fail` if one could not run.
 
+## Strength templates sent to the watch (owner's request 2026-12-06)
+
+- Muscu page card `StrengthTemplates` ("Mes séances types"): `strength_template` rows (name + JSON list of exercises: sets, reps OR seconds, starting load, rest), five editable starters seeded by the migration (Full body, Haut du corps, Bas du corps, Abdos, Spécial ski). Routes `api/strength_templates.py` (`/api/strength/templates`, CRUD + `POST|DELETE .../garmin`), rules in `services/strength_templates.py` (same as runs: click only, ids kept, no edit/delete while on the watch).
+- `services/garmin_strength_workout.py`: `GARMIN_NAMES` maps every catalogue exercise to a Garmin movement (display name of `garminconnect.exercises`; a test fails if a new catalogue exercise is unmapped). Payload built with the library's `create_strength_set` / `create_strength_timed_set` (one load per exercise; FRANKS corrects it on the watch). Rep steps end on the lap button, only the rest is a timer. Templates only accept catalogue exercises. Format unverified on the real Fenix: check after the first send.
+
 ## Indoor bike power (owner's request 2026-12-05)
 
 - Gym ICG bike -> Strava (watts, cadence, no HR); watch -> Garmin (HR). Dedupe hides the Strava twin, but
