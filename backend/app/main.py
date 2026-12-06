@@ -28,6 +28,7 @@ from app.api import (
     plan_workouts,
     profile,
     race,
+    records,
     smoking,
     strava,
     strength,
@@ -58,6 +59,7 @@ PROTECTED_ROUTERS: list[APIRouter] = [
     longevity.router,
     monitoring.router,
     race.router,
+    records.router,
     coach.router,
     plan_workouts.router,
 ]

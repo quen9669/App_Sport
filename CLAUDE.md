@@ -174,6 +174,12 @@ waits for the next 15-min window, stops the run as `partial` near the daily limi
   (`country-flag-emoji-polyfill`, loaded from the app itself).
 - Motorcycle trips (`motorcycling_v2`...) are `transport` with zero training load.
 
+## Mes records (owner's request 2026-12-06)
+
+- `services/records.py` (read-only, nothing stored): per sport a list of metrics, each a list of entries (one value per outing, dated). `rank_entries` gives rank 1-3 (gold, silver, bronze; ties: earliest wins). Metrics: bike = best power 1 s...60 min per ride (`power.activity_efforts`), run = best 1 / 5 / 10 km / half from the streams (treadmill skipped), strength = max load and estimated 1RM per exercise (typed sets), swim = longest session and best pace /100 m (no per-length data), ski = max speed (<= 160 km/h) and longest outing (`SKI_SPORTS` in `classification.py`, names unverified on real data). Hidden and confirmed duplicates never count.
+- Routes `GET /api/records` (headline records of each sport, no history) and `GET /api/records/{sport}` (every entry, for the curves). Frontend: `RecordsPage` (`/records`, tab "Mes records" in Entraînement), `RecordsSportPage` (`/records/:sport`), `components/records/` (`EvolutionChart` with medals, `PowerCurveChart`), `utils/records.ts` (units, age of a record, progression).
+- Sport pictograms (`SportIcon`, bike / run / strength / swim / ski) and `MedalIcon` live in `components/icons.tsx`: reuse them elsewhere instead of redrawing. Colours: `--sport-ski`, `--medal-gold|silver|bronze` in `theme.css`.
+
 ## Race predictor (phase 4)
 
 - `app/services/race/`: pure calculations (`daniels.py` VDOT and paces, `riegel.py`, `plan.py` pace

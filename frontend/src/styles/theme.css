@@ -55,6 +55,10 @@
   --sport-strength: #9a502c;
   --sport-ride: #ea6a12;
   --sport-swim: #2563eb;
+  --sport-ski: #51708f;
+  --medal-gold: #d9a521;
+  --medal-silver: #9aa3ad;
+  --medal-bronze: #b9733a;
 
   --muscle-secondary: #f3c4ca;
 
@@ -100,6 +104,10 @@
     --sport-strength: #9a502c;
     --sport-ride: #ea6a12;
     --sport-swim: #2563eb;
+    --sport-ski: #51708f;
+    --medal-gold: #d9a521;
+    --medal-silver: #9aa3ad;
+    --medal-bronze: #b9733a;
     --muscle-secondary: #f3c4ca;
   }
 }
@@ -147,6 +155,10 @@
   --sport-strength: #d47c4a;
   --sport-ride: #fb923c;
   --sport-swim: #60a5fa;
+  --sport-ski: #8fb0cf;
+  --medal-gold: #f2c14e;
+  --medal-silver: #c3cad3;
+  --medal-bronze: #d98b55;
 
   --muscle-secondary: #6e2d39;
 }
@@ -193,6 +205,10 @@
     --sport-strength: #d47c4a;
     --sport-ride: #fb923c;
     --sport-swim: #60a5fa;
+    --sport-ski: #8fb0cf;
+    --medal-gold: #f2c14e;
+    --medal-silver: #c3cad3;
+    --medal-bronze: #d98b55;
 
     --muscle-secondary: #6e2d39;
   }
@@ -2250,4 +2266,150 @@ textarea:focus {
     animation: none;
     opacity: 0;
   }
+}
+
+/* --- Mes records --- */
+.records-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+}
+
+.records-grid .card {
+  margin: 0;
+}
+
+.record-card {
+  border-top: 4px solid var(--sport-color);
+  color: var(--text);
+}
+
+.record-card h2,
+.record-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.record-card h2 svg,
+.record-title svg {
+  color: var(--sport-color);
+  flex: none;
+}
+
+.record-detail-link {
+  margin-left: auto;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.record-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.record-rows li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.record-rows li:last-child {
+  border-bottom: 0;
+}
+
+.record-name {
+  flex: 1;
+  color: var(--text-muted);
+}
+
+.record-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The date fades with the age of the record: recent, 3-12 months, over a year. */
+.record-date {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.record-date--mid {
+  opacity: 0.7;
+}
+
+.record-date--old {
+  opacity: 0.45;
+  font-style: italic;
+}
+
+.record-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0 0 0.9rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.record-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.7rem 0;
+}
+
+.chip {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.chip--on {
+  background: var(--sport-color);
+  border-color: var(--sport-color);
+  color: #fff;
+}
+
+.record-summary {
+  margin: 0.4rem 0 0.2rem;
+}
+
+.trend-up {
+  color: var(--sport-run);
+  font-weight: 600;
+}
+
+.trend-flat {
+  color: var(--text-muted);
+}
+
+.record-podium {
+  display: grid;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+}
+
+.record-podium li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.record-podium li > a {
+  margin-left: auto;
+  font-size: 0.85rem;
 }
