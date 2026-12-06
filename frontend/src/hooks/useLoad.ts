@@ -2,19 +2,18 @@
 // One place for the "fetch, ignore the answer if the page left, keep the error" pattern.
 import { useCallback, useEffect, useState, type DependencyList } from 'react'
 
-// The last answer of each load, kept in memory while the app stays open. Opening a page
-// again shows it at once (0 ms) while a fresh copy is fetched behind it: the screen no
-// longer waits for the server each time. The key is the fetcher's text plus its deps.
-const lastAnswers = new Map<string, unknown>()
+import { clearKept, keep, readKept } from '../utils/loadCache'
+
+// The last answer of each load is kept (memory + this device, see loadCache.ts). Opening a
+// page shows it at once while a fresh copy is fetched behind it: the screen never waits
+// for the server. The key is the fetcher's text plus its deps.
 
 /** Forget every kept answer (sign-out, tests). */
-export function clearLoadCache() {
-  lastAnswers.clear()
-}
+export const clearLoadCache = clearKept
 
 export function useLoad<T>(fetcher: () => Promise<T>, deps: DependencyList = []) {
   const key = fetcher.toString() + JSON.stringify(deps)
-  const [data, setData] = useState<T | null>(() => (lastAnswers.get(key) as T | undefined) ?? null)
+  const [data, setData] = useState<T | null>(() => readKept<T>(key) ?? null)
   const [error, setError] = useState<unknown>(null)
   const [tick, setTick] = useState(0)
 
@@ -22,7 +21,7 @@ export function useLoad<T>(fetcher: () => Promise<T>, deps: DependencyList = [])
     let cancelled = false // the answer of a page that has already gone is ignored
     fetcher()
       .then((result) => {
-        lastAnswers.set(key, result)
+        keep(key, result)
         if (cancelled) return
         setData(result)
         setError(null)
@@ -40,7 +39,7 @@ export function useLoad<T>(fetcher: () => Promise<T>, deps: DependencyList = [])
   // For screens whose actions answer with fresh data: use it, and forget an old load error.
   const replace = useCallback(
     (value: T) => {
-      lastAnswers.set(key, value)
+      keep(key, value)
       setData(value)
       setError(null)
     },
