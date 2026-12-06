@@ -207,7 +207,7 @@ export default function SourcesPage() {
                 </tr>
               </thead>
               <tbody>
-                {logs.map((log) => (
+                {logs.slice(0, 15).map((log) => (
                   <tr key={log.id} title={log.error ?? undefined}>
                     <td>{formatDateTime(log.started_at)}</td>
                     <td>{SOURCE_LABELS[log.source] ?? log.source}</td>

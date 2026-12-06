@@ -110,13 +110,16 @@ function PlaceRow({
         </span>
         <div>
           <strong>{place.name}</strong>
-          <div className="hint">{place.city ?? 'Ville non renseignée'}</div>
+          <div className="hint">
+            {place.city ?? 'Ville non renseignée'} · {place.latitude.toFixed(4)},{' '}
+            {place.longitude.toFixed(4)}
+          </div>
+          {place.role && <span className="place-role">{ROLE_LABELS[place.role]}</span>}
         </div>
-        {place.role && <span className="place-role">{ROLE_LABELS[place.role]}</span>}
       </div>
       <details className="place-edit">
         <summary>Modifier</summary>
-        <form className="place-form" onSubmit={submit} aria-label={`Lieu ${place.name}`}>
+        <form className="form place-form" onSubmit={submit} aria-label={`Lieu ${place.name}`}>
           <label>
             Nom
             <input value={name} maxLength={120} onChange={(event) => setName(event.target.value)} />
@@ -175,7 +178,7 @@ function NewPlaceForm({
   return (
     <details className="place-edit place-new">
       <summary>+ Ajouter un lieu</summary>
-      <form className="place-form" onSubmit={submit} aria-label="Nouveau lieu">
+      <form className="form place-form" onSubmit={submit} aria-label="Nouveau lieu">
         <label>
           Nom
           <input value={name} maxLength={120} onChange={(event) => setName(event.target.value)} />

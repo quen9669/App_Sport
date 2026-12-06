@@ -26,6 +26,7 @@ describe('Governance', () => {
     )
     expect(screen.getByText('il y a 1 h')).toBeInTheDocument()
     expect(screen.getByText('il y a 10 h')).toBeInTheDocument()
+    expect(screen.getAllByText('1/1 réussies · 0 lignes importées')).toHaveLength(2)
     expect(screen.getByText('En cours')).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('synchronisation Strava')
     expect(screen.queryByText('Carte des couleurs')).not.toBeInTheDocument()
