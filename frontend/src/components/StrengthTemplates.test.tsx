@@ -44,7 +44,7 @@ describe('StrengthTemplates', () => {
         }
       },
     })
-    render(<StrengthTemplates exercises={exercises} />)
+    render(<StrengthTemplates exercises={exercises} progress={[]} />)
 
     await screen.findByText('Full body')
     await userEvent.click(screen.getByText('1 exercices'))
@@ -66,7 +66,7 @@ describe('StrengthTemplates', () => {
         return { id: 2, garmin: null, ...saved }
       },
     })
-    render(<StrengthTemplates exercises={exercises} />)
+    render(<StrengthTemplates exercises={exercises} progress={[]} />)
 
     await userEvent.click(await screen.findByRole('button', { name: 'Nouvelle séance type' }))
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
@@ -104,7 +104,7 @@ describe('StrengthTemplates', () => {
         return template
       },
     })
-    render(<StrengthTemplates exercises={exercises} />)
+    render(<StrengthTemplates exercises={exercises} progress={[]} />)
 
     const item = (await screen.findByText('Full body')).closest('li') as HTMLElement
     expect(within(item).getByText(/Sur ta Garmin le/)).toBeInTheDocument()

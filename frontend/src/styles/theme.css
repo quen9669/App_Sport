@@ -2422,3 +2422,341 @@ textarea:focus {
   border-radius: var(--radius, 0.5rem);
   padding: 0.5rem;
 }
+
+/* Session guide: one card per exercise (photos, load, coaching notes). */
+.guide {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-card {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--sport-strength);
+  border-radius: var(--radius-md);
+  background: var(--card-elevated);
+}
+
+.guide-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.guide-card__head h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.guide-card__num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--sport-strength);
+  color: #fff;
+  font-weight: 700;
+}
+
+.guide-card__target {
+  margin: 0.1rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.guide-card__focus {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--sport-strength) 12%, transparent);
+}
+
+.guide-card__focus strong {
+  display: block;
+  color: var(--sport-strength);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 40rem) {
+}
+
+.guide-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.guide-list li {
+  position: relative;
+  padding-left: 1.4rem;
+}
+
+.guide-list li::before {
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+}
+
+.guide-list--do li::before {
+  content: '✓';
+  color: var(--success);
+}
+
+.guide-list--avoid li::before {
+  content: '✕';
+  color: var(--danger);
+}
+
+.guide-card__body {
+  display: grid;
+  gap: 0.8rem;
+  align-items: start;
+}
+
+.guide-card__notes {
+  display: grid;
+  gap: 0.7rem;
+}
+
+/* Photos get room, and the one-line tip is replaced by "À retenir" when there is a guide. */
+.guide-card .exercise-demo__frames {
+  width: min(15rem, 100%);
+}
+
+.guide-card--guided .exercise-demo figcaption {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  .guide-card__body {
+    grid-template-columns: 15rem 1fr;
+  }
+}
+
+/* Guide: your loads (chips + curve) and the phone carousel. */
+.guide-loads__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.guide-chip {
+  display: grid;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-chip small {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.guide-chip--now {
+  border-color: var(--sport-strength);
+  color: var(--sport-strength);
+}
+
+.guide-chip--try {
+  border-style: dashed;
+  font-size: 0.85rem;
+}
+
+.weight-spark {
+  margin-top: 0.4rem;
+}
+
+/* Phone: one exercise per screen, swipe sideways (the gym is always on the phone). */
+@media (max-width: 39.99rem) {
+  .guide {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.5rem;
+  }
+
+  .guide-card {
+    flex: 0 0 90%;
+    scroll-snap-align: center;
+    align-content: start;
+  }
+
+  .guide-card .exercise-demo__frames {
+    width: 100%;
+  }
+}
+
+/* The template's text block must be allowed to be narrower than its content (carousel). */
+.goal-list li > div {
+  min-width: 0;
+  flex: 1 1 100%;
+}
+
+.guide-card .exercise-demo__frames {
+  aspect-ratio: 4 / 3;
+}
+
+/* Guide tabs and panels. */
+.guide-tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.3rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.guide-tab {
+  padding: 0.55rem 0.3rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.85rem;
+  box-shadow: none;
+}
+
+.guide-tab[aria-pressed='true'] {
+  background: var(--card);
+  color: var(--text);
+}
+
+.guide-tab--do[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--success) 20%, transparent);
+  color: var(--success);
+}
+
+.guide-tab--avoid[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--danger) 20%, transparent);
+  color: var(--danger);
+}
+
+.guide-panel {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-steps {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.guide-steps li {
+  position: relative;
+  display: grid;
+  padding-left: 2.4rem;
+  counter-increment: step;
+}
+
+.guide-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--success);
+  color: #0e1014;
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+.guide-steps b,
+.guide-mistakes b {
+  font-size: 0.95rem;
+}
+
+.guide-steps span,
+.guide-mistakes span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.guide-mistakes li {
+  position: relative;
+  display: grid;
+  padding: 0.6rem 0.75rem 0.6rem 2.6rem;
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.guide-mistakes li::before {
+  content: '✕';
+  position: absolute;
+  left: 0.65rem;
+  top: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--danger);
+  color: #0e1014;
+  font-weight: 900;
+}
+
+/* Guide: readable active tabs on both themes, and a more compact top of the card. */
+.guide-tabs .guide-tab--do[aria-pressed='true'] {
+  background: var(--success);
+  color: #0e1014;
+}
+
+.guide-tabs .guide-tab--avoid[aria-pressed='true'] {
+  background: var(--danger);
+  color: #fff;
+}
+
+.guide-tabs .guide-tab[aria-pressed='true']:not(.guide-tab--do):not(.guide-tab--avoid) {
+  background: var(--sport-strength);
+  color: #fff;
+}
+
+.guide-card .exercise-demo__frames {
+  aspect-ratio: 3 / 2;
+}
+
+.guide-card__focus {
+  font-size: 0.95rem;
+}
+
+.guide-chip--try {
+  font-size: 0.8rem;
+}
+
+.guide-advice {
+  margin: 0.6rem 0 0;
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid var(--sport-strength);
+  font-size: 0.85rem;
+  color: var(--text-muted, inherit);
+}

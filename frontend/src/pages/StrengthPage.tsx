@@ -372,7 +372,7 @@ export default function StrengthPage() {
         </section>
       )}
 
-      <StrengthTemplates exercises={exercises} />
+      <StrengthTemplates exercises={exercises} progress={progress} />
 
       <NextSessionCard />
 
