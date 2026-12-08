@@ -2564,3 +2564,75 @@ textarea:focus {
     grid-template-columns: 15rem 1fr;
   }
 }
+
+/* Guide: your loads (chips + curve) and the phone carousel. */
+.guide-loads h4 {
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+}
+
+.guide-loads__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.guide-chip {
+  display: grid;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-chip small {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.guide-chip--now {
+  border-color: var(--sport-strength);
+  color: var(--sport-strength);
+}
+
+.guide-chip--try {
+  border-style: dashed;
+  font-size: 0.85rem;
+}
+
+.weight-spark {
+  margin-top: 0.4rem;
+}
+
+/* Phone: one exercise per screen, swipe sideways (the gym is always on the phone). */
+@media (max-width: 39.99rem) {
+  .guide {
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.5rem;
+  }
+
+  .guide-card {
+    flex: 0 0 90%;
+    scroll-snap-align: center;
+    align-content: start;
+  }
+
+  .guide-card .exercise-demo__frames {
+    width: 100%;
+  }
+}
+
+/* The template's text block must be allowed to be narrower than its content (carousel). */
+.goal-list li > div {
+  min-width: 0;
+  flex: 1 1 100%;
+}
+
+.guide-card .exercise-demo__frames {
+  aspect-ratio: 4 / 3;
+}

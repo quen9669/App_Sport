@@ -4,7 +4,7 @@
 import { useState } from 'react'
 
 import { errorText } from '../api/http'
-import type { Exercise } from '../api/strength'
+import type { Exercise, ExerciseProgress } from '../api/strength'
 import {
   createTemplate,
   deleteTemplate,
@@ -244,7 +244,13 @@ function Editor({
   )
 }
 
-export default function StrengthTemplates({ exercises }: { exercises: Exercise[] }) {
+export default function StrengthTemplates({
+  exercises,
+  progress,
+}: {
+  exercises: Exercise[]
+  progress: ExerciseProgress[]
+}) {
   const { data, error: loadError, reload } = useLoad(fetchTemplates)
   const templates = data ?? []
   // null = nothing edited; 'new' = a blank template; else the template being edited.
@@ -374,7 +380,7 @@ export default function StrengthTemplates({ exercises }: { exercises: Exercise[]
                     )}
                   </div>
                   {guideOf === template.id && (
-                    <TemplateGuide template={template} exercises={exercises} />
+                    <TemplateGuide template={template} exercises={exercises} progress={progress} />
                   )}
                 </div>
               </li>

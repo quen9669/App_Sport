@@ -19,6 +19,90 @@ class Guide:
 
 
 GUIDES: dict[str, Guide] = {
+    "Squat": Guide(
+        focus="Descends en contrôle, genoux dans l'axe des pieds, et pousse le sol pour remonter.",
+        tempo="Descente 3 s · montée 1 s (explosive mais contrôlée)",
+        do=(
+            "Pieds largeur d'épaules, pointes légèrement ouvertes",
+            "Ventre gonflé et serré avant de descendre, regard devant toi",
+            "Descends au moins jusqu'aux cuisses parallèles, talons au sol",
+        ),
+        avoid=(
+            "Laisser les genoux rentrer vers l'intérieur",
+            "Arrondir le bas du dos en bas du mouvement",
+            "Décoller les talons ou piquer le buste vers l'avant",
+        ),
+    ),
+    "Soulevé de terre roumain": Guide(
+        focus="Le mouvement part des hanches : recule les fesses, la barre reste collée aux jambes.",
+        tempo="Descente 3 s · montée 1 s",
+        do=(
+            "Genoux à peine fléchis, bloqués dans cette position",
+            "Dos plat, épaules en arrière, regard au sol devant toi",
+            "Descends jusqu'à sentir les ischios s'étirer (sous le genou, souvent)",
+        ),
+        avoid=(
+            "Arrondir le dos : réduis l'amplitude plutôt",
+            "Éloigner la barre des jambes",
+            "Transformer le mouvement en squat en pliant les genoux",
+        ),
+    ),
+    "Leg press linéaire": Guide(
+        focus="Pousse avec tout le pied, sans jamais verrouiller les genoux en haut.",
+        tempo="Descente 3 s · poussée 1 s",
+        do=(
+            "Dos et fessiers bien collés au dossier",
+            "Pieds à largeur d'épaules, genoux dans l'axe des orteils",
+            "Descends jusqu'à environ 90° de flexion",
+        ),
+        avoid=(
+            "Décoller le bassin ou le bas du dos du siège en bas",
+            "Tendre les jambes à fond et verrouiller les genoux",
+            "Rentrer les genoux vers l'intérieur en poussant",
+        ),
+    ),
+    "Fentes": Guide(
+        focus="Le buste reste droit et le poids reste sur le talon de la jambe avant.",
+        tempo="Descente 2 s · montée 1 s",
+        do=(
+            "Grand pas : le genou avant ne dépasse pas trop les orteils",
+            "Descends droit, genou arrière vers le sol sans le poser",
+            "Pousse dans le talon avant pour remonter",
+        ),
+        avoid=(
+            "Faire un pas trop court (le genou part loin devant)",
+            "Laisser le genou avant rentrer vers l'intérieur",
+            "Se pencher en avant ou se balancer",
+        ),
+    ),
+    "Leg curl": Guide(
+        focus="Ramène les talons vers les fesses avec les ischios, sans coup de bassin.",
+        tempo="Flexion 2 s · retour lent 3 s",
+        do=(
+            "Cale bien le bassin et règle le rouleau juste au-dessus du talon",
+            "Contracte une seconde quand les jambes sont fléchies",
+            "Garde les hanches plaquées sur le siège ou le banc",
+        ),
+        avoid=(
+            "Soulever le bassin pour aider le mouvement",
+            "Lâcher le poids au retour",
+            "Charger trop lourd : l'amplitude se réduit",
+        ),
+    ),
+    "Mollets debout": Guide(
+        focus="Monte haut sur la pointe des pieds, marque une pause, descends jusqu'à l'étirement.",
+        tempo="Montée 1 s · pause 1 s · descente 3 s",
+        do=(
+            "Amplitude complète : talon bien bas, puis le plus haut possible",
+            "Genoux presque tendus, jambes stables",
+            "Pose le pied à plat sur la plateforme, orteils vers l'avant",
+        ),
+        avoid=(
+            "Faire des petits rebonds sans amplitude",
+            "Plier les genoux pour aider",
+            "Descendre d'un coup : l'étirement fait partie de l'exercice",
+        ),
+    ),
     "Crunch poulie": Guide(
         focus="Ce sont tes abdos qui enroulent le buste, pas tes bras.",
         tempo="Descente 2 s · retour lent 3 s",
