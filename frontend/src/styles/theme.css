@@ -2752,3 +2752,11 @@ textarea:focus {
 .guide-chip--try {
   font-size: 0.8rem;
 }
+
+.guide-advice {
+  margin: 0.6rem 0 0;
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid var(--sport-strength);
+  font-size: 0.85rem;
+  color: var(--text-muted, inherit);
+}

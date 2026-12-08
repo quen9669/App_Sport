@@ -19,6 +19,7 @@ const squat: Exercise = {
     steps: [{ title: 'Descente · 3 s', text: 'Fesses en arrière.' }],
     do: ['Ventre serré'],
     avoid: [{ text: 'Dos arrondi', why: 'Le bas du dos encaisse.' }],
+    advice: 'Descends plus bas pour mieux travailler les quadriceps.',
   },
 }
 const template: StrengthTemplate = {

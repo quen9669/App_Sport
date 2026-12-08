@@ -127,6 +127,7 @@ class GuideOut(BaseModel):
     steps: list[StepOut]
     do: list[str]
     avoid: list[MistakeOut]
+    advice: str
 
 
 class ExerciseOut(BaseModel):

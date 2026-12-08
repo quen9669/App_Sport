@@ -6,6 +6,7 @@ export interface ExerciseGuide {
   steps: { title: string; text: string }[]
   do: string[]
   avoid: { text: string; why: string }[]
+  advice: string
 }
 
 export interface Exercise {

@@ -117,6 +117,7 @@ function GuideCard({
                   <li key={line}>{line}</li>
                 ))}
               </ul>
+              {guide.advice && <p className="guide-advice">{guide.advice}</p>}
             </div>
           )}
           {guide && tab === 'avoid' && (
