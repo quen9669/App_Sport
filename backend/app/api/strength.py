@@ -1,6 +1,7 @@
 """Strength session routes: the exercise catalogue and the sessions typed at the gym."""
 
 from collections.abc import Callable
+from dataclasses import asdict
 from datetime import UTC, date, datetime, timedelta
 from typing import Annotated
 
@@ -14,6 +15,7 @@ from app.db.session import get_db
 from app.integrations.health.garmin_strength import GarminSet, GarminStrengthApi
 from app.integrations.health.provider import HealthProviderError
 from app.repositories import strength as strength_repo
+from app.services.exercise_guides import GUIDES
 from app.services.exercises import CUSTOM_GROUP, EXERCISES
 from app.services.strength import (
     garmin_sets,
@@ -110,12 +112,20 @@ class SessionOut(BaseModel):
     sets: list[SetOut]
 
 
+class GuideOut(BaseModel):
+    focus: str
+    tempo: str
+    do: list[str]
+    avoid: list[str]
+
+
 class ExerciseOut(BaseModel):
     name: str
     group: str
     bodyweight: bool
     media: str | None = None  # demo images folder (frontend/public/exercises/<media>)
     tip: str | None = None
+    guide: GuideOut | None = None  # coaching notes (services/exercise_guides.py)
     # The last set done on this exercise: the default proposed at the gym.
     last_reps: int | None = None
     last_weight_kg: float | None = None
@@ -197,7 +207,14 @@ def list_exercises(db: Session = Depends(get_db)) -> list[ExerciseOut]:
     """The catalogue, then the exercises typed freely before, each with its last set."""
     latest = strength_repo.latest_sets_by_exercise(db)
     catalogue = [
-        ExerciseOut(name=e.name, group=e.group, bodyweight=e.bodyweight, media=e.media, tip=e.tip)
+        ExerciseOut(
+            name=e.name,
+            group=e.group,
+            bodyweight=e.bodyweight,
+            media=e.media,
+            tip=e.tip,
+            guide=GuideOut.model_validate(asdict(GUIDES[e.name])) if e.name in GUIDES else None,
+        )
         for e in EXERCISES
     ]
     known = {exercise.name for exercise in catalogue}

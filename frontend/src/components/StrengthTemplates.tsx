@@ -15,6 +15,9 @@ import {
   type StrengthTemplate,
   type TemplateExercise,
 } from '../api/strengthTemplates'
+import ExerciseDemo from './ExerciseDemo'
+import ExerciseThumb from './ExerciseThumb'
+import TemplateGuide from './TemplateGuide'
 import { useLoad } from '../hooks/useLoad'
 import { rangeError, TEMPLATE_BOUNDS } from '../utils/bounds'
 import { formatShortDate, todayIso } from '../utils/format'
@@ -141,6 +144,7 @@ function Editor({
               </optgroup>
             ))}
           </select>
+          <ExerciseDemo exercise={exercises.find((e) => e.name === row.name)} />
           <div className="form form--inline">
             <label>
               Séries
@@ -246,6 +250,7 @@ export default function StrengthTemplates({ exercises }: { exercises: Exercise[]
   // null = nothing edited; 'new' = a blank template; else the template being edited.
   const [editing, setEditing] = useState<StrengthTemplate | 'new' | null>(null)
   const [days, setDays] = useState<Record<number, string>>({})
+  const [guideOf, setGuideOf] = useState<number | null>(null) // template whose guide is open
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -296,11 +301,20 @@ export default function StrengthTemplates({ exercises }: { exercises: Exercise[]
                     <summary className="hint">{template.exercises.length} exercices</summary>
                     {template.exercises.map((item, i) => (
                       <div key={i} className="hint">
-                        {describe(item)}
+                        <ExerciseThumb exercises={exercises} name={item.name} /> {describe(item)}
                       </div>
                     ))}
                   </details>
                   <div className="garmin-actions">
+                    <button
+                      type="button"
+                      className="secondary"
+                      aria-expanded={guideOf === template.id}
+                      aria-label={`Guide de ${template.name}`}
+                      onClick={() => setGuideOf(guideOf === template.id ? null : template.id)}
+                    >
+                      {guideOf === template.id ? 'Masquer le guide' : 'Voir le guide'}
+                    </button>
                     {template.garmin ? (
                       <>
                         <span className="garmin-sent">
@@ -359,6 +373,9 @@ export default function StrengthTemplates({ exercises }: { exercises: Exercise[]
                       </>
                     )}
                   </div>
+                  {guideOf === template.id && (
+                    <TemplateGuide template={template} exercises={exercises} />
+                  )}
                 </div>
               </li>
             ))}

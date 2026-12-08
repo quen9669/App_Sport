@@ -131,3 +131,14 @@ def test_garmin_errors(client: TestClient) -> None:
     overrides[get_garmin_workout_login] = lambda: None
     answer = client.post(url, json={"day": "2026-10-19"})
     assert answer.status_code == 409 and "Sources" in answer.json()["detail"]
+
+
+def test_guides_belong_to_catalogue_exercises_and_reach_the_api(client: TestClient) -> None:
+    from app.services.exercise_guides import GUIDES
+
+    assert set(GUIDES) <= {
+        e.name for e in EXERCISES
+    }  # a renamed exercise must not orphan its guide
+    by_name = {e["name"]: e for e in client.get("/api/strength/exercises").json()}
+    assert by_name["Gainage"]["guide"]["do"] and by_name["Gainage"]["guide"]["avoid"]
+    assert by_name["Squat"]["guide"] is None

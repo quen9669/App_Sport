@@ -1,11 +1,20 @@
 import { request, sendJson } from './http'
 
+/** Coaching notes shown in the session guide (only some exercises have them yet). */
+export interface ExerciseGuide {
+  focus: string
+  tempo: string
+  do: string[]
+  avoid: string[]
+}
+
 export interface Exercise {
   name: string
   group: string
   bodyweight: boolean
   media: string | null
   tip: string | null
+  guide?: ExerciseGuide | null
   last_reps: number | null
   last_weight_kg: number | null
 }
