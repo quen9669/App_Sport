@@ -3,9 +3,9 @@ import { request, sendJson } from './http'
 /** Coaching notes shown in the session guide (only some exercises have them yet). */
 export interface ExerciseGuide {
   focus: string
-  tempo: string
+  steps: { title: string; text: string }[]
   do: string[]
-  avoid: string[]
+  avoid: { text: string; why: string }[]
 }
 
 export interface Exercise {

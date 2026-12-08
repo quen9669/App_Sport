@@ -2487,26 +2487,7 @@ textarea:focus {
   text-transform: uppercase;
 }
 
-.guide-card__tempo {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.guide-card__lists {
-  display: grid;
-  gap: 0.75rem;
-}
-
 @media (min-width: 40rem) {
-  .guide-card__lists {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.guide-card__lists h4 {
-  margin: 0 0 0.3rem;
-  font-size: 0.85rem;
 }
 
 .guide-list {
@@ -2566,11 +2547,6 @@ textarea:focus {
 }
 
 /* Guide: your loads (chips + curve) and the phone carousel. */
-.guide-loads h4 {
-  margin: 0 0 0.4rem;
-  font-size: 0.85rem;
-}
-
 .guide-loads__chips {
   display: flex;
   flex-wrap: wrap;
@@ -2635,4 +2611,144 @@ textarea:focus {
 
 .guide-card .exercise-demo__frames {
   aspect-ratio: 4 / 3;
+}
+
+/* Guide tabs and panels. */
+.guide-tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.3rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.guide-tab {
+  padding: 0.55rem 0.3rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.85rem;
+  box-shadow: none;
+}
+
+.guide-tab[aria-pressed='true'] {
+  background: var(--card);
+  color: var(--text);
+}
+
+.guide-tab--do[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--success) 20%, transparent);
+  color: var(--success);
+}
+
+.guide-tab--avoid[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--danger) 20%, transparent);
+  color: var(--danger);
+}
+
+.guide-panel {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide-steps {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.guide-steps li {
+  position: relative;
+  display: grid;
+  padding-left: 2.4rem;
+  counter-increment: step;
+}
+
+.guide-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--success);
+  color: #0e1014;
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+
+.guide-steps b,
+.guide-mistakes b {
+  font-size: 0.95rem;
+}
+
+.guide-steps span,
+.guide-mistakes span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.guide-mistakes li {
+  position: relative;
+  display: grid;
+  padding: 0.6rem 0.75rem 0.6rem 2.6rem;
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.guide-mistakes li::before {
+  content: '✕';
+  position: absolute;
+  left: 0.65rem;
+  top: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--danger);
+  color: #0e1014;
+  font-weight: 900;
+}
+
+/* Guide: readable active tabs on both themes, and a more compact top of the card. */
+.guide-tabs .guide-tab--do[aria-pressed='true'] {
+  background: var(--success);
+  color: #0e1014;
+}
+
+.guide-tabs .guide-tab--avoid[aria-pressed='true'] {
+  background: var(--danger);
+  color: #fff;
+}
+
+.guide-tabs .guide-tab[aria-pressed='true']:not(.guide-tab--do):not(.guide-tab--avoid) {
+  background: var(--sport-strength);
+  color: #fff;
+}
+
+.guide-card .exercise-demo__frames {
+  aspect-ratio: 3 / 2;
+}
+
+.guide-card__focus {
+  font-size: 0.95rem;
+}
+
+.guide-chip--try {
+  font-size: 0.8rem;
 }

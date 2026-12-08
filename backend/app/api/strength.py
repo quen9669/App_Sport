@@ -112,11 +112,21 @@ class SessionOut(BaseModel):
     sets: list[SetOut]
 
 
+class StepOut(BaseModel):
+    title: str
+    text: str
+
+
+class MistakeOut(BaseModel):
+    text: str
+    why: str
+
+
 class GuideOut(BaseModel):
     focus: str
-    tempo: str
+    steps: list[StepOut]
     do: list[str]
-    avoid: list[str]
+    avoid: list[MistakeOut]
 
 
 class ExerciseOut(BaseModel):

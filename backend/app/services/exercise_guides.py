@@ -1,5 +1,5 @@
 # ruff: noqa: E501  (French coaching text: one line per cue reads better than wrapped text)
-"""Coaching notes per exercise: what to focus on, the tempo, what to do and what to avoid.
+"""Coaching notes per exercise: the movement step by step, what to do and what to avoid (and why).
 
 Shown in the "guide de séance" of a template (Muscu page) next to the photos, because the
 Garmin watch cannot show animations for custom workouts. General technique advice only,
@@ -11,180 +11,310 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
+class Step:
+    title: str  # "Descente · 3 s": the phase, with its speed when it has one
+    text: str
+
+
+@dataclass(frozen=True)
+class Mistake:
+    text: str
+    why: str  # one short reason, so the cue is understood and not just obeyed
+
+
+@dataclass(frozen=True)
 class Guide:
     focus: str  # the one thing to think about
-    tempo: str  # speed of the movement, in words
-    do: tuple[str, ...]
-    avoid: tuple[str, ...]
+    steps: tuple[Step, ...]
+    do: tuple[str, ...]  # extra reminders, shown with green checks
+    avoid: tuple[Mistake, ...]
 
 
 GUIDES: dict[str, Guide] = {
     "Squat": Guide(
-        focus="Descends en contrôle, genoux dans l'axe des pieds, et pousse le sol pour remonter.",
-        tempo="Descente 3 s · montée 1 s (explosive mais contrôlée)",
+        focus="Descends doucement, remonte d'un coup, le dos reste droit du début à la fin.",
+        steps=(
+            Step(
+                "Départ",
+                "Pieds à largeur d'épaules, pointes un peu ouvertes, ventre serré, regard devant.",
+            ),
+            Step(
+                "Descente · 3 s",
+                "Fesses en arrière, genoux dans l'axe des pieds, jusqu'aux cuisses parallèles.",
+            ),
+            Step(
+                "Montée · 1 s", "Pousse le sol avec tout le pied et remonte d'un coup, dos droit."
+            ),
+        ),
         do=(
-            "Pieds largeur d'épaules, pointes légèrement ouvertes",
-            "Ventre gonflé et serré avant de descendre, regard devant toi",
-            "Descends au moins jusqu'aux cuisses parallèles, talons au sol",
+            "Ventre gonflé et serré avant de descendre",
+            "Talons et avant-pied bien au sol",
+            "Souffle en remontant",
         ),
         avoid=(
-            "Laisser les genoux rentrer vers l'intérieur",
-            "Arrondir le bas du dos en bas du mouvement",
-            "Décoller les talons ou piquer le buste vers l'avant",
+            Mistake("Dos arrondi", "Le bas du dos encaisse la charge : garde le ventre serré."),
+            Mistake("Genoux qui rentrent", "Ils se fragilisent : pousse-les vers l'extérieur."),
+            Mistake(
+                "Talons qui décollent",
+                "Le poids part sur l'avant des pieds : reste à plat, descends moins bas si besoin.",
+            ),
+            Mistake(
+                "Pieds décalés ou pointes trop ouvertes",
+                "La charge est mal répartie : place les deux pieds pareil.",
+            ),
         ),
     ),
     "Soulevé de terre roumain": Guide(
         focus="Le mouvement part des hanches : recule les fesses, la barre reste collée aux jambes.",
-        tempo="Descente 3 s · montée 1 s",
+        steps=(
+            Step(
+                "Départ",
+                "Debout, barre contre les cuisses, genoux à peine fléchis, dos plat, épaules en arrière.",
+            ),
+            Step(
+                "Descente · 3 s",
+                "Recule les fesses, la barre glisse le long des jambes jusqu'à sentir les ischios s'étirer.",
+            ),
+            Step(
+                "Montée · 1 s",
+                "Pousse les hanches vers l'avant et redresse-toi, fessiers serrés en haut.",
+            ),
+        ),
         do=(
-            "Genoux à peine fléchis, bloqués dans cette position",
-            "Dos plat, épaules en arrière, regard au sol devant toi",
-            "Descends jusqu'à sentir les ischios s'étirer (sous le genou, souvent)",
+            "Regard au sol, à 2 m devant toi",
+            "Genoux fixes après le départ",
+            "Serre les omoplates pour garder la barre proche",
         ),
         avoid=(
-            "Arrondir le dos : réduis l'amplitude plutôt",
-            "Éloigner la barre des jambes",
-            "Transformer le mouvement en squat en pliant les genoux",
+            Mistake(
+                "Dos arrondi",
+                "La colonne encaisse la charge : réduis l'amplitude plutôt que d'arrondir.",
+            ),
+            Mistake("Barre loin des jambes", "Elle tire sur le dos : garde-la collée."),
+            Mistake(
+                "Plier les genoux comme en squat",
+                "Tu perds le travail des ischios : seules les hanches reculent.",
+            ),
+            Mistake(
+                "Se cambrer en haut",
+                "Le bas du dos est comprimé : arrête-toi quand le corps est droit.",
+            ),
         ),
     ),
     "Leg press linéaire": Guide(
         focus="Pousse avec tout le pied, sans jamais verrouiller les genoux en haut.",
-        tempo="Descente 3 s · poussée 1 s",
+        steps=(
+            Step(
+                "Départ",
+                "Dos et fessiers collés au dossier, pieds à largeur d'épaules, au milieu de la plateforme.",
+            ),
+            Step(
+                "Descente · 3 s", "Fléchis les genoux jusqu'à environ 90°, dans l'axe des orteils."
+            ),
+            Step(
+                "Poussée · 1 s", "Pousse dans les talons jusqu'à presque tendre, sans verrouiller."
+            ),
+        ),
         do=(
-            "Dos et fessiers bien collés au dossier",
-            "Pieds à largeur d'épaules, genoux dans l'axe des orteils",
-            "Descends jusqu'à environ 90° de flexion",
+            "Mains sur les poignées, nuque détendue",
+            "Souffle en poussant",
         ),
         avoid=(
-            "Décoller le bassin ou le bas du dos du siège en bas",
-            "Tendre les jambes à fond et verrouiller les genoux",
-            "Rentrer les genoux vers l'intérieur en poussant",
+            Mistake(
+                "Bassin qui décolle du siège",
+                "Le bas du dos s'arrondit sous la charge : arrête la descente avant.",
+            ),
+            Mistake(
+                "Genoux verrouillés en haut",
+                "L'articulation encaisse tout le poids : garde-les légèrement fléchis.",
+            ),
+            Mistake("Genoux qui rentrent", "Mauvais alignement : pousse-les vers l'extérieur."),
+            Mistake(
+                "Pieds trop bas sur la plateforme",
+                "Le genou part trop en avant : remonte les pieds.",
+            ),
         ),
     ),
     "Fentes": Guide(
         focus="Le buste reste droit et le poids reste sur le talon de la jambe avant.",
-        tempo="Descente 2 s · montée 1 s",
+        steps=(
+            Step("Départ", "Debout, grand pas en avant, buste droit, bassin de face."),
+            Step(
+                "Descente · 2 s",
+                "Fléchis les deux genoux : le genou arrière frôle le sol sans le poser.",
+            ),
+            Step("Montée · 1 s", "Pousse dans le talon avant pour remonter."),
+        ),
         do=(
-            "Grand pas : le genou avant ne dépasse pas trop les orteils",
-            "Descends droit, genou arrière vers le sol sans le poser",
-            "Pousse dans le talon avant pour remonter",
+            "Regarde droit devant toi",
+            "Ventre gainé",
         ),
         avoid=(
-            "Faire un pas trop court (le genou part loin devant)",
-            "Laisser le genou avant rentrer vers l'intérieur",
-            "Se pencher en avant ou se balancer",
+            Mistake(
+                "Pas trop court",
+                "Le genou avant part loin devant et souffre : fais un pas plus grand.",
+            ),
+            Mistake(
+                "Genou avant qui rentre", "Il perd son alignement : garde-le au-dessus du pied."
+            ),
+            Mistake(
+                "Buste penché ou qui se balance", "Tu perds l'équilibre et le travail des cuisses."
+            ),
         ),
     ),
     "Leg curl": Guide(
         focus="Ramène les talons vers les fesses avec les ischios, sans coup de bassin.",
-        tempo="Flexion 2 s · retour lent 3 s",
+        steps=(
+            Step("Départ", "Bassin calé, rouleau juste au-dessus du talon, jambes tendues."),
+            Step("Flexion · 2 s", "Ramène les talons vers les fesses, contracte 1 s en haut."),
+            Step("Retour · 3 s", "Redescends lentement, sans lâcher le poids."),
+        ),
         do=(
-            "Cale bien le bassin et règle le rouleau juste au-dessus du talon",
-            "Contracte une seconde quand les jambes sont fléchies",
-            "Garde les hanches plaquées sur le siège ou le banc",
+            "Hanches plaquées sur le siège ou le banc",
+            "Règle la machine à ta taille",
         ),
         avoid=(
-            "Soulever le bassin pour aider le mouvement",
-            "Lâcher le poids au retour",
-            "Charger trop lourd : l'amplitude se réduit",
+            Mistake("Bassin qui se soulève", "Tu triches avec le dos : baisse la charge."),
+            Mistake(
+                "Poids lâché au retour", "Tu perds la moitié de l'effet : contrôle la descente."
+            ),
+            Mistake(
+                "Charge trop lourde", "L'amplitude se réduit : mieux vaut plus léger et complet."
+            ),
         ),
     ),
     "Mollets debout": Guide(
         focus="Monte haut sur la pointe des pieds, marque une pause, descends jusqu'à l'étirement.",
-        tempo="Montée 1 s · pause 1 s · descente 3 s",
+        steps=(
+            Step(
+                "Départ",
+                "Pointes des pieds sur la plateforme, talons dans le vide, genoux presque tendus.",
+            ),
+            Step("Montée · 1 s", "Monte le plus haut possible, pause 1 s en haut."),
+            Step("Descente · 3 s", "Redescends lentement jusqu'à étirer le mollet."),
+        ),
         do=(
-            "Amplitude complète : talon bien bas, puis le plus haut possible",
-            "Genoux presque tendus, jambes stables",
-            "Pose le pied à plat sur la plateforme, orteils vers l'avant",
+            "Pieds parallèles, orteils vers l'avant",
+            "Épaules basses, buste stable",
         ),
         avoid=(
-            "Faire des petits rebonds sans amplitude",
-            "Plier les genoux pour aider",
-            "Descendre d'un coup : l'étirement fait partie de l'exercice",
+            Mistake("Petits rebonds", "Tu utilises l'élan du tendon, pas le muscle : sans rebond."),
+            Mistake("Genoux qui plient", "Les cuisses font le travail à la place des mollets."),
+            Mistake("Amplitude courte", "Le mollet travaille moins : va jusqu'à l'étirement."),
         ),
     ),
     "Crunch poulie": Guide(
-        focus="Ce sont tes abdos qui enroulent le buste, pas tes bras.",
-        tempo="Descente 2 s · retour lent 3 s",
+        focus="Ce sont les abdos qui enroulent le buste, pas les bras.",
+        steps=(
+            Step("Départ", "À genoux sous la poulie, corde contre le front, hanches fixes."),
+            Step(
+                "Descente · 2 s", "Enroule le dos : le nombril va vers le bassin, coudes immobiles."
+            ),
+            Step("Retour · 3 s", "Remonte lentement en gardant la tension."),
+        ),
         do=(
-            "Corde tenue contre le front, coudes qui ne bougent pas",
-            "Arrondis le dos : le nombril va vers le bassin",
-            "Souffle en descendant, contracte une seconde en bas",
+            "Souffle en descendant, contracte 1 s en bas",
+            "Bassin immobile",
         ),
         avoid=(
-            "Tirer avec les bras ou se laisser tomber avec le poids",
-            "Plier les hanches : le bassin reste fixe",
-            "Remonter d'un coup : contrôle le retour",
+            Mistake("Tirer avec les bras", "Les bras prennent le travail : coudes fixes."),
+            Mistake(
+                "Plier aux hanches",
+                "Ce sont les fléchisseurs de hanche qui travaillent, pas les abdos : arrondis le dos.",
+            ),
+            Mistake("Remonter d'un coup", "La tension disparaît : contrôle le retour."),
         ),
     ),
     "Relevés de jambes": Guide(
         focus="Enroule le bassin vers l'avant : ne balance pas les jambes.",
-        tempo="Montée 2 s · descente lente 3 s",
-        do=(
-            "Épaules tirées vers le bas, comme pour s'éloigner des oreilles",
-            "Monte les genoux (ou les jambes tendues) en basculant le bassin",
-            "Redescends sans élan, jusqu'à bras tendus",
+        steps=(
+            Step("Départ", "Suspendu bras tendus, épaules tirées vers le bas."),
+            Step(
+                "Montée · 2 s", "Monte les genoux (ou les jambes tendues) en basculant le bassin."
+            ),
+            Step("Descente · 3 s", "Redescends sans élan, jusqu'à bras tendus."),
         ),
+        do=("Prise serrée, épaules actives",),
         avoid=(
-            "Se balancer pour prendre de l'élan",
-            "Cambrer le bas du dos en bas du mouvement",
-            "Lâcher les épaules : le haut du corps ne bouge pas",
+            Mistake(
+                "Se balancer", "L'élan fait le travail : marque un arrêt entre chaque répétition."
+            ),
+            Mistake(
+                "Cambrer le bas du dos", "Le bas du dos est comprimé : garde le bassin enroulé."
+            ),
+            Mistake("Lâcher les épaules", "Tu te suspends aux articulations : épaules basses."),
         ),
     ),
     "Russian twist": Guide(
-        focus="Tourne ta cage thoracique, pas seulement les bras.",
-        tempo="Rotation 1 s · pause 1 s de chaque côté",
-        do=(
-            "Buste incliné en arrière, dos long (pas rond)",
-            "Regarde tes mains : la tête suit la rotation",
-            "Pieds au sol pour commencer, puis décollés si c'est facile",
+        focus="Tourne la cage thoracique, pas seulement les bras.",
+        steps=(
+            Step("Départ", "Assis, buste incliné en arrière, dos long, pieds au sol."),
+            Step("Rotation · 1 s", "Tourne le buste d'un côté, regard sur les mains, pause 1 s."),
+            Step("Retour · 1 s", "Reviens au centre, puis tourne de l'autre côté."),
         ),
+        do=("Décolle les pieds seulement quand c'est facile",),
         avoid=(
-            "Balancer les bras sans tourner le buste",
-            "Arrondir le dos pour tenir la position",
-            "Aller vite : la rotation est contrôlée",
+            Mistake(
+                "Balancer les bras sans tourner",
+                "Les obliques ne travaillent pas : tourne les épaules.",
+            ),
+            Mistake("Dos arrondi", "La colonne est sous tension : redresse la poitrine."),
+            Mistake("Aller vite", "L'élan remplace les muscles : rotation contrôlée."),
         ),
     ),
     "Dead bug": Guide(
         focus="Le bas du dos reste plaqué au sol, du début à la fin.",
-        tempo="Étends 3 s · reviens 2 s, en soufflant",
-        do=(
-            "Bras tendus vers le plafond, genoux à 90°",
-            "Étends le bras et la jambe opposés, lentement",
-            "Souffle en étendant, ventre rentré",
+        steps=(
+            Step("Départ", "Sur le dos, bras tendus vers le plafond, genoux à 90°."),
+            Step(
+                "Extension · 3 s",
+                "Étends le bras et la jambe opposés, en soufflant, ventre rentré.",
+            ),
+            Step("Retour · 2 s", "Reviens au départ, puis change de côté."),
         ),
+        do=("Pousse le bas du dos vers le sol",),
         avoid=(
-            "Cambrer le dos en étendant la jambe : réduis l'amplitude",
-            "Aller vite ou retenir sa respiration",
-            "Laisser tomber la jambe : elle reste au-dessus du sol",
+            Mistake("Cambrer le dos", "Le bas du dos décolle : réduis l'amplitude."),
+            Mistake(
+                "Aller vite ou retenir sa respiration",
+                "Le ventre se relâche : souffle en étendant.",
+            ),
+            Mistake("Laisser tomber la jambe", "Elle reste au-dessus du sol, sans le toucher."),
         ),
     ),
     "Gainage": Guide(
         focus="Corps aligné de la tête aux talons, fessiers et ventre serrés.",
-        tempo="Statique : tiens la durée, respire normalement",
-        do=(
-            "Coudes sous les épaules, avant-bras à plat",
-            "Serre les fessiers et rentre légèrement le ventre",
-            "Regarde le sol, nuque dans le prolongement du dos",
+        steps=(
+            Step("Position", "Coudes sous les épaules, avant-bras à plat, pieds serrés."),
+            Step(
+                "Tenir", "Serre les fessiers, rentre le ventre, respire normalement, regard au sol."
+            ),
+            Step(
+                "Arrêter", "Arrête dès que le bassin monte ou descend : mieux vaut court et propre."
+            ),
         ),
+        do=("Nuque dans le prolongement du dos",),
         avoid=(
-            "Laisser le bassin monter ou le ventre s'affaisser",
-            "Bloquer sa respiration",
-            "Tenir trop longtemps en perdant la position : arrête-toi",
+            Mistake("Bassin qui monte", "Les abdos ne travaillent plus."),
+            Mistake("Ventre qui s'affaisse", "Le bas du dos se creuse : serre fessiers et ventre."),
+            Mistake("Retenir sa respiration", "Tu te fatigues plus vite : respire."),
         ),
     ),
     "Gainage latéral": Guide(
         focus="Bassin haut : le corps forme une ligne droite de côté.",
-        tempo="Statique : tiens la durée, puis change de côté",
-        do=(
-            "Coude sous l'épaule, pieds empilés (ou un pied devant l'autre)",
-            "Pousse la hanche vers le plafond",
-            "Épaules, hanches et chevilles alignées",
+        steps=(
+            Step("Position", "Sur un avant-bras, coude sous l'épaule, pieds empilés."),
+            Step(
+                "Tenir",
+                "Pousse la hanche vers le plafond : épaules, hanches et chevilles alignées.",
+            ),
+            Step("Changer", "Fais la même durée de l'autre côté."),
         ),
+        do=("Bras libre le long du corps ou sur la hanche",),
         avoid=(
-            "Laisser la hanche descendre vers le sol",
-            "Basculer le buste vers l'avant ou l'arrière",
-            "Faire un seul côté : fais les deux",
+            Mistake("Hanche qui descend", "Le corps s'affaisse et l'effet disparaît."),
+            Mistake("Buste qui bascule", "Tu perds l'alignement : reste de profil."),
+            Mistake("Faire un seul côté", "Déséquilibre : fais les deux."),
         ),
     ),
 }

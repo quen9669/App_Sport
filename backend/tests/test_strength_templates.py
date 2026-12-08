@@ -140,5 +140,6 @@ def test_guides_belong_to_catalogue_exercises_and_reach_the_api(client: TestClie
         e.name for e in EXERCISES
     }  # a renamed exercise must not orphan its guide
     by_name = {e["name"]: e for e in client.get("/api/strength/exercises").json()}
-    assert by_name["Gainage"]["guide"]["do"] and by_name["Gainage"]["guide"]["avoid"]
+    guide = by_name["Gainage"]["guide"]
+    assert guide["steps"] and guide["avoid"][0]["why"]
     assert by_name["Pompes"]["guide"] is None  # not written yet
