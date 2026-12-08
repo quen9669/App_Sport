@@ -142,4 +142,4 @@ def test_guides_belong_to_catalogue_exercises_and_reach_the_api(client: TestClie
     by_name = {e["name"]: e for e in client.get("/api/strength/exercises").json()}
     guide = by_name["Gainage"]["guide"]
     assert guide["steps"] and guide["avoid"][0]["why"]
-    assert by_name["Pompes"]["guide"] is None  # not written yet
+    assert all(len(g.steps) == 3 and len(g.avoid) >= 3 for g in GUIDES.values())
