@@ -476,6 +476,91 @@ EXERCISES: tuple[Exercise, ...] = (
         "Farmers_Walk",
         "Marche en portant une charge lourde dans chaque main. Grip, gainage, jambes.",
     ),
+    # Added 2026-12-08 (owner's request: machines and Smith, more gym exercises).
+    Exercise(
+        "Squat guidé (Smith)",
+        "Jambes",
+        "Smith_Machine_Squat",
+        "Barre guidée sur rails (Smith machine) : pieds un peu devant, descends en gardant le dos droit. Cuisses et fessiers.",
+    ),
+    Exercise(
+        "Fentes à la barre",
+        "Jambes",
+        "Barbell_Lunge",
+        "Barre sur les épaules, grand pas en avant puis descends le genou arrière vers le sol. Une série = un côté.",
+    ),
+    Exercise(
+        "Abducteurs machine",
+        "Jambes",
+        "Thigh_Abductor",
+        "Assis, écarte les genoux contre la résistance. Cible l'extérieur de la hanche et les fessiers.",
+    ),
+    Exercise(
+        "Adducteurs machine",
+        "Jambes",
+        "Thigh_Adductor",
+        "Assis, rapproche les genoux contre la résistance. Cible l'intérieur des cuisses.",
+    ),
+    Exercise(
+        "Soulevé de terre sumo",
+        "Jambes",
+        "Sumo_Deadlift",
+        "Pieds très écartés, mains à l'intérieur des genoux, dos droit, pousse le sol. Cuisses, fessiers et dos.",
+    ),
+    Exercise(
+        "Good morning",
+        "Jambes",
+        "Good_Morning",
+        "Barre sur les trapèzes, penche le buste dos plat en poussant les fesses en arrière. Ischios et lombaires. Charge légère.",
+    ),
+    Exercise(
+        "Extension lombaire inversée",
+        "Dos",
+        "Reverse_Hyperextension",
+        "Allongé sur le ventre sur la machine, remonte les jambes tendues vers l'arrière. Fessiers et bas du dos.",
+    ),
+    Exercise(
+        "Rowing barre en T",
+        "Dos",
+        "T-Bar_Row_with_Handle",
+        "Penché, tire la barre en T vers le ventre en serrant les omoplates. Milieu du dos.",
+    ),
+    Exercise(
+        "Développé couché guidé (Smith)",
+        "Pectoraux",
+        "Smith_Machine_Bench_Press",
+        "Même mouvement que le développé couché, mais la barre est guidée sur rails. Pectoraux, épaules et triceps.",
+    ),
+    Exercise(
+        "Curl biceps machine",
+        "Bras",
+        "Machine_Bicep_Curl",
+        "Assis, bras calés, plie les coudes contre la résistance. Isole le biceps.",
+    ),
+    Exercise(
+        "Extension triceps machine",
+        "Bras",
+        "Machine_Triceps_Extension",
+        "Assis, coudes calés, tends les bras contre la résistance. Isole le triceps.",
+    ),
+    Exercise(
+        "Machine abdos lestée",
+        "Abdos",
+        "Ab_Crunch_Machine",
+        "Assis, charge réglée sur la pile : enroule le buste vers l'avant en contractant les abdos, puis reviens lentement.",
+    ),
+    Exercise(
+        "Crunch sur ballon",
+        "Abdos",
+        "Exercise_Ball_Crunch",
+        "Dos sur un gros ballon, pieds au sol : enroule le buste en contractant les abdos. Le ballon allonge l'amplitude.",
+    ),
+    Exercise(
+        "Relevés de genoux chaise romaine",
+        "Abdos",
+        "Knee_Hip_Raise_On_Parallel_Bars",
+        "Sur la chaise romaine (captain's chair), avant-bras appuyés, dos collé : monte les genoux vers la poitrine sans balancer.",
+    ),
 )
 
 CUSTOM_GROUP = "Mes exercices"  # exercises typed freely in earlier sessions
@@ -565,6 +650,23 @@ MUSCLES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "Triceps_Pushdown": (("triceps",), ()),
     "Triceps_Pushdown_-_Rope_Attachment": (("triceps",), ()),
     "Wide-Grip_Lat_Pulldown": (("upper-back",), ("biceps", "front-deltoids")),
+    "Smith_Machine_Squat": (("quadriceps",), ("calves", "gluteal", "hamstring", "lower-back")),
+    "Barbell_Lunge": (("quadriceps",), ("calves", "gluteal", "hamstring")),
+    "Thigh_Abductor": (("abductors",), ("gluteal",)),
+    "Thigh_Adductor": (("adductor",), ("gluteal", "hamstring")),
+    "Sumo_Deadlift": (
+        ("hamstring",),
+        ("adductor", "forearm", "gluteal", "lower-back", "upper-back", "quadriceps", "trapezius"),
+    ),
+    "Good_Morning": (("hamstring",), ("abs", "gluteal", "lower-back")),
+    "Reverse_Hyperextension": (("hamstring",), ("calves", "gluteal")),
+    "T-Bar_Row_with_Handle": (("upper-back",), ("biceps", "upper-back")),
+    "Smith_Machine_Bench_Press": (("chest",), ("front-deltoids", "triceps")),
+    "Machine_Bicep_Curl": (("biceps",), ()),
+    "Machine_Triceps_Extension": (("triceps",), ()),
+    "Ab_Crunch_Machine": (("abs",), ()),
+    "Exercise_Ball_Crunch": (("abs",), ()),
+    "Knee_Hip_Raise_On_Parallel_Bars": (("abs",), ()),
     "belt_squat": (("quadriceps", "gluteal"), ("hamstring", "adductor", "lower-back")),
 }
 

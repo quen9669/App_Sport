@@ -30,12 +30,12 @@ import {
   addSet,
   defaultsFor,
   elapsedMinutes,
-  formatSet,
   loadDraft,
   removeSet,
   repeatLast,
   saveDraft,
   summarize,
+  updateSet,
   type Draft,
 } from '../utils/strengthDraft'
 
@@ -136,8 +136,18 @@ export default function StrengthPage() {
     if (draft.sets.length === 0) return setError('Ajoute au moins une série')
     const minutes = duration.trim() ? parse(duration) : elapsedMinutes(draft)
     const problem = rangeError(minutes, STRENGTH_BOUNDS.duration_min, 'min')
-    setError(problem)
-    if (problem) return
+    // A set corrected in place can be out of bounds: check them all before sending.
+    const setProblem = draft.sets
+      .map(
+        (set, i) =>
+          rangeError(set.reps, STRENGTH_BOUNDS.reps, `répétitions (série ${i + 1})`) ??
+          (set.weight_kg === null
+            ? null
+            : rangeError(set.weight_kg, STRENGTH_BOUNDS.weight_kg, `kg (série ${i + 1})`)),
+      )
+      .find((message) => message !== null)
+    setError(problem ?? setProblem ?? null)
+    if (problem ?? setProblem) return
     try {
       await createStrengthSession({
         performed_at: draft.startedAt,
@@ -260,21 +270,48 @@ export default function StrengthPage() {
             <h3>
               {draft.sets.length} série{draft.sets.length > 1 ? 's' : ''}
             </h3>
-            <ol className="set-list">
+            <ol className="set-list set-list--edit">
               {draft.sets.map((set, index) => (
                 <li key={index}>
-                  <span>
-                    {set.exercise} : {formatSet(set)}
-                    {set.rpe !== null && <span className="hint"> (effort {set.rpe})</span>}
-                  </span>
-                  <button
-                    type="button"
-                    className="secondary"
-                    aria-label={`Retirer la série ${index + 1}`}
-                    onClick={() => setDraft(removeSet(draft, index))}
-                  >
-                    ×
-                  </button>
+                  <div className="set-edit">
+                    <strong>{set.exercise}</strong>
+                    {/* Reps and load can be corrected in place (typos happen between two sets). */}
+                    <label>
+                      Rép.
+                      <input
+                        inputMode="numeric"
+                        value={set.reps}
+                        aria-label={`Répétitions série ${index + 1}`}
+                        onChange={(e) =>
+                          setDraft(updateSet(draft, index, { reps: parse(e.target.value) }))
+                        }
+                      />
+                    </label>
+                    <label>
+                      Kg
+                      <input
+                        inputMode="decimal"
+                        value={set.weight_kg ?? ''}
+                        aria-label={`Charge série ${index + 1}`}
+                        onChange={(e) =>
+                          setDraft(
+                            updateSet(draft, index, {
+                              weight_kg: e.target.value.trim() ? parse(e.target.value) : null,
+                            }),
+                          )
+                        }
+                      />
+                    </label>
+                    {set.rpe !== null && <span className="hint">effort {set.rpe}</span>}
+                    <button
+                      type="button"
+                      className="secondary"
+                      aria-label={`Retirer la série ${index + 1}`}
+                      onClick={() => setDraft(removeSet(draft, index))}
+                    >
+                      ×
+                    </button>
+                  </div>
                 </li>
               ))}
             </ol>

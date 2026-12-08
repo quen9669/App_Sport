@@ -18,6 +18,20 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 # French catalogue name -> Garmin display name (garminconnect.exercises.BY_NAME).
 GARMIN_NAMES: dict[str, str] = {
+    "Squat guidé (Smith)": "Barbell Back Squat",
+    "Fentes à la barre": "Barbell Lunge",
+    "Abducteurs machine": "Standing Hip Abduction",
+    "Adducteurs machine": "Standing Adduction",
+    "Soulevé de terre sumo": "Sumo Deadlift",
+    "Good morning": "Good Morning",
+    "Extension lombaire inversée": "Bent-knee Reverse Hyperextension",
+    "Rowing barre en T": "T-Bar Row",
+    "Développé couché guidé (Smith)": "Smith Machine Bench Press",
+    "Curl biceps machine": "Cable Biceps Curl",
+    "Extension triceps machine": "Triceps Extension",
+    "Machine abdos lestée": "Weighted Crunch",
+    "Crunch sur ballon": "Swiss Ball Crunch",
+    "Relevés de genoux chaise romaine": "Hanging Knee Raise",
     "Squat": "Barbell Back Squat",
     "Squat avant": "Barbell Front Squat",
     "Squat gobelet": "Goblet Squat",
