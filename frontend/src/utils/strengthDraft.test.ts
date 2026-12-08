@@ -10,6 +10,7 @@ import {
   removeSet,
   repeatLast,
   saveDraft,
+  updateSet,
   summarize,
 } from './strengthDraft'
 
@@ -91,5 +92,15 @@ describe('assignFrom', () => {
       'Fentes',
       'Leg curl',
     ])
+  })
+})
+
+describe('updateSet', () => {
+  it('corrects reps and load of one set only', () => {
+    const set = { exercise: 'Squat', reps: 8, weight_kg: 80, rpe: null }
+    const draft = { startedAt: '2026-12-08T10:00:00Z', sets: [set, { ...set }] }
+    const next = updateSet(draft, 1, { reps: 10, weight_kg: 85 })
+    expect(next.sets[0]).toEqual(set)
+    expect(next.sets[1]).toMatchObject({ reps: 10, weight_kg: 85, exercise: 'Squat' })
   })
 })

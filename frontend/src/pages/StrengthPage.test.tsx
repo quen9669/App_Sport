@@ -100,7 +100,7 @@ describe('StrengthPage', () => {
     await userEvent.clear(screen.getByLabelText('Répétitions'))
     await userEvent.type(screen.getByLabelText('Répétitions'), '12')
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter la série' }))
-    expect(screen.getByText(/Hack squat : 12 rép\./)).toBeInTheDocument()
+    expect(screen.getByLabelText('Répétitions série 1')).toHaveValue('12')
   })
 
   it('fills in a past watch session and links it to the activity', async () => {

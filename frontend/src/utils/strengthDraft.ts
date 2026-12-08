@@ -47,6 +47,11 @@ export function removeSet(draft: Draft, index: number): Draft | null {
   return sets.length > 0 || draft.activityId !== undefined ? { ...draft, sets } : null
 }
 
+/** Correct the reps / load of one set of the draft. */
+export function updateSet(draft: Draft, index: number, patch: Partial<StrengthSetInput>): Draft {
+  return { ...draft, sets: draft.sets.map((set, i) => (i === index ? { ...set, ...patch } : set)) }
+}
+
 /** "Répéter la série" : the same exercise, reps and load as the last set, in one tap. */
 export function repeatLast(draft: Draft): Draft {
   const last = draft.sets.at(-1)
