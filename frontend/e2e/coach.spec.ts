@@ -2,9 +2,16 @@
 // E2E has no API key: the real backend says the coach waits for it. The second
 // test replaces the coach's answer with a recorded stream, to check that the
 // browser shows it piece by piece (the engine itself is tested in pytest).
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 import { openTab } from './nav'
+
+// The Mon plan page also shows a calendar fed by the real database (the ski programme):
+// the tests about the weekly cards leave it empty, so that nothing appears twice.
+const emptyCalendar = (page: Page) =>
+  page.route('**/api/coach/plans/range*', (route) =>
+    route.fulfill({ json: { plans: [], pace_targets: {} } }),
+  )
 
 test('Coach page: waits for the API key, memories can be added', async ({ page }, testInfo) => {
   await page.goto('/')
@@ -201,6 +208,7 @@ test('Mon plan: a run shows its steps and goes to the Garmin watch', async ({ pa
     }),
   )
 
+  await emptyCalendar(page)
   await page.goto('/')
   await openTab(page, 'Coach', 'Mon plan')
   const steps = page.getByRole('list', { name: 'Étapes : Fractionné 6 × 800 m' })

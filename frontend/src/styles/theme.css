@@ -822,6 +822,13 @@ a {
   line-height: 1.35;
 }
 
+/* Smaller lines under today's session: its exercises and the next days. */
+.card-hero span.hero-sub {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--hero-muted);
+}
+
 .card-hero::after {
   color: var(--hero-text);
 }
@@ -2759,4 +2766,82 @@ textarea:focus {
   border-left: 3px solid var(--sport-strength);
   font-size: 0.85rem;
   color: var(--text-muted, inherit);
+}
+
+/* Plan calendar (month grid) and the detail of a session */
+.calendar-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.calendar-head strong {
+  min-width: 9rem;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.calendar-export {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+
+.plan-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.plan-calendar > .hint {
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+.calendar-day {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.1rem;
+  min-height: 3.4rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.calendar-day.outside {
+  opacity: 0.45;
+}
+
+.calendar-day.today {
+  border-color: var(--accent);
+}
+
+.calendar-day.selected {
+  background: var(--bg-subtle);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.calendar-selected {
+  margin: 1rem 0 0.4rem;
+  text-transform: capitalize;
+}
+
+.session-detail {
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.session-detail h3 {
+  margin: 0 0 0.2rem;
+  font-size: 1rem;
+}
+
+.session-text {
+  white-space: pre-line;
 }

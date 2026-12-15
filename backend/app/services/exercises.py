@@ -561,6 +561,92 @@ EXERCISES: tuple[Exercise, ...] = (
         "Knee_Hip_Raise_On_Parallel_Bars",
         "Sur la chaise romaine (captain's chair), avant-bras appuyés, dos collé : monte les genoux vers la poitrine sans balancer.",
     ),
+    # --- Ski programme (poudreuse 2027): exercises of the plan that the catalogue lacked.
+    # No demo photo yet (media=None): the tip carries the key cue.
+    Exercise(
+        "Chaise murale (wall sit)",
+        "Jambes",
+        None,
+        "Dos plaqué au mur, genoux à 90-95°, tibias verticaux : tiens la position sans poser les mains sur les cuisses. Brûlure des quadriceps, comme une longue descente.",
+        bodyweight=True,
+    ),
+    Exercise(
+        "Gliding leg curl",
+        "Jambes",
+        None,
+        "Allongé, talons sur une serviette (sol lisse), bassin haut : fais glisser les talons vers l'avant en 4 s, puis ramène. Ischios et protection du genou.",
+        bodyweight=True,
+    ),
+    Exercise(
+        "Drop landing",
+        "Jambes",
+        None,
+        "Pas dans le vide depuis une marche de 20 cm, réception silencieuse en quart de squat, genou dans l'axe du 2e orteil, immobile 2 s.",
+        bodyweight=True,
+    ),
+    Exercise(
+        "Skater jumps",
+        "Jambes",
+        None,
+        "Saute de côté d'un pied sur l'autre (~1 m), amortis en silence et reste 2 s en équilibre sur une jambe avant de repartir.",
+        bodyweight=True,
+    ),
+    Exercise(
+        "Sauts latéraux (ski hops)",
+        "Jambes",
+        None,
+        "Pieds serrés, genoux souples : rebondis vite de gauche à droite par-dessus une ligne, contacts brefs, buste face à l'avant.",
+        bodyweight=True,
+    ),
+    Exercise(
+        "Leg blasters",
+        "Jambes",
+        None,
+        "Enchaîne sans pause squat, fentes, fentes sautées et squats sautés (réceptions douces), puis 90 s de repos complet.",
+        bodyweight=True,
+    ),
+    Exercise(
+        "McGill curl-up",
+        "Abdos",
+        None,
+        "Sur le dos, mains sous les lombaires : décolle seulement la tête et les omoplates de 3-5 cm, tiens 8 s en respirant. Zéro tension dans la nuque.",
+        bodyweight=True,
+    ),
+    Exercise(
+        "Mobilité cheville (genou au mur)",
+        "Mobilité",
+        None,
+        "Face à un mur, gros orteil à 8-10 cm : pousse le genou vers le mur sans décoller le talon. Souplesse de cheville pour les chaussures de ski.",
+        bodyweight=True,
+    ),
+    Exercise(
+        "Mobilité hanches 90/90",
+        "Mobilité",
+        None,
+        "Assis, deux jambes pliées à 90° : bascule lentement les genoux de l'autre côté en gardant le dos droit. Libère les rotations de hanche.",
+        bodyweight=True,
+    ),
+    Exercise(
+        "Mobilité psoas en fente",
+        "Mobilité",
+        None,
+        "Genou au sol, fesse serrée, ventre rentré : avance le bassin de 2-3 cm sans cambrer les lombaires. Ouvre l'avant de la hanche.",
+        bodyweight=True,
+    ),
+    Exercise(
+        "Mobilité thoracique (mains sur côtes)",
+        "Mobilité",
+        None,
+        "Sur le côté, genoux pliés, main sur les côtes (pas de bras tendu) : fais rouler le haut du dos vers l'arrière en expirant. Sans tirer sur l'épaule.",
+        bodyweight=True,
+    ),
+    Exercise(
+        "Étirement ischios et mollets",
+        "Mobilité",
+        None,
+        "Talon sur une marche basse, dos plat : penche le buste depuis les hanches, contracte 5 s le talon, relâche et gagne 1 cm. Finis pointe de pied tirée.",
+        bodyweight=True,
+    ),
 )
 
 CUSTOM_GROUP = "Mes exercices"  # exercises typed freely in earlier sessions

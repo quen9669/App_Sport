@@ -2,6 +2,7 @@
 // (fractionné) · récup 2 min". Paces come from the backend (`pace_targets`): the
 // screen never computes them, so the watch and the page always agree.
 import type { PaceKey, PaceRange, RunWorkout, WorkoutStep } from '../api/coach'
+import type { TemplateExercise } from '../api/strengthTemplates'
 import { formatPace } from './race'
 
 export type PaceTargets = Partial<Record<PaceKey, PaceRange>>
@@ -64,4 +65,11 @@ export function workoutLines(workout: RunWorkout, targets: PaceTargets): string[
     lines.push(join('Retour au calme', stepLength(step), stepPace(step, targets)))
   }
   return lines
+}
+
+/** "Leg press linéaire : 4 × 6 · 100 kg" (reps) or "Chaise murale : 3 × 45 s" (timed). */
+export function exerciseLine(exercise: TemplateExercise): string {
+  const amount = exercise.reps !== null ? String(exercise.reps) : `${exercise.duration_s} s`
+  const load = exercise.weight_kg ? ` · ${exercise.weight_kg} kg` : ''
+  return `${exercise.name} : ${exercise.sets} × ${amount}${load}`
 }

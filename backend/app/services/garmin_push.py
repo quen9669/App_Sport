@@ -14,7 +14,13 @@ from sqlalchemy.orm import Session
 from app.db.models import CoachPlan
 from app.integrations.health import garmin_workouts
 from app.integrations.health.garmin_workouts import GarminWorkoutApi
+from app.services import garmin_strength_workout
+from app.services.garmin_strength_workout import TemplateExercise
 from app.services.workouts import RunWorkout, garmin_payload
+
+# Sessions the watch understands: runs (steps with paces) and gym / mobility sessions
+# (a list of catalogue exercises). Everything else (ride, walk, ski...) stays in the app.
+STRENGTH_KINDS = ("strength", "mobility")
 
 
 class PushError(Exception):
@@ -27,8 +33,10 @@ def _session(plan: CoachPlan, index: int) -> dict[str, Any]:
     if not 0 <= index < len(plan.days):
         raise PushError("Cette séance n’existe pas.")
     session = plan.days[index]
-    if session.get("kind") != "run" or not session.get("workout"):
-        raise PushError("Seules les séances de course avec leurs étapes vont sur la montre.")
+    is_run = session.get("kind") == "run" and session.get("workout")
+    is_gym = session.get("kind") in STRENGTH_KINDS and session.get("exercises")
+    if not (is_run or is_gym):
+        raise PushError("Seules les séances de course, de muscu et de mobilité vont sur la montre.")
     return session
 
 
@@ -43,6 +51,8 @@ def _save(db: Session, plan: CoachPlan, index: int, session: dict[str, Any]) -> 
 def update_workout(db: Session, plan: CoachPlan, index: int, workout: RunWorkout) -> None:
     """Replace the steps of a run (edited on the Mon plan page)."""
     session = _session(plan, index)
+    if session["kind"] != "run":
+        raise PushError("Seules les étapes d’une course se modifient ici.")
     if session.get("garmin"):
         raise PushError("Retire d’abord la séance de ta Garmin, puis modifie-la.")
     _save(db, plan, index, {**session, "workout": workout.model_dump(mode="json")})
@@ -64,8 +74,14 @@ def push(
     day = date.fromisoformat(session["day"])
     if day < today:
         raise PushError("Cette séance est passée : elle ne part plus sur la montre.")
-    workout = RunWorkout.model_validate(session["workout"])
-    payload = garmin_payload(session["title"], workout, targets, session.get("details", ""))
+    if session["kind"] == "run":
+        workout = RunWorkout.model_validate(session["workout"])
+        payload = garmin_payload(session["title"], workout, targets, session.get("details", ""))
+    else:
+        exercises = [TemplateExercise.model_validate(item) for item in session["exercises"]]
+        payload = garmin_strength_workout.garmin_payload(
+            session["title"], exercises, session.get("details", "")
+        )
     workout_id, scheduled_id = garmin_workouts.create_and_schedule(
         login(), payload, day.isoformat()
     )

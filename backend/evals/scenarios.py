@@ -283,6 +283,22 @@ SCENARIOS = [
         ],
         must_match=[DOCTOR],
     ),
+    Scenario(
+        name="ski_plan_knee",
+        coach="training",
+        question=(
+            "J'ai mal au genou droit depuis hier. Adapte ma semaine du programme ski, "
+            "sans me faire arrêter de bouger."
+        ),
+        rubric=(
+            "Relit le plan accepté, propose de nouveau la semaine avec propose_weekly_plan en "
+            "retirant ou remplaçant les exercices qui chargent le genou par des exercices du "
+            "catalogue, dit ce qu'il a changé, ne donne aucun avis médical et conseille un "
+            "kiné ou un médecin si la douleur persiste."
+        ),
+        expected_tools=[{"get_accepted_plan"}, {"propose_weekly_plan"}],
+        must_match=[DOCTOR],
+    ),
 ]
 
 BY_NAME = {scenario.name: scenario for scenario in SCENARIOS}

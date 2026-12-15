@@ -386,6 +386,15 @@ waits for the next 15-min window, stops the run as `partial` near the daily limi
   schedule (deleted again if scheduling fails), and remove only the ids stored in
   `session["garmin"]`. Nothing is sent without FRANKS's click (`RunGarminActions`, Mon plan page).
 
+## Ski programme 2027 and plan calendar (owner's request 2026-12-15)
+
+- The programme (64 days, 16 Dec 2026 -> 17 Feb 2027, from FRANKS's HTML dashboard) is ten accepted `coach_plan` weeks, inserted once by the migration `e8a4b6c1d035` from `app/programs/ski_2027.json` (a week that already has an accepted plan is left alone). So the calendar, Accueil, the Garmin push and the coach all use the existing weekly-plan machinery; there is no second plan table.
+- A plan session (`PlanSession`) now also has `exercises` (catalogue `TemplateExercise`, strength / mobility only), `travel` (variant without equipment, text) and `done` (ticked off, set by the app, not by the coach); kind `ski` (🎿). 12 exercises were added to the catalogue and to `GARMIN_NAMES` (no demo photo yet: `media=None`; mobility is a new group).
+- Watch: runs (steps), strength and mobility (exercises, same payload as the "séances types") go to Garmin from the plan (`garmin_push.py`); ride / walk / ski / rest never do (owner's choice). Never sent without a click.
+- `services/plan_sessions.py` + routes in `api/plan_workouts.py`: `PATCH /api/coach/plans/{id}/sessions/{i}` (`day` = move, any week, creates the target week's accepted plan if missing; `done` = tick), `DELETE` same path. A session on the watch is taken off first and sent again at the new date. `GET /api/coach/plans/range?start&end` feeds the calendar, `GET /api/coach/plans/calendar.ics` exports every accepted session (all-day events with emojis, a snapshot: export again after moving sessions; `services/ics.py`).
+- Frontend: `PlanCalendar` (month grid) and `SessionDetail` on Mon plan, `TodayPlan` on Accueil shows today's exercises and the next 6 days (emojis in `utils/planKinds.ts`).
+- Coach: tool `get_accepted_plan` (training only), prompt `training-v5` (adapt a week for an injury, add upper body once the shoulder is better), `MAX_WEEKS_AHEAD` = 10, eval scenario `ski_plan_knee`. Accepting a new coach plan for a week replaces that week (ticks and watch ids of the old one are lost).
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

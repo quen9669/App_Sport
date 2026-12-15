@@ -16,12 +16,16 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.coach.tools.base import Tool, ToolContext
 from app.repositories import coach as coach_repo
+from app.services.garmin_strength_workout import TemplateExercise
 from app.services.workouts import RunWorkout
 
-# How far ahead a plan can start: this week or one of the next two.
-MAX_WEEKS_AHEAD = 2
+# How far ahead a plan can start. 10 weeks: the ski programme (to 17 Feb 2027) is stored week
+# by week, and the coach must be able to rewrite any of them (injury, better shoulder...).
+MAX_WEEKS_AHEAD = 10
 
-SessionKind = Literal["run", "ride", "strength", "class", "walk", "mobility", "rest", "other"]
+SessionKind = Literal[
+    "run", "ride", "strength", "class", "walk", "mobility", "rest", "ski", "other"
+]
 
 
 class PlanSession(BaseModel):
@@ -29,7 +33,7 @@ class PlanSession(BaseModel):
     day: date = Field(description="Date of the session (YYYY-MM-DD), inside the planned week.")
     kind: SessionKind = Field(
         description="run, ride, strength (gym), class (Body Pump, cross training), walk, "
-        "mobility (stretching, yoga), rest, other."
+        "mobility (stretching, yoga), rest, ski (days on snow), other."
     )
     title: str = Field(min_length=2, max_length=80, description="Short title in French.")
     duration_min: int = Field(ge=0, le=300, description="Planned duration; 0 for rest.")
@@ -39,7 +43,7 @@ class PlanSession(BaseModel):
         description="Pace or intensity in French, e.g. « 6:00-6:20 /km (endurance) » or « RPE 7 ».",
     )
     details: str = Field(
-        default="", max_length=300, description="Content in French (intervals, exercises...)."
+        default="", max_length=600, description="Content in French (intervals, exercises...)."
     )
     why: str = Field(min_length=3, max_length=200, description="Why this session, in French.")
     workout: RunWorkout | None = Field(
@@ -48,10 +52,22 @@ class PlanSession(BaseModel):
         "repeats with recovery, cool-down) with pace ZONES, not numbers.",
     )
 
+    exercises: list[TemplateExercise] = Field(
+        default_factory=list,
+        max_length=30,
+        description="Strength and mobility only: catalogue exercises (see get_exercise_catalogue) "
+        "with sets and reps (or seconds). They go to the Garmin watch as they are.",
+    )
+    travel: str = Field(
+        default="", max_length=300, description="Optional French variant without equipment."
+    )
+
     @model_validator(mode="after")
     def _workout_for_runs_only(self) -> "PlanSession":
         if self.workout is not None and self.kind != "run":
             raise ValueError("workout is only for kind 'run'")
+        if self.exercises and self.kind not in ("strength", "mobility"):
+            raise ValueError("exercises are only for kind 'strength' or 'mobility'")
         return self
 
 
@@ -98,7 +114,56 @@ def propose_weekly_plan(ctx: ToolContext, args: PlanInput) -> dict[str, Any]:
     }
 
 
+class ReadPlans(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    weeks: int = Field(default=3, ge=1, le=MAX_WEEKS_AHEAD + 1, description="Weeks from this one.")
+
+
+def get_accepted_plan(ctx: ToolContext, args: ReadPlans) -> dict[str, Any]:
+    """The accepted sessions of the next weeks (with exercises), to adapt them."""
+    monday = ctx.today - timedelta(days=ctx.today.weekday())
+    plans = coach_repo.accepted_plans_between(
+        ctx.db, monday, monday + timedelta(weeks=args.weeks - 1)
+    )
+    return {
+        "weeks": [
+            {
+                "week_start": plan.week_start.isoformat(),
+                "summary": plan.summary,
+                "sessions": [
+                    {
+                        key: session[key]
+                        for key in (
+                            "day",
+                            "kind",
+                            "title",
+                            "duration_min",
+                            "intensity",
+                            "details",
+                            "exercises",
+                            "done",
+                        )
+                        if session.get(key)
+                    }
+                    for session in plan.days
+                ],
+            }
+            for plan in plans
+        ]
+    }
+
+
 TOOLS = [
+    Tool(
+        "get_accepted_plan",
+        "The sessions of FRANKS's accepted plan for the next weeks (the ski programme until "
+        "mid-February 2027 included), with their exercises. Read it before changing a week: "
+        "to adapt it (an injury, a better shoulder), propose the whole week again with "
+        "propose_weekly_plan, keeping what still fits.",
+        "relis ton plan en cours",
+        ReadPlans,
+        get_accepted_plan,
+    ),
     Tool(
         "propose_weekly_plan",
         "Propose a structured plan for one ISO week (this week or the next two), when FRANKS "

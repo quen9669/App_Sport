@@ -1,4 +1,5 @@
 import { API_BASE_URL, ApiError, request, sendJson } from './http'
+import type { TemplateExercise } from './strengthTemplates'
 
 export type CoachName = 'training' | 'longevity'
 
@@ -21,7 +22,7 @@ export interface CoachConversation {
 }
 
 export type PlanSessionKind =
-  'run' | 'ride' | 'strength' | 'class' | 'walk' | 'mobility' | 'rest' | 'other'
+  'run' | 'ride' | 'strength' | 'class' | 'walk' | 'mobility' | 'rest' | 'ski' | 'other'
 
 /** One session of a weekly plan (mirrors PlanSessionOut). */
 export interface PlanSession {
@@ -34,6 +35,9 @@ export interface PlanSession {
   why: string
   workout?: RunWorkout | null // runs: warm-up, blocks, cool-down
   garmin?: GarminSent | null // set once sent to Garmin Connect
+  exercises?: TemplateExercise[] // strength / mobility: catalogue exercises
+  travel?: string // variant without equipment
+  done?: boolean // ticked off by FRANKS
 }
 
 /** Pace zones of a workout step; "none" = no pace target (free jog). */
@@ -153,6 +157,25 @@ export const sendSessionToGarmin = (planId: number, index: number) =>
 
 export const removeSessionFromGarmin = (planId: number, index: number) =>
   request<CoachPlan>('DELETE', `${sessionPath(planId, index)}/garmin`)
+
+// Calendar: every accepted plan touching a period, and what FRANKS does with one session.
+export interface PlansRange {
+  plans: CoachPlan[]
+  pace_targets: CurrentPlans['pace_targets']
+}
+
+export const fetchPlansRange = (start: string, end: string) =>
+  request<PlansRange>('GET', `/api/coach/plans/range?start=${start}&end=${end}`)
+
+/** Move a session to another day (any week) and/or tick it off. */
+export const changeSession = (
+  planId: number,
+  index: number,
+  change: { day?: string; done?: boolean },
+) => sendJson<CoachPlan>('PATCH', sessionPath(planId, index), change)
+
+export const deleteSession = (planId: number, index: number) =>
+  request<CoachPlan>('DELETE', sessionPath(planId, index))
 
 /**
  * Ask the coach and receive its answer piece by piece.
