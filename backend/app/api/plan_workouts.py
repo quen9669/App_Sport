@@ -1,14 +1,15 @@
-"""Runs of the accepted plan: edit their steps, send them to Garmin, take them back.
+"""Sessions of the accepted plan: send to Garmin (runs, gym, mobility), tick off, move, delete.
 
 Thin routes: the rules live in ``services/garmin_push.py``. Every answer is the
 updated plan, so the Mon plan page simply redraws it.
 """
 
 from collections.abc import Callable
-from datetime import datetime
+from datetime import date, datetime
 from typing import cast
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, model_validator
 from sqlalchemy.orm import Session
 
 from app.api.coach import PlanOut
@@ -20,7 +21,7 @@ from app.dependencies import get_now
 from app.integrations.health.garmin_workouts import GarminWorkoutApi
 from app.integrations.health.provider import HealthProviderError
 from app.repositories import coach as coach_repo
-from app.services import garmin_push
+from app.services import garmin_push, plan_sessions
 from app.services.garmin_push import PushError
 from app.services.jobs import garmin_login_once, is_garmin_configured
 from app.services.race.predictor import race_report
@@ -115,6 +116,63 @@ def remove_session_from_garmin(
     plan = _plan(db, plan_id)
     try:
         garmin_push.remove(db, plan, index, _require_login(login))
+    except PushError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+    except HealthProviderError:
+        raise _garmin_failed() from None
+    return PlanOut.model_validate(plan_data(plan))
+
+
+class SessionChange(BaseModel):
+    """What FRANKS changes on a session: its day (move) or whether it is done (validate)."""
+
+    day: date | None = None
+    done: bool | None = None
+
+    @model_validator(mode="after")
+    def _something(self) -> "SessionChange":
+        if self.day is None and self.done is None:
+            raise ValueError("give day or done")
+        return self
+
+
+@router.patch("/{plan_id}/sessions/{index}", response_model=PlanOut)
+def change_session(
+    plan_id: int,
+    index: int,
+    change: SessionChange,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    login: GarminLogin | None = Depends(get_garmin_workout_login),
+    now: datetime = Depends(get_now),
+) -> PlanOut:
+    """Move a session to another day (any week) and/or tick it off. Answers the plan holding it."""
+    plan = _plan(db, plan_id)
+    try:
+        if change.done is not None:
+            plan_sessions.set_done(db, plan, index, change.done)
+        if change.day is not None:
+            targets = pace_targets(race_report(db, settings.app_timezone, now).zones)
+            today = local_today(settings.app_timezone, now)
+            plan = plan_sessions.move(db, plan, index, change.day, login, targets, today, now)
+    except PushError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+    except HealthProviderError:
+        raise _garmin_failed() from None
+    return PlanOut.model_validate(plan_data(plan))
+
+
+@router.delete("/{plan_id}/sessions/{index}", response_model=PlanOut)
+def delete_session(
+    plan_id: int,
+    index: int,
+    db: Session = Depends(get_db),
+    login: GarminLogin | None = Depends(get_garmin_workout_login),
+) -> PlanOut:
+    """Delete a session (and its copy on the watch, if any). Answers the updated plan."""
+    plan = _plan(db, plan_id)
+    try:
+        plan_sessions.delete(db, plan, index, login)
     except PushError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
     except HealthProviderError:

@@ -139,8 +139,8 @@ def test_invalid_plans_are_errors_for_the_model(db: Session) -> None:
     assert call(db, "propose_weekly_plan", outside)[1]
     too_long = {**PLAN, "sessions": [{**PLAN["sessions"][0], "duration_min": 600}]}
     assert call(db, "propose_weekly_plan", too_long)[1]
-    far, _ = call(db, "propose_weekly_plan", {**PLAN, "week_start": "2026-12-07"})
-    assert "error" in far  # more than two weeks ahead
+    far, _ = call(db, "propose_weekly_plan", {**PLAN, "week_start": "2027-02-01"})
+    assert "error" in far  # more than ten weeks ahead
 
 
 def test_engine_streams_the_plan_card(db: Session, settings: Settings) -> None:

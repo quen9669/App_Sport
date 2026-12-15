@@ -163,4 +163,35 @@ def accepted_plan(db: Session, week_start: date) -> CoachPlan | None:
     )
 
 
+def accepted_plans_between(db: Session, first_monday: date, last_monday: date) -> list[CoachPlan]:
+    """The accepted plans of the weeks starting from ``first_monday`` to ``last_monday``."""
+    return list(
+        db.scalars(
+            select(CoachPlan)
+            .where(
+                CoachPlan.status == "accepted",
+                CoachPlan.week_start >= first_monday,
+                CoachPlan.week_start <= last_monday,
+            )
+            .order_by(CoachPlan.week_start)
+        )
+    )
+
+
+def create_accepted_plan(db: Session, coach: str, week_start: date, summary: str) -> CoachPlan:
+    """An empty accepted plan, for a week that receives a session moved from another week."""
+    plan = CoachPlan(
+        coach=coach,
+        conversation_id=None,
+        week_start=week_start,
+        summary=summary,
+        days=[],
+        status="accepted",
+        decided_at=utc_now(),
+    )
+    db.add(plan)
+    db.flush()
+    return plan
+
+
 # --- Call log --------------------------------------------------------------------------

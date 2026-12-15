@@ -1,5 +1,5 @@
-// Under a run of the accepted plan (Mon plan page): send it to the Garmin watch,
-// take it back, or edit its steps first. Nothing goes to Garmin without a click.
+// Under a run, gym or mobility session of the accepted plan: send it to the Garmin watch,
+// take it back, or (runs) edit its steps first. Nothing goes to Garmin without a click.
 import { useState } from 'react'
 
 import {
@@ -23,7 +23,8 @@ export default function RunGarminActions({ plan, index, onPlanChange }: Props) {
   const [editing, setEditing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  if (!session?.workout) return null
+  // Runs carry steps, gym and mobility sessions carry exercises: both can go to the watch.
+  if (!session?.workout && !session?.exercises?.length) return null
 
   async function run(action: () => Promise<CoachPlan>) {
     setBusy(true)
@@ -37,7 +38,7 @@ export default function RunGarminActions({ plan, index, onPlanChange }: Props) {
     }
   }
 
-  if (editing) {
+  if (editing && session.workout) {
     return (
       <WorkoutEditor
         workout={session.workout}
@@ -79,14 +80,16 @@ export default function RunGarminActions({ plan, index, onPlanChange }: Props) {
           >
             {busy ? 'Envoi…' : 'Envoyer sur ma Garmin'}
           </button>
-          <button
-            type="button"
-            className="secondary"
-            disabled={busy}
-            onClick={() => setEditing(true)}
-          >
-            Modifier les étapes
-          </button>
+          {session.workout && (
+            <button
+              type="button"
+              className="secondary"
+              disabled={busy}
+              onClick={() => setEditing(true)}
+            >
+              Modifier les étapes
+            </button>
+          )}
         </>
       )}
       {error && (

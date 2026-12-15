@@ -1,0 +1,1834 @@
+[
+ {
+  "week_start": "2026-12-14",
+  "summary": "Semaine 0 · Déplacement Sans Matériel (0 Vélo)",
+  "sessions": [
+   {
+    "day": "2026-12-16",
+    "kind": "run",
+    "title": "Course Z2 Cadence + Mobilité",
+    "duration_min": 45,
+    "intensity": "136–151 bpm · 160–164 ppm",
+    "details": "Mobilité détaillée (Fiches 1 à 5, 12 min).\nCourse 30 min en Z2 stricte (136–151 bpm, 6:25–6:45/km), cadence cible 160–164 ppm.\nFin : 3×30 s équilibre sur 1 pied.",
+    "why": "Récupérer des quads du 15 déc., installer la cadence 1m94 (160–164 ppm) et démarrer la mobilité cheville/hanche.",
+    "travel": "Identique (route, parc ou tapis d’hôtel).",
+    "workout": {
+     "warmup": {
+      "duration_s": 300,
+      "pace": "easy"
+     },
+     "blocks": [
+      {
+       "repeats": 1,
+       "work": {
+        "duration_s": 1500,
+        "pace": "easy"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "day": "2026-12-17",
+    "kind": "strength",
+    "title": "Renfo B Sans Matos (LCA + Abdos)",
+    "duration_min": 40,
+    "intensity": "",
+    "details": "Marche matin 10m faite → 1×15 ponts fessiers légers (2 min).\nPont Fessier Unilatéral au sol : 4×10/jambe (pause 2 s haut).\nGliding Leg Curl sur serviette/chaussettes : 3×8–10 (4 s glissement).\nAdduction coussin entre genoux (6×10 s) + Abducteurs debout/élastique (3×15).\nAbdos Épaule-Safe : Dead Bug mains sur genoux 3×8/j + McGill Curl-Up 3×6 (8 s).",
+    "why": "Réveiller ischios/fessiers + abdos 100% épaule-safe sans aucun matériel de salle.",
+    "travel": "100% réalisable en chambre d’hôtel avec une serviette et un oreiller !",
+    "exercises": [
+     {
+      "name": "Hip thrust",
+      "sets": 4,
+      "rest_s": 60,
+      "reps": 10
+     },
+     {
+      "name": "Gliding leg curl",
+      "sets": 3,
+      "rest_s": 75,
+      "reps": 8
+     },
+     {
+      "name": "Adducteurs machine",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 15
+     },
+     {
+      "name": "Dead bug",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 8
+     },
+     {
+      "name": "McGill curl-up",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     }
+    ]
+   },
+   {
+    "day": "2026-12-18",
+    "kind": "run",
+    "title": "Course Z2 (Remplace Vélo)",
+    "duration_min": 45,
+    "intensity": "136–151 bpm · 160–164 ppm",
+    "details": "5 min Z1 → 30 min Z2 stricte (136–151 bpm, 6:20–6:45/km, cadence 160–164 ppm) → 5 min marche Z1.\nMobilité Psoas + Ischios (5 min).",
+    "why": "Remplace le vélo pendant ton déplacement : 40 min d’endurance Z2 pure sans impact excessif.",
+    "travel": "Identique sur tapis d’hôtel ou parcours plat/souple (herbe/chemin si possible).",
+    "workout": {
+     "warmup": {
+      "duration_s": 300,
+      "pace": "easy"
+     },
+     "blocks": [
+      {
+       "repeats": 1,
+       "work": {
+        "duration_s": 1800,
+        "pace": "easy"
+       }
+      }
+     ],
+     "cooldown": {
+      "duration_s": 600,
+      "pace": "none"
+     }
+    }
+   },
+   {
+    "day": "2026-12-19",
+    "kind": "walk",
+    "title": "Marche Côtes / Escaliers Z2 + M12",
+    "duration_min": 50,
+    "intensity": "136–151 bpm",
+    "details": "40 min marche rapide en côte / escaliers / tapis pente 10–12% (3,8–4,5 km/h) en Z2 (136–151 bpm), SANS SAC.\nMobilité complète 12 min (Fiches 1 à 5).",
+    "why": "Faire travailler fessiers et mollets en montée sans aucun sac sur tes épaules.",
+    "travel": "40 min montées/descentes d’escaliers d’hôtel ou colline en Z2 + Mobilité 12 min."
+   },
+   {
+    "day": "2026-12-20",
+    "kind": "rest",
+    "title": "Repos Complet & Récup",
+    "duration_min": 0,
+    "intensity": "",
+    "details": "Repos sportif (marche libre 30 min si envie, viser 8 000 pas, sommeil 8h).",
+    "why": "Assimiler la semaine avant d’attaquer lundi/mercredi.",
+    "travel": "Idem."
+   }
+  ]
+ },
+ {
+  "week_start": "2026-12-21",
+  "summary": "Semaine 1 · Petite Salle (23–27) & Noël (0 Vélo)",
+  "sessions": [
+   {
+    "day": "2026-12-21",
+    "kind": "mobility",
+    "title": "Repos Actif & Mobilité Détaillée",
+    "duration_min": 15,
+    "intensity": "",
+    "details": "Mobilité complète (Fiches 1 à 5, 12–15 min).",
+    "why": "Garder le lundi calme et préparer chevilles/hanches avant le bloc petite salle.",
+    "travel": "Idem en chambre.",
+    "exercises": [
+     {
+      "name": "Mobilité cheville (genou au mur)",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Mobilité hanches 90/90",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 60
+     },
+     {
+      "name": "Mobilité psoas en fente",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Mobilité thoracique (mains sur côtes)",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 45
+     },
+     {
+      "name": "Étirement ischios et mollets",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 30
+     }
+    ]
+   },
+   {
+    "day": "2026-12-22",
+    "kind": "run",
+    "title": "Course Z2 + Éducatifs Cadence",
+    "duration_min": 45,
+    "intensity": "136–151 bpm · 160–164 ppm",
+    "details": "10 min Z1 → 25 min Z2 (136–151 bpm, 6:20–6:40/km, 160–164 ppm) → 4×20 s foulée véloce (172 ppm) / 40 s trot → 5 min calme.",
+    "why": "On place le cardio mardi pour profiter de l’accès petite salle mercredi 23 et samedi 26 !",
+    "travel": "Même protocole sur tapis ou route.",
+    "workout": {
+     "warmup": {
+      "duration_s": 600,
+      "pace": "easy"
+     },
+     "blocks": [
+      {
+       "repeats": 1,
+       "work": {
+        "duration_s": 1500,
+        "pace": "easy"
+       }
+      }
+     ],
+     "cooldown": {
+      "duration_s": 300,
+      "pace": "none"
+     }
+    }
+   },
+   {
+    "day": "2026-12-23",
+    "kind": "strength",
+    "title": "Renfo A « Petite Salle » (Quads + Abdos)",
+    "duration_min": 50,
+    "intensity": "",
+    "details": "Marche matin 10m faite → 2 gammes montantes sur le 1er exercice (1×10 à 45%, 1×5 à 70%).\nPresse à cuisses (ou Squat cale 2 cm contre mur/guidé) : 4×8 tempo 3-1-1-0 (110–130 kg si presse).\nFente Statique / Bulgare basse : 3×8/j tempo 3-1-1-0 (PDC ou haltères légers UNIQUEMENT si 0 douleur épaule).\nWall Sit 95° : 3×45 s · Drop Landing bilatéral (marche 20 cm) : 3×6 (stop 2 s).\nAbdos Épaule-Safe : Dead Bug mains genoux 3×10/j + McGill Curl-Up 3×6 (8 s).",
+    "why": "Profiter des quelques équipements de la petite salle (presse ou squat guidé + haltères/disques) sans charger les épaules.",
+    "travel": "Squat cale livre 4×10 (4-1-1-0) + Fente Bulgare lit 3×8/j + Wall Sit 3×45 s + Drop Landing 3×6 + Abdos McGill.",
+    "exercises": [
+     {
+      "name": "Leg press linéaire",
+      "sets": 4,
+      "rest_s": 120,
+      "reps": 6,
+      "weight_kg": 100
+     },
+     {
+      "name": "Hack squat",
+      "sets": 4,
+      "rest_s": 90,
+      "reps": 12
+     },
+     {
+      "name": "Fentes bulgares",
+      "sets": 3,
+      "rest_s": 75,
+      "reps": 8
+     },
+     {
+      "name": "Chaise murale (wall sit)",
+      "sets": 3,
+      "rest_s": 60,
+      "duration_s": 45
+     },
+     {
+      "name": "Drop landing",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     },
+     {
+      "name": "Dead bug",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 8
+     },
+     {
+      "name": "McGill curl-up",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     }
+    ]
+   },
+   {
+    "day": "2026-12-24",
+    "kind": "run",
+    "title": "Course Légère Matin + Mobilité (Réveillon)",
+    "duration_min": 40,
+    "intensity": "136–146 bpm · 160–164 ppm",
+    "details": "30 min course facile Z2 basse (136–146 bpm, 6:25–6:45/km, 160–164 ppm) + 10 min Mobilité détaillée.\nSoirée : applique eau + repas protéiné !",
+    "why": "Footing Z2 facile le matin avant le réveillon pour rester frais pour la petite salle du 26.",
+    "travel": "Identique (30 min footing/marche rapide + Mobilité).",
+    "workout": {
+     "warmup": {
+      "duration_s": 300,
+      "pace": "easy"
+     },
+     "blocks": [
+      {
+       "repeats": 1,
+       "work": {
+        "duration_s": 1500,
+        "pace": "easy"
+       }
+      }
+     ],
+     "cooldown": {
+      "duration_s": 600,
+      "pace": "none"
+     }
+    }
+   },
+   {
+    "day": "2026-12-25",
+    "kind": "rest",
+    "title": "Noël — Repos Complet",
+    "duration_min": 0,
+    "intensity": "",
+    "details": "Repos complet (option : 30 min balade Z1).",
+    "why": "Profiter à 100%, boire 2,5–3 L d’eau + électrolytes, marche digestive tranquille si envie.",
+    "travel": "Idem."
+   },
+   {
+    "day": "2026-12-26",
+    "kind": "strength",
+    "title": "Renfo B « Petite Salle » (LCA + Abdos)",
+    "duration_min": 50,
+    "intensity": "",
+    "details": "2 gammes montantes Hip Thrust léger (1×10, 1×6).\nHip Thrust banc (disque sur bassin) ou Pont 1 jambe : 4×10 (pause 2 s en haut).\nLeg Curl machine (si dispo) ou Gliding Curl serviette : 3×10 (4 s retour).\nAbducteurs machine/bande (3×15) + Adduction coussin (6×10 s).\nSkater Jumps : 3×5/côté (stop 2 s) + Pont fessier marché 3×10/j + Relevés bassin sol 3×10.",
+    "why": "2e séance « petite salle » axée 100% chaîne postérieure, protection du LCA et abdos sans épaule.",
+    "travel": "Pont fessier 1 jambe 4×12/j + Gliding Curl serviette 3×10 + Adduction coussin + Monster Walk + Skater Jumps + Abdos sol.",
+    "exercises": [
+     {
+      "name": "Hip thrust",
+      "sets": 4,
+      "rest_s": 60,
+      "reps": 10
+     },
+     {
+      "name": "Gliding leg curl",
+      "sets": 3,
+      "rest_s": 75,
+      "reps": 8
+     },
+     {
+      "name": "Adducteurs machine",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 15
+     },
+     {
+      "name": "Skater jumps",
+      "sets": 3,
+      "rest_s": 60,
+      "reps": 8
+     },
+     {
+      "name": "Pont fessier",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 10
+     },
+     {
+      "name": "McGill curl-up",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     }
+    ]
+   },
+   {
+    "day": "2026-12-27",
+    "kind": "rest",
+    "title": "Repos Complet (Fin Petite Salle)",
+    "duration_min": 0,
+    "intensity": "",
+    "details": "Repos sportif + Mobilité Psoas & Ischios (8 min) si envie.",
+    "why": "Récupérer des deux séances petite salle avant la semaine de Bayonne.",
+    "travel": "Idem."
+   }
+  ]
+ },
+ {
+  "week_start": "2026-12-28",
+  "summary": "Semaine 2 · Bayonne (31–3) · Sans Équipement (0 Vélo)",
+  "sessions": [
+   {
+    "day": "2026-12-28",
+    "kind": "mobility",
+    "title": "Repos Actif & Mobilité Détaillée",
+    "duration_min": 15,
+    "intensity": "",
+    "details": "Mobilité complète (Fiches 1 à 5, 15 min).",
+    "why": "Entrer frais dans la semaine du Nouvel An.",
+    "travel": "Idem.",
+    "exercises": [
+     {
+      "name": "Mobilité cheville (genou au mur)",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Mobilité hanches 90/90",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 60
+     },
+     {
+      "name": "Mobilité psoas en fente",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Mobilité thoracique (mains sur côtes)",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 45
+     },
+     {
+      "name": "Étirement ischios et mollets",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 30
+     }
+    ]
+   },
+   {
+    "day": "2026-12-29",
+    "kind": "strength",
+    "title": "Renfo A Sans Matos (4s Descente)",
+    "duration_min": 45,
+    "intensity": "",
+    "details": "2 gammes montantes Squat PDC (1×10, 1×8).\nSquat talons surélevés (cale livre 2 cm) : 4×12 tempo 4-1-1-0.\nFentes Bulgares pied sur lit/canapé : 4×8/j tempo 4-1-1-0.\nWall Sit 95° : 3×60 s · Drop Landing unilatéral (marche) : 3×4/j.\nDead Bug mains genoux 3×10/j + McGill Curl-Up 3×6 (8 s).",
+    "why": "Augmenter le temps sous tension excentrique (4 s de descente) sans aucune machine.",
+    "travel": "100% sans matériel.",
+    "exercises": [
+     {
+      "name": "Hack squat",
+      "sets": 4,
+      "rest_s": 90,
+      "reps": 12
+     },
+     {
+      "name": "Fentes bulgares",
+      "sets": 3,
+      "rest_s": 75,
+      "reps": 8
+     },
+     {
+      "name": "Chaise murale (wall sit)",
+      "sets": 3,
+      "rest_s": 60,
+      "duration_s": 45
+     },
+     {
+      "name": "Drop landing",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     },
+     {
+      "name": "Dead bug",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 8
+     },
+     {
+      "name": "McGill curl-up",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     }
+    ]
+   },
+   {
+    "day": "2026-12-30",
+    "kind": "run",
+    "title": "Course Z2 Cadence (Pré-Bayonne)",
+    "duration_min": 45,
+    "intensity": "136–151 bpm · 160–164 ppm",
+    "details": "5 min Z1 → 35 min Z2 (136–151 bpm, 6:15–6:40/km, 160–164 ppm) → 5 min Z1.",
+    "why": "45 min régulières en Z2 avant le départ pour Bayonne.",
+    "travel": "Identique (route ou tapis).",
+    "workout": {
+     "warmup": {
+      "duration_s": 300,
+      "pace": "easy"
+     },
+     "blocks": [
+      {
+       "repeats": 1,
+       "work": {
+        "duration_s": 2100,
+        "pace": "easy"
+       }
+      }
+     ],
+     "cooldown": {
+      "duration_s": 300,
+      "pace": "none"
+     }
+    }
+   },
+   {
+    "day": "2026-12-31",
+    "kind": "run",
+    "title": "Bayonne : Course Matin + Abdos",
+    "duration_min": 45,
+    "intensity": "Z2 puis Z4 (168–178)",
+    "details": "10 min Z1–Z2 → 20 min Z2 (136–151 bpm, 162 ppm) + 5×30 s en côte (ou allure Z4 5:25/km) / 60 s marche → 5 min calme.\nFin : Dead Bug 3×10/j + Pont fessier marché 3×10/j.",
+    "why": "Séance tonique le matin à Bayonne (Nive / Adour) avant le réveillon du 31 !",
+    "travel": "100% en extérieur sans équipement.",
+    "workout": {
+     "warmup": {
+      "duration_s": 600,
+      "pace": "easy"
+     },
+     "blocks": [
+      {
+       "repeats": 1,
+       "work": {
+        "duration_s": 1200,
+        "pace": "easy"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "day": "2027-01-01",
+    "kind": "rest",
+    "title": "Bayonne — Jour de l’An Repos",
+    "duration_min": 0,
+    "intensity": "",
+    "details": "Repos sportif (balade Z1 libre si envie) + coucher tôt.",
+    "why": "Récupération totale, hydratation (3 L eau + électrolytes) et marche digestive libre.",
+    "travel": "Idem."
+   },
+   {
+    "day": "2027-01-02",
+    "kind": "strength",
+    "title": "Bayonne : Renfo B Sans Matos (LCA)",
+    "duration_min": 40,
+    "intensity": "",
+    "details": "1×15 ponts fessiers légers.\nPont Fessier Unilatéral : 4×12/j (pause 2 s haut).\nGliding Leg Curl serviette : 4×8–10 (4 s descente).\nAdduction coussin (6×10 s) + Monster Walk élastique (3×15) + Skater Jumps (3×6/côté, stop 2 s).\nMcGill Curl-Up 3×6 (8 s) + Relevés bassin sol 3×12.",
+    "why": "Chaîne postérieure complète et abdos en chambre/appartement à Bayonne (vérifie le feu tricolore Garmin).",
+    "travel": "100% sans équipement de salle.",
+    "exercises": [
+     {
+      "name": "Hip thrust",
+      "sets": 4,
+      "rest_s": 60,
+      "reps": 10
+     },
+     {
+      "name": "Gliding leg curl",
+      "sets": 3,
+      "rest_s": 75,
+      "reps": 8
+     },
+     {
+      "name": "Adducteurs machine",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 15
+     },
+     {
+      "name": "Skater jumps",
+      "sets": 3,
+      "rest_s": 60,
+      "reps": 8
+     },
+     {
+      "name": "McGill curl-up",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     }
+    ]
+   },
+   {
+    "day": "2027-01-03",
+    "kind": "run",
+    "title": "Bayonne : Sortie Longue Z2 Côte Basque",
+    "duration_min": 55,
+    "intensity": "136–151 bpm · 160–164 ppm",
+    "details": "45–50 min course/marche active en côtes en Z2 (136–151 bpm, 160–164 ppm).\nMobilité détaillée 10 min en rentrant.",
+    "why": "Remplace vélo/D+ de fin de semaine par une belle sortie Z2 vallonnée (Biarritz/Anglet/Bayonne) + Mobilité.",
+    "travel": "100% extérieur sans matériel.",
+    "workout": {
+     "warmup": {
+      "duration_s": 300,
+      "pace": "easy"
+     },
+     "blocks": [
+      {
+       "repeats": 1,
+       "work": {
+        "duration_s": 2400,
+        "pace": "easy"
+       }
+      }
+     ],
+     "cooldown": {
+      "duration_s": 600,
+      "pace": "none"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "week_start": "2027-01-04",
+  "summary": "Semaine 3 · Retour Salle & 🎿 Week-End Ski #1",
+  "sessions": [
+   {
+    "day": "2027-01-04",
+    "kind": "mobility",
+    "title": "Repos Actif & Mobilité Détaillée",
+    "duration_min": 15,
+    "intensity": "",
+    "details": "Mobilité complète (Fiches 1 à 5, 15 min).",
+    "why": "Récupérer du trajet Bayonne et préparer la reprise en salle mardi.",
+    "travel": "Idem.",
+    "exercises": [
+     {
+      "name": "Mobilité cheville (genou au mur)",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Mobilité hanches 90/90",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 60
+     },
+     {
+      "name": "Mobilité psoas en fente",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Mobilité thoracique (mains sur côtes)",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 45
+     },
+     {
+      "name": "Étirement ischios et mollets",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 30
+     }
+    ]
+   },
+   {
+    "day": "2027-01-05",
+    "kind": "strength",
+    "title": "Renfo A Salle (4 jours avant Ski !)",
+    "duration_min": 55,
+    "intensity": "",
+    "details": "2 gammes montantes Leg Press (1×10 à 70 kg, 1×5 à 105 kg).\nLeg Press (2 jambes, tempo 4-1-1-0) : 4×8 à 135–150 kg.\nHack Squat ou Squat cale 2 cm : 3×8 tempo 3-1-1-0 (110–125 kg).\nFente Bulgare : 3×8/j (PDC ou léger si 0 épaule) · Wall Sit 95° : 3×60 s.\nAbdos : Dead Bug mains genoux 3×10/j + McGill Curl-Up 3×6 (8 s).",
+    "why": "Séance solide en salle MAIS placée mardi (96h avant le ski de samedi) pour arriver jambes fraîches sur les pistes.",
+    "travel": "Squat cale livre 4×12 (4-1-1-0) + Fentes Bulgares 4×8/j + Wall Sit 3×60 s + Abdos McGill.",
+    "exercises": [
+     {
+      "name": "Leg press linéaire",
+      "sets": 4,
+      "rest_s": 120,
+      "reps": 6,
+      "weight_kg": 100
+     },
+     {
+      "name": "Hack squat",
+      "sets": 4,
+      "rest_s": 90,
+      "reps": 12
+     },
+     {
+      "name": "Fentes bulgares",
+      "sets": 3,
+      "rest_s": 75,
+      "reps": 8
+     },
+     {
+      "name": "Chaise murale (wall sit)",
+      "sets": 3,
+      "rest_s": 60,
+      "duration_s": 45
+     },
+     {
+      "name": "Dead bug",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 8
+     },
+     {
+      "name": "McGill curl-up",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     }
+    ]
+   },
+   {
+    "day": "2027-01-06",
+    "kind": "ride",
+    "title": "Vélo Z2 + Touches Big Gear",
+    "duration_min": 45,
+    "intensity": "136–151 bpm · 85 rpm",
+    "details": "10m Z1 → 20m Z2 (85 rpm, 136–151 bpm) → 3×3 min Z3 Big Gear (55–60 rpm, 152–162 bpm) / 2m Z1 → 5m calme.",
+    "why": "Reprise du vélo sans choc pour drainer les jambes d’hier.",
+    "travel": "Course Z2 40 min (136–151 bpm, 160–164 ppm)."
+   },
+   {
+    "day": "2027-01-07",
+    "kind": "strength",
+    "title": "Renfo B ALLÉGÉ Pré-Ski (LCA + Abdos)",
+    "duration_min": 35,
+    "intensity": "",
+    "details": "1×12 Hip Thrust léger.\nHip Thrust (ou Pont 1 jambe) : 3×8 (60–70 kg, RIR 3, zéro épuisement).\nLeg Curl assis/allongé (2 jambes) : 3×8 (55–60 kg, contrôlé).\nAbducteurs machine/bande : 3×12 · Drop Landing unilatéral : 2×4/j · Ski Hops : 2×15 s.\nAbdos : Pont marché 2×10/j + Dead Bug 2×8/j.",
+    "why": "Séance courte à 48h du ski : activer ischios, abducteurs et abdos SANS créer de courbatures pour samedi.",
+    "travel": "Pont 1 jambe 3×8/j + Gliding Curl 2×8 + Monster Walk 2×15 + Drop Landing 2×4/j + Dead Bug 2×8/j.",
+    "exercises": [
+     {
+      "name": "Hip thrust",
+      "sets": 4,
+      "rest_s": 60,
+      "reps": 10
+     },
+     {
+      "name": "Gliding leg curl",
+      "sets": 3,
+      "rest_s": 75,
+      "reps": 8
+     },
+     {
+      "name": "Adducteurs machine",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 15
+     },
+     {
+      "name": "Drop landing",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     },
+     {
+      "name": "Sauts latéraux (ski hops)",
+      "sets": 3,
+      "rest_s": 40,
+      "duration_s": 20
+     },
+     {
+      "name": "Pont fessier",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 10
+     },
+     {
+      "name": "Dead bug",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 8
+     }
+    ]
+   },
+   {
+    "day": "2027-01-08",
+    "kind": "mobility",
+    "title": "Repos Pré-Ski & Mobilité Chevilles",
+    "duration_min": 15,
+    "intensity": "",
+    "details": "Mobilité Cheville genou-au-mur + Hanches 90/90 + Psoas (12 min) · 0 séance cardio/muscu.",
+    "why": "Jambes 100% fraîches pour le week-end ski demain. Hydratation + préparation sac (sangle hanches).",
+    "travel": "Idem.",
+    "exercises": [
+     {
+      "name": "Mobilité cheville (genou au mur)",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Mobilité hanches 90/90",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 60
+     },
+     {
+      "name": "Mobilité psoas en fente",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     }
+    ]
+   },
+   {
+    "day": "2027-01-09",
+    "kind": "ski",
+    "title": "SKI JOUR 1 (Terrain Réel !)",
+    "duration_min": 0,
+    "intensity": "",
+    "details": "Matin : 4 min réveil debout avant la 1re benne.\nSur neige : appui languette avant, bois 500 mL/2h, stoppe à 15h30–16h avant épuisement.\nAprès-ski : 10 min jambes contre le mur + Mobilité Psoas/Ischios + collation protéines/glucides.",
+    "why": "Appliquer la posture centrée (chevilles fléchies), tester la ceinture ventrale du sac sur les hanches et garder de la marge.",
+    "travel": "Idem — profite bien !"
+   },
+   {
+    "day": "2027-01-10",
+    "kind": "ski",
+    "title": "SKI JOUR 2 (Endurance & Technique)",
+    "duration_min": 0,
+    "intensity": "",
+    "details": "4 min réveil debout avant 1re piste.\nSur neige : pauses courtes régulières, hydratation électrolytes, bilan sensations épaules/genoux.",
+    "why": "Gérer la 2e journée consécutive proprement sans forcer en fin d’après-midi quand la technique baisse.",
+    "travel": "Idem."
+   }
+  ]
+ },
+ {
+  "week_start": "2027-01-11",
+  "summary": "Semaine 4 · Surcharge Excentrique 2-Up/1-Down",
+  "sessions": [
+   {
+    "day": "2027-01-11",
+    "kind": "rest",
+    "title": "Repos Complet Post-Ski & Mobilité",
+    "duration_min": 15,
+    "intensity": "",
+    "details": "Repos complet + Mobilité 5 fiches (15 min) + 2,5 L d’eau.",
+    "why": "Laisser 48h complètes après le week-end ski avant de charger lourd les cuisses.",
+    "travel": "Idem."
+   },
+   {
+    "day": "2027-01-12",
+    "kind": "run",
+    "title": "Course Z2 Récup Active",
+    "duration_min": 40,
+    "intensity": "136–146 bpm · 160–164 ppm",
+    "details": "5m Z1 → 30m Z2 très souple (136–146 bpm, 6:25–6:45/km, 160–164 ppm) → 5m Z1.",
+    "why": "Décrassage doux en Z2 à 160–164 ppm pour relancer la circulation des cuisses.",
+    "travel": "Idem.",
+    "workout": {
+     "warmup": {
+      "duration_s": 300,
+      "pace": "easy"
+     },
+     "blocks": [
+      {
+       "repeats": 1,
+       "work": {
+        "duration_s": 1800,
+        "pace": "easy"
+       }
+      }
+     ],
+     "cooldown": {
+      "duration_s": 300,
+      "pace": "none"
+     }
+    }
+   },
+   {
+    "day": "2027-01-13",
+    "kind": "strength",
+    "title": "Renfo A Salle (Presse 2-Up/1-Down)",
+    "duration_min": 55,
+    "intensity": "",
+    "details": "2 gammes montantes Presse (1×10 à 60 kg, 1×5 à 85 kg).\nLeg Press 2-Up / 1-Down : 4×6/jambe à 100–115 kg (4 s freinage sur 1 jambe).\nFentes Bulgares : 3×8/j tempo 3-1-1-0 · Wall Sit 95° : 3×60 s.\nDrop Landing Unilatéral : 3×5/j (stop 2 s).\nAbdos : Dead Bug mains genoux 3×10/j + McGill Curl-Up 3×6 (8 s).",
+    "why": "Introduire la surcharge excentrique unilatérale sur presse (2 jambes montée, 4 s freinage sur 1 jambe).",
+    "travel": "Fentes Bulgares sur lit 4×8/j (tempo 5-1-1-0) + Squat cale livre 4×12 (4s) + Wall Sit 3×60 s (70/30) + Drop Landing 3×5/j + Abdos McGill.",
+    "exercises": [
+     {
+      "name": "Leg press linéaire",
+      "sets": 4,
+      "rest_s": 120,
+      "reps": 6,
+      "weight_kg": 100
+     },
+     {
+      "name": "Fentes bulgares",
+      "sets": 3,
+      "rest_s": 75,
+      "reps": 8
+     },
+     {
+      "name": "Chaise murale (wall sit)",
+      "sets": 3,
+      "rest_s": 60,
+      "duration_s": 45
+     },
+     {
+      "name": "Drop landing",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     },
+     {
+      "name": "Dead bug",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 8
+     },
+     {
+      "name": "McGill curl-up",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     }
+    ]
+   },
+   {
+    "day": "2027-01-14",
+    "kind": "ride",
+    "title": "Vélo Z2 + Big Gear Force",
+    "duration_min": 50,
+    "intensity": "152–166 bpm · 58 rpm",
+    "details": "10m Z1 → 15m Z2 (85 rpm) → 4×4 min Z3 Big Gear (55–60 rpm, 152–166 bpm) récup 2m Z1 → 5m calme.",
+    "why": "Gros travail musculaire des quads sur vélo en gros braquet sans impact sur les genoux.",
+    "travel": "En côte 6–8% : 5×90 s montée tonique Z3 (152–165 bpm) / 90 s descente marche."
+   },
+   {
+    "day": "2027-01-15",
+    "kind": "strength",
+    "title": "Renfo B Salle (Chaîne Post. + LCA)",
+    "duration_min": 50,
+    "intensity": "",
+    "details": "2 gammes montantes Hip Thrust (1×10, 1×5).\nHip Thrust machine/barre (sur hanches) : 4×8 à 75–85 kg (pause 2 s haut).\nLeg Curl 2-Up / 1-Down : 3×6/jambe à 50–60 kg (4 s freinage).\nAbducteurs machine (3×15 à 85 kg) + Adduction coussin (6×10 s).\nSkater Jumps : 3×6/côté (stop 2 s) + Pont fessier marché 3×12/j + Relevés bassin 3×12.",
+    "why": "Pousser la chaîne postérieure (Hip Thrust lourd + Leg Curl 2-Up/1-Down) pour équilibrer la presse.",
+    "travel": "Pont 1 jambe 4×12/j + Gliding Curl 1 jambe 3×6/j (4s) + Adduction coussin + Monster Walk + Skaters + Abdos sol.",
+    "exercises": [
+     {
+      "name": "Hip thrust",
+      "sets": 4,
+      "rest_s": 60,
+      "reps": 10
+     },
+     {
+      "name": "Gliding leg curl",
+      "sets": 3,
+      "rest_s": 75,
+      "reps": 8
+     },
+     {
+      "name": "Adducteurs machine",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 15
+     },
+     {
+      "name": "Skater jumps",
+      "sets": 3,
+      "rest_s": 60,
+      "reps": 8
+     },
+     {
+      "name": "Pont fessier",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 10
+     },
+     {
+      "name": "McGill curl-up",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     }
+    ]
+   },
+   {
+    "day": "2027-01-16",
+    "kind": "walk",
+    "title": "Marche Pente Sac 6 kg (Sur Hanches)",
+    "duration_min": 60,
+    "intensity": "136–151 bpm",
+    "details": "50 min Tapis 12–15% (3,8–4,5 km/h) ou StairMaster niv. 7 avec sac 6 kg porté sur les HANCHES, en Z2 (136–151 bpm), mains libres.\nMobilité 10 min le soir.",
+    "why": "60 min de dénivelé en Z2 avec ceinture ventrale serrée sur les hanches (ou 0 sac + pente 15% si épaule sensible).",
+    "travel": "50 min escaliers ou colline en Z2 (sans sac si épaule sensible)."
+   },
+   {
+    "day": "2027-01-17",
+    "kind": "rest",
+    "title": "Repos Complet · Bilan J-30",
+    "duration_min": 0,
+    "intensity": "",
+    "details": "Repos total + Mobilité douce 10 min.",
+    "why": "Point J-30 : poids (~97–98 kg), état épaules avec kiné, dernière soirée tolérée avant zéro tabac demain.",
+    "travel": "Idem."
+   }
+  ]
+ },
+ {
+  "week_start": "2027-01-18",
+  "summary": "Semaine 5 · Pic Force & Mini-Décharge",
+  "sessions": [
+   {
+    "day": "2027-01-18",
+    "kind": "mobility",
+    "title": "J-30 Zéro Tabac · Mobilité Détaillée",
+    "duration_min": 15,
+    "intensity": "",
+    "details": "Mobilité complète 5 fiches (15 min) + 3 L d’eau.",
+    "why": "0 cigarette à partir d’aujourd’hui jusqu’au retour pour maximiser ton transport d’O2 en altitude.",
+    "travel": "Idem.",
+    "exercises": [
+     {
+      "name": "Mobilité cheville (genou au mur)",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Mobilité hanches 90/90",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 60
+     },
+     {
+      "name": "Mobilité psoas en fente",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Mobilité thoracique (mains sur côtes)",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 45
+     },
+     {
+      "name": "Étirement ischios et mollets",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 30
+     }
+    ]
+   },
+   {
+    "day": "2027-01-19",
+    "kind": "strength",
+    "title": "Renfo A Salle (Pic 2-Up/1-Down)",
+    "duration_min": 60,
+    "intensity": "",
+    "details": "2 gammes montantes Presse (1×10 à 70 kg, 1×5 à 100 kg).\nLeg Press 2-Up / 1-Down : 4×6/jambe à 115–130 kg (4 s freinage).\nHack Squat / Squat cale 2 cm : 3×6 tempo 4-1-1-0 (125–140 kg).\nFentes Bulgares ou Split Squat Iso : 3×35 s/j · Drop Landing unilatéral : 3×5/j.\nDead Bug mains genoux 3×10/j + McGill Curl-Up 3×8 (8 s).",
+    "why": "Pic de force excentrique de la Phase 2 (115–130 kg en descente sur 1 jambe).",
+    "travel": "Squat cale livre 4×12 (5 s descente) + Fentes Bulgares 4×8/j (4-1-1-0) + Split Squat Iso 3×40 s/j + Drop Landing 3×5/j + Abdos McGill.",
+    "exercises": [
+     {
+      "name": "Leg press linéaire",
+      "sets": 4,
+      "rest_s": 120,
+      "reps": 6,
+      "weight_kg": 100
+     },
+     {
+      "name": "Hack squat",
+      "sets": 4,
+      "rest_s": 90,
+      "reps": 12
+     },
+     {
+      "name": "Fentes bulgares",
+      "sets": 3,
+      "rest_s": 75,
+      "reps": 8
+     },
+     {
+      "name": "Chaise murale (wall sit)",
+      "sets": 3,
+      "rest_s": 60,
+      "duration_s": 45
+     },
+     {
+      "name": "Drop landing",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     },
+     {
+      "name": "Dead bug",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 8
+     },
+     {
+      "name": "McGill curl-up",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     }
+    ]
+   },
+   {
+    "day": "2027-01-20",
+    "kind": "run",
+    "title": "Course Z2 Cadence + Mobilité",
+    "duration_min": 50,
+    "intensity": "136–151 bpm · 160–164 ppm",
+    "details": "5m Z1 → 40m Z2 (136–151 bpm, 6:15–6:40/km, 160–164 ppm) → 5m Z1 + Mobilité Psoas/Ischios.",
+    "why": "45 min fluides en Z2 à 160–164 ppm pour drainer la grosse séance d’hier.",
+    "travel": "Idem.",
+    "workout": {
+     "warmup": {
+      "duration_s": 300,
+      "pace": "easy"
+     },
+     "blocks": [
+      {
+       "repeats": 1,
+       "work": {
+        "duration_s": 2400,
+        "pace": "easy"
+       }
+      }
+     ],
+     "cooldown": {
+      "duration_s": 480,
+      "pace": "none"
+     }
+    }
+   },
+   {
+    "day": "2027-01-21",
+    "kind": "strength",
+    "title": "Renfo B Salle (Chaîne Post. Pic)",
+    "duration_min": 50,
+    "intensity": "",
+    "details": "2 gammes montantes Hip Thrust.\nHip Thrust : 4×8 à 80–90 kg (pause 2 s haut).\nLeg Curl 2-Up/1-Down : 3×6/jambe à 55–65 kg (4 s freinage) + (si 0 épaule : RDL léger 3×8 à 60 kg, sinon Pont 1j 3×10).\nAbducteurs (3×12 à 90 kg) + Adduction coussin (6×10 s).\nPont fessier marché 3×12/j + Relevés bassin sol 3×12.",
+    "why": "Équilibrer le pic de force quads avec Hip Thrust 80–90 kg et Leg Curl 2-Up/1-Down.",
+    "travel": "Pont 1 jambe 4×12/j + Gliding Curl 1 jambe 4×6/j (4 s) + Coussin + Monster Walk + Abdos sol.",
+    "exercises": [
+     {
+      "name": "Hip thrust",
+      "sets": 4,
+      "rest_s": 60,
+      "reps": 10
+     },
+     {
+      "name": "Gliding leg curl",
+      "sets": 3,
+      "rest_s": 75,
+      "reps": 8
+     },
+     {
+      "name": "Soulevé de terre roumain",
+      "sets": 3,
+      "rest_s": 90,
+      "reps": 8
+     },
+     {
+      "name": "Adducteurs machine",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 15
+     },
+     {
+      "name": "Pont fessier",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 10
+     },
+     {
+      "name": "McGill curl-up",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     }
+    ]
+   },
+   {
+    "day": "2027-01-22",
+    "kind": "ride",
+    "title": "Vélo « Descente Poudreuse » (2×5×60s)",
+    "duration_min": 55,
+    "intensity": "172–188 bpm · 88 rpm",
+    "details": "12m Z1–Z2 → 2 séries de (5×60 s Z4–Z5 172–188 bpm, 85–95 rpm / 60 s Z1), 5m Z1 entre séries → 8m calme.",
+    "why": "10 runs de 60 s en acidose lactique Z4–Z5 sur vélo (zéro choc genoux).",
+    "travel": "En côte 6–8% : 8×60 s montée tonique Z4–Z5 (172–186 bpm) / 90 s descente marche."
+   },
+   {
+    "day": "2027-01-23",
+    "kind": "walk",
+    "title": "Marche Pente Sac 8 kg + Ski Hops",
+    "duration_min": 65,
+    "intensity": "138–151 bpm",
+    "details": "Ski Hops (sauts latéraux sur ligne) : 3×20 s rapides.\n55 min Tapis 12–15% ou StairMaster avec sac 8 kg sur HANCHES en Z2 (138–151 bpm), mains libres.",
+    "why": "Atteindre 8 kg sur ceinture ventrale hanches + réactivité de chevilles.",
+    "travel": "Ski Hops 3×20 s → 50 min escaliers d’hôtel ou colline en Z2 (sac sur hanches uniquement si 0 douleur épaule)."
+   },
+   {
+    "day": "2027-01-24",
+    "kind": "rest",
+    "title": "Mini-Décharge — Repos Complet",
+    "duration_min": 0,
+    "intensity": "",
+    "details": "Repos complet + Mobilité douce 10 min + sommeil 8h30.",
+    "why": "Zéro séance pour absorber tout le bloc Force avant les Leg Blasters et le 2e week-end ski.",
+    "travel": "Idem."
+   }
+  ]
+ },
+ {
+  "week_start": "2027-01-25",
+  "summary": "Semaine 6 · Leg Blasters & 🎿 Week-End Ski #2",
+  "sessions": [
+   {
+    "day": "2027-01-25",
+    "kind": "mobility",
+    "title": "Repos Actif & Mobilité Détaillée",
+    "duration_min": 15,
+    "intensity": "",
+    "details": "Mobilité complète 5 fiches (15 min) + 3×20 s équilibre 1 pied.",
+    "why": "Démarrer la Phase 3 (Lactate) avec chevilles et hanches libérées.",
+    "travel": "Idem.",
+    "exercises": [
+     {
+      "name": "Mobilité cheville (genou au mur)",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Mobilité hanches 90/90",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 60
+     },
+     {
+      "name": "Mobilité psoas en fente",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Mobilité thoracique (mains sur côtes)",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 45
+     },
+     {
+      "name": "Étirement ischios et mollets",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 30
+     }
+    ]
+   },
+   {
+    "day": "2027-01-26",
+    "kind": "strength",
+    "title": "Renfo A + Mini Leg Blasters (J-4 Ski)",
+    "duration_min": 55,
+    "intensity": "",
+    "details": "2 gammes montantes Presse.\nLeg Press 2-Up/1-Down : 3×5/j à 120–130 kg (4 s descente, poussée tonique).\nFentes Bulgares : 3×6/j (3-1-1-0).\nMini Leg Blasters (3 séries, repos 90 s strict) : 10 Squats + 10 Fentes + 10 Fentes sautées + 5 Jump Squats.\nDead Bug mains genoux 3×10/j + McGill Curl-Up 3×8 (8 s).",
+    "why": "Placer les premiers Mini Leg Blasters mardi (4 jours avant le ski de samedi) pour convertir la force en résistance à la brûlure.",
+    "travel": "Squat cale livre 3×10 (4s) + Fentes Bulgares 3×8/j + Mini Leg Blasters 3 séries (PDC) + Abdos McGill.",
+    "exercises": [
+     {
+      "name": "Leg press linéaire",
+      "sets": 4,
+      "rest_s": 120,
+      "reps": 6,
+      "weight_kg": 100
+     },
+     {
+      "name": "Fentes bulgares",
+      "sets": 3,
+      "rest_s": 75,
+      "reps": 8
+     },
+     {
+      "name": "Leg blasters",
+      "sets": 3,
+      "rest_s": 90,
+      "reps": 10
+     },
+     {
+      "name": "Dead bug",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 8
+     },
+     {
+      "name": "McGill curl-up",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     }
+    ]
+   },
+   {
+    "day": "2027-01-27",
+    "kind": "ride",
+    "title": "Vélo Z2 Souple (Drainage)",
+    "duration_min": 45,
+    "intensity": "136–146 bpm · 88 rpm",
+    "details": "5m Z1 → 35m Z2 souple (136–146 bpm, 88 rpm) → 5m Z1.",
+    "why": "Drainer les toxines des Mini Leg Blasters sans aucune fatigue.",
+    "travel": "Course Z2 souple 40 min (136–146 bpm, cadence 160–164 ppm)."
+   },
+   {
+    "day": "2027-01-28",
+    "kind": "strength",
+    "title": "Renfo B ALLÉGÉ Pré-Ski (LCA + Abdos)",
+    "duration_min": 35,
+    "intensity": "",
+    "details": "1×12 Hip Thrust léger.\nHip Thrust : 3×8 (65–75 kg, RIR 3).\nLeg Curl machine (2 jambes) : 3×8 (55 kg, contrôlé).\nAbducteurs (2×12) + Skater Jumps : 3×5/côté (stop 2 s).\nPont fessier marché 2×10/j + Relevés bassin sol 2×10.",
+    "why": "Maintenir chaîne postérieure et proprioception à 48h du 2e week-end ski, zéro courbature.",
+    "travel": "Pont 1 jambe 3×10/j + Gliding Curl 2×8 + Monster Walk 2×15 + Skaters 3×5/côté + Abdos sol.",
+    "exercises": [
+     {
+      "name": "Hip thrust",
+      "sets": 4,
+      "rest_s": 60,
+      "reps": 10
+     },
+     {
+      "name": "Gliding leg curl",
+      "sets": 3,
+      "rest_s": 75,
+      "reps": 8
+     },
+     {
+      "name": "Adducteurs machine",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 15
+     },
+     {
+      "name": "Skater jumps",
+      "sets": 3,
+      "rest_s": 60,
+      "reps": 8
+     },
+     {
+      "name": "Pont fessier",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 10
+     },
+     {
+      "name": "McGill curl-up",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     }
+    ]
+   },
+   {
+    "day": "2027-01-29",
+    "kind": "mobility",
+    "title": "Repos Pré-Ski & Mobilité + RDV Ostéo",
+    "duration_min": 15,
+    "intensity": "",
+    "details": "Mobilité Cheville + Hanches 90/90 + Psoas (12 min) · 0 sport.",
+    "why": "Frais pour demain + créneau idéal pour un check ostéo/kiné (bassin, chevilles, épaules).",
+    "travel": "Idem.",
+    "exercises": [
+     {
+      "name": "Mobilité cheville (genou au mur)",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Mobilité hanches 90/90",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 60
+     },
+     {
+      "name": "Mobilité psoas en fente",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     }
+    ]
+   },
+   {
+    "day": "2027-01-30",
+    "kind": "ski",
+    "title": "SKI JOUR 1 (Test Poudreuse / Charge)",
+    "duration_min": 0,
+    "intensity": "",
+    "details": "4 min réveil debout pré-benne.\nEnchaîner des runs plus longs en gardant les chevilles souples. Hydratation 3 L + électrolytes.\nAprès-ski : 10 min jambes contre le mur + shaker prot/glucides.",
+    "why": "Tester les gains des 6 semaines sur neige : endurance enchaînée, posture centrée, zéro douleur genou/épaule.",
+    "travel": "Idem."
+   },
+   {
+    "day": "2027-01-31",
+    "kind": "ski",
+    "title": "SKI JOUR 2 (Enchaînement Fatigue)",
+    "duration_min": 0,
+    "intensity": "",
+    "details": "4 min réveil debout pré-benne.\nSkier propre, boire régulièrement, stopper avant l’épuisement total de fin de journée.",
+    "why": "Valider la capacité à skier proprement le 2e jour consécutif.",
+    "travel": "Idem."
+   }
+  ]
+ },
+ {
+  "week_start": "2027-02-01",
+  "summary": "Semaine 7 · Semaine Choc Finale & Tests",
+  "sessions": [
+   {
+    "day": "2027-02-01",
+    "kind": "rest",
+    "title": "Repos Complet Post-Ski & Mobilité",
+    "duration_min": 15,
+    "intensity": "",
+    "details": "Repos total + Mobilité 5 fiches (15 min).",
+    "why": "Récupérer du week-end ski avant les tests physiques de mercredi.",
+    "travel": "Idem."
+   },
+   {
+    "day": "2027-02-02",
+    "kind": "run",
+    "title": "Course Z2 Récup Active",
+    "duration_min": 40,
+    "intensity": "136–148 bpm · 160–164 ppm",
+    "details": "5m Z1 → 30m Z2 (136–148 bpm, 6:15–6:40/km, 160–164 ppm) → 5m Z1.",
+    "why": "Relancer doucement le cardio (160–164 ppm) avant la dernière grosse séance de force demain.",
+    "travel": "Idem.",
+    "workout": {
+     "warmup": {
+      "duration_s": 300,
+      "pace": "easy"
+     },
+     "blocks": [
+      {
+       "repeats": 1,
+       "work": {
+        "duration_s": 1800,
+        "pace": "easy"
+       }
+      }
+     ],
+     "cooldown": {
+      "duration_s": 300,
+      "pace": "none"
+     }
+    }
+   },
+   {
+    "day": "2027-02-03",
+    "kind": "strength",
+    "title": "Renfo A Final + Tests Validation",
+    "duration_min": 60,
+    "intensity": "",
+    "details": "2 gammes montantes Presse.\nLeg Press 2-Up/1-Down : 4×5/j à 125–135 kg (4 s descente).\nFentes Bulgares : 3×6/j (3-1-1-0).\nTEST 1 Wall Sit 95° PDC : 1×MAX (cible 2m30–3m00 !) puis 1×60 s après 2 min repos.\nTEST 2 Single-Leg Hop : 3 sauts/j (écart G/D < 10%, zéro valgus).\nDead Bug 3×10/j + McGill Curl-Up 3×8 (8 s).",
+    "why": "Dernière séance de force lourde de la prépa + valider tes tests ski (Wall Sit MAX 2m30–3m00 & symétrie).",
+    "travel": "Squat cale livre 4×12 (5s) + Fentes Bulgares 4×8/j + TEST Wall Sit MAX + TEST Single-Leg Hop + Abdos McGill.",
+    "exercises": [
+     {
+      "name": "Leg press linéaire",
+      "sets": 4,
+      "rest_s": 120,
+      "reps": 6,
+      "weight_kg": 100
+     },
+     {
+      "name": "Fentes bulgares",
+      "sets": 3,
+      "rest_s": 75,
+      "reps": 8
+     },
+     {
+      "name": "Chaise murale (wall sit)",
+      "sets": 3,
+      "rest_s": 60,
+      "duration_s": 45
+     },
+     {
+      "name": "Drop landing",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     },
+     {
+      "name": "Dead bug",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 8
+     },
+     {
+      "name": "McGill curl-up",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     }
+    ]
+   },
+   {
+    "day": "2027-02-04",
+    "kind": "ride",
+    "title": "Vélo « Poudreuse Non-Stop » (3×4×75s)",
+    "duration_min": 55,
+    "intensity": "174–188 bpm · 88 rpm",
+    "details": "10m Z1–Z2 → 3 séries de (4×75 s Z4–Z5 174–188 bpm, 85–95 rpm / 45 s Z1), 4m Z2 entre séries → 8m calme.",
+    "why": "Bloc lactique maximal sur vélo : 12 longs murs de 75 s sans choc sur les genoux.",
+    "travel": "En côte 6–8% uniquement : 8×60 s montée tonique Z4–Z5 / 90 s descente marche."
+   },
+   {
+    "day": "2027-02-05",
+    "kind": "strength",
+    "title": "Renfo B + Full Leg Blasters (20/20/20/10)",
+    "duration_min": 55,
+    "intensity": "",
+    "details": "2 gammes Hip Thrust.\nHip Thrust : 3×8 (80–90 kg, pause 2 s) + Leg Curl 2-Up/1-Down : 3×6/j (55–60 kg).\nAbducteurs (3×12) + Adduction coussin (6×10 s).\nFull Leg Blasters (2 séries, repos 90 s strict) : 20 Squats + 20 Fentes + 20 Fentes sautées + 10 Jump Squats.\nPont marché 2×10/j + Relevés bassin 2×12.",
+    "why": "Tester 2 séries de Full Leg Blasters complets (le standard freeride mondial) + chaîne postérieure.",
+    "travel": "Pont 1 jambe 3×12/j + Gliding Curl 3×8 + Coussin + Monster Walk + Full Leg Blasters 2 séries (PDC) + Abdos sol.",
+    "exercises": [
+     {
+      "name": "Hip thrust",
+      "sets": 4,
+      "rest_s": 60,
+      "reps": 10
+     },
+     {
+      "name": "Gliding leg curl",
+      "sets": 3,
+      "rest_s": 75,
+      "reps": 8
+     },
+     {
+      "name": "Adducteurs machine",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 15
+     },
+     {
+      "name": "Leg blasters",
+      "sets": 3,
+      "rest_s": 90,
+      "reps": 10
+     },
+     {
+      "name": "Pont fessier",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 10
+     },
+     {
+      "name": "McGill curl-up",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     }
+    ]
+   },
+   {
+    "day": "2027-02-06",
+    "kind": "walk",
+    "title": "Dernière Sortie D+ Sac 8–10 kg",
+    "duration_min": 70,
+    "intensity": "136–151 bpm",
+    "details": "60 min Tapis 12–15% / StairMaster / rando côte avec sac 8–10 kg sur HANCHES en Z2 (136–151 bpm).\nMobilité 10 min + douche chaude + dîner riche en glucides.",
+    "why": "Clôturer la Phase 3 sur jambes fatiguées (sac réglé sur hanches). Demain commence l’affûtage !",
+    "travel": "60 min escaliers/colline en Z2 + Mobilité 10 min."
+   },
+   {
+    "day": "2027-02-07",
+    "kind": "rest",
+    "title": "Repos Total · Début Affûtage J-10",
+    "duration_min": 0,
+    "intensity": "",
+    "details": "Repos complet.",
+    "why": "J-10 : zéro excès alcool fort dès aujourd’hui, sommeil 8h30+, on passe en affûtage (-45% volume) !",
+    "travel": "Repos complet."
+   }
+  ]
+ },
+ {
+  "week_start": "2027-02-08",
+  "summary": "Semaine 8 · Phase 4 Affûtage (-45% Volume)",
+  "sessions": [
+   {
+    "day": "2027-02-08",
+    "kind": "mobility",
+    "title": "Mobilité Détaillée & Récup",
+    "duration_min": 15,
+    "intensity": "",
+    "details": "Mobilité complète 5 fiches (15 min).",
+    "why": "Lancer l’affûtage (Mujika & Padilla) pour dissiper 100% de la fatigue.",
+    "travel": "Idem.",
+    "exercises": [
+     {
+      "name": "Mobilité cheville (genou au mur)",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Mobilité hanches 90/90",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 60
+     },
+     {
+      "name": "Mobilité psoas en fente",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Mobilité thoracique (mains sur côtes)",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 45
+     },
+     {
+      "name": "Étirement ischios et mollets",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 30
+     }
+    ]
+   },
+   {
+    "day": "2027-02-09",
+    "kind": "strength",
+    "title": "Renfo Entretien Tonique (-45% Vol.)",
+    "duration_min": 35,
+    "intensity": "",
+    "details": "2 gammes montantes Presse.\nLeg Press rapide/propre (tempo 2-0-X-0) : 3×5 à ~110–120 kg, RIR 3.\nFentes Bulgares toniques : 2×6/j · Drop Landing unilatéral : 2×4/j.\nDead Bug 2×8/j + McGill Curl-Up 2×6 (6 s).",
+    "why": "Zéro excentrique lent dès aujourd’hui ! Mouvements propres et dynamiques (RIR 3) sans courbatures.",
+    "travel": "Squat cale livre 3×8 toniques + Fentes Bulgares 2×6/j + Drop Landing 2×4/j + Abdos 2 tours.",
+    "exercises": [
+     {
+      "name": "Leg press linéaire",
+      "sets": 4,
+      "rest_s": 120,
+      "reps": 6,
+      "weight_kg": 100
+     },
+     {
+      "name": "Fentes bulgares",
+      "sets": 3,
+      "rest_s": 75,
+      "reps": 8
+     },
+     {
+      "name": "Drop landing",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     },
+     {
+      "name": "Dead bug",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 8
+     },
+     {
+      "name": "McGill curl-up",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     }
+    ]
+   },
+   {
+    "day": "2027-02-10",
+    "kind": "run",
+    "title": "Course Z2 Courte & Légère",
+    "duration_min": 35,
+    "intensity": "136–146 bpm · 160–164 ppm",
+    "details": "5m Z1 → 25m Z2 facile (136–146 bpm, 6:20–6:40/km, 160–164 ppm) → 5m Z1.",
+    "why": "Garder la fluidité cardiovasculaire sans entamer le glycogène.",
+    "travel": "Idem.",
+    "workout": {
+     "warmup": {
+      "duration_s": 300,
+      "pace": "easy"
+     },
+     "blocks": [
+      {
+       "repeats": 1,
+       "work": {
+        "duration_s": 1500,
+        "pace": "easy"
+       }
+      }
+     ],
+     "cooldown": {
+      "duration_s": 300,
+      "pace": "none"
+     }
+    }
+   },
+   {
+    "day": "2027-02-11",
+    "kind": "strength",
+    "title": "Réveil Nerveux LCA & Abdos (30 min)",
+    "duration_min": 30,
+    "intensity": "",
+    "details": "1×10 Hip Thrust léger.\nHip Thrust tonique : 3×6 (70 kg, montée dynamique, zéro fatigue).\nLeg Curl contrôlé : 2×6 (55 kg) · Skater Jumps : 3×4/côté (stop 2 s).\nPont marché 2×8/j + Relevés bassin 2×8.",
+    "why": "Maintenir les réflexes fessiers/ischios/anti-valgus à J-6 sans aucune fatigue.",
+    "travel": "Pont 1 jambe 3×8/j + Gliding Curl 2×6 + Skaters 3×4/côté + Abdos 2 tours.",
+    "exercises": [
+     {
+      "name": "Hip thrust",
+      "sets": 4,
+      "rest_s": 60,
+      "reps": 10
+     },
+     {
+      "name": "Gliding leg curl",
+      "sets": 3,
+      "rest_s": 75,
+      "reps": 8
+     },
+     {
+      "name": "Skater jumps",
+      "sets": 3,
+      "rest_s": 60,
+      "reps": 8
+     },
+     {
+      "name": "Pont fessier",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 10
+     },
+     {
+      "name": "McGill curl-up",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 6
+     }
+    ]
+   },
+   {
+    "day": "2027-02-12",
+    "kind": "ride",
+    "title": "Vélo Rappels Courts (4×30 s Z4)",
+    "duration_min": 30,
+    "intensity": "168–178 bpm · 95 rpm",
+    "details": "10m Z1–Z2 → 4×30 s vifs Z4 (168–178 bpm, 95 rpm) récup 2m Z1 → 10m Z1.",
+    "why": "4 courtes touches en Z4 pour garder le cœur réactif sans aucune charge.",
+    "travel": "Footing souple 25 min Z2 avec 4×20 s vifs en côte douce ou plat souple / 2 min trot lent."
+   },
+   {
+    "day": "2027-02-13",
+    "kind": "mobility",
+    "title": "Marche Z1 + Début Décalage Horaire",
+    "duration_min": 40,
+    "intensity": "",
+    "details": "35–40 min marche libre sans sac (Z1 115–132 bpm) + Mobilité complète 12 min.",
+    "why": "J-4 avant US/Canada : décale ton coucher de +45 min ce soir (idem dim. et lun.).",
+    "travel": "Idem.",
+    "exercises": [
+     {
+      "name": "Mobilité cheville (genou au mur)",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Mobilité hanches 90/90",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 60
+     },
+     {
+      "name": "Mobilité psoas en fente",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Mobilité thoracique (mains sur côtes)",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 45
+     }
+    ]
+   },
+   {
+    "day": "2027-02-14",
+    "kind": "rest",
+    "title": "Repos Complet & Check Matériel",
+    "duration_min": 0,
+    "intensity": "",
+    "details": "Repos total + Mobilité douce 10 min + check matériel ski.",
+    "why": "Vérifier fixations (DIN), chaussures, DVA (piles >85%), pelle, sonde, sangle ventrale du sac.",
+    "travel": "Idem."
+   }
+  ]
+ },
+ {
+  "week_start": "2027-02-15",
+  "summary": "Semaine 9 · Surcompensation & Pic de Forme",
+  "sessions": [
+   {
+    "day": "2027-02-15",
+    "kind": "mobility",
+    "title": "Activation Express (Zéro Fatigue)",
+    "duration_min": 20,
+    "intensity": "",
+    "details": "Mobilité Cheville + 90/90 + Psoas (8 min).\n2×5 squats sautés légers PDC + 2×4/j fentes dynamiques sans charge + 2×20 s Wall Sit + 2×20 s Pont marché.",
+    "why": "Allumer les capteurs nerveux en 20 min sans brûler de réserves.",
+    "travel": "100% réalisable dans 2 m².",
+    "exercises": [
+     {
+      "name": "Mobilité cheville (genou au mur)",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Mobilité hanches 90/90",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 60
+     },
+     {
+      "name": "Mobilité psoas en fente",
+      "sets": 2,
+      "rest_s": 15,
+      "duration_s": 40
+     },
+     {
+      "name": "Chaise murale (wall sit)",
+      "sets": 3,
+      "rest_s": 60,
+      "duration_s": 45
+     },
+     {
+      "name": "Pont fessier",
+      "sets": 3,
+      "rest_s": 45,
+      "reps": 10
+     }
+    ]
+   },
+   {
+    "day": "2027-02-16",
+    "kind": "rest",
+    "title": "Repos Complet + Charge Glucides/Eau",
+    "duration_min": 0,
+    "intensity": "",
+    "details": "Repos complet (marche max 20 min Z1) + Mobilité douce 10 min + bas de contention prêts pour le vol.",
+    "why": "Remplir à 100% le glycogène (riz, pâtes, patates) et l’hydratation (3–3,5 L + électrolytes).",
+    "travel": "Idem."
+   },
+   {
+    "day": "2027-02-17",
+    "kind": "ski",
+    "title": "PIC DE FORME — DÉPART / J1",
+    "duration_min": 0,
+    "intensity": "",
+    "details": "Vol : 500 mL eau/2h, bas contention, 20 flexions chevilles/h, zéro alcool.\nSur place J1–J2 : 4 min réveil debout avant 1re benne, skie à 65%, sac réglé sur les hanches, 3,5–4,5 L eau/j.",
+    "why": "Sommet de surcompensation atteint ! Vol + acclimatation 48h à 65% d’intensité.",
+    "travel": "Bon ride dans la poudreuse nord-américaine !"
+   }
+  ]
+ }
+]

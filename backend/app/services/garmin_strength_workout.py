@@ -106,6 +106,19 @@ GARMIN_NAMES: dict[str, str] = {
     "Roue abdominale": "Kneeling Ab Wheel",
     "Kettlebell swing": "Kettlebell Swing",
     "Marche du fermier": "Farmer's Walk",
+    # Ski programme (poudreuse 2027): closest Garmin movements (no exact one exists for some).
+    "Chaise murale (wall sit)": "Body-weight Wall Squat",
+    "Gliding leg curl": "Leg Curl",
+    "Drop landing": "Plyo",
+    "Skater jumps": "Lateral Plyo Squats",
+    "Sauts latéraux (ski hops)": "Plyo",
+    "Leg blasters": "Squat Jumps In and Out",
+    "McGill curl-up": "McGill Curl-up",
+    "Mobilité cheville (genou au mur)": "Ankle Dorsiflexion with Band",
+    "Mobilité hanches 90/90": "90/90 Stretch",
+    "Mobilité psoas en fente": "Lunging Hip Flexor Stretch",
+    "Mobilité thoracique (mains sur côtes)": "Thoracic Rotation",
+    "Étirement ischios et mollets": "Hamstring Stretch",
 }
 
 MAX_EXERCISES = 30

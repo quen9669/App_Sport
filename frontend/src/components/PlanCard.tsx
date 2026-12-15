@@ -3,20 +3,10 @@
 // Built from React elements only: the texts come from the model.
 import type { ReactNode } from 'react'
 
-import type { CoachPlan, PlanSessionKind } from '../api/coach'
+import type { CoachPlan } from '../api/coach'
+import { KINDS } from '../utils/planKinds'
 import { formatShortDate } from '../utils/format'
 import { type PaceTargets, workoutLines } from '../utils/workout'
-
-const KINDS: Record<PlanSessionKind, { emoji: string; label: string }> = {
-  run: { emoji: '🏃', label: 'Course' },
-  ride: { emoji: '🚴', label: 'Vélo' },
-  strength: { emoji: '🏋️', label: 'Muscu' },
-  class: { emoji: '🤸', label: 'Cours collectif' },
-  walk: { emoji: '🚶', label: 'Marche' },
-  mobility: { emoji: '🧘', label: 'Mobilité' },
-  rest: { emoji: '😴', label: 'Repos' },
-  other: { emoji: '✳️', label: 'Autre' },
-}
 
 const STATUS_TEXT: Record<CoachPlan['status'], string> = {
   proposed: 'Proposé',
