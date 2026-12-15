@@ -253,6 +253,11 @@ waits for the next 15-min window, stops the run as `partial` near the daily limi
 - Route `GET /api/longevity`; the longevity coach gets the same data as `get_longevity_overview`
   (prompt `longevity-v2`). French texts only in `utils/longevity.ts`, codes in the API.
 
+## CSV export (owner's request 2026-12-15)
+
+- Réglages › Export (`/export`, `ExportPage`): tick categories, period (all / 12 months / 90 days), "Anonymiser" (default on), then a plain link downloads `GET /api/export/csv` (ZIP, one CSV per category: `;` separator, UTF-8 BOM for Excel, ISO dates). `GET /api/export/categories` lists them.
+- `services/export.py` (`CATEGORIES`): columns come from the table itself, so a new column is exported automatically; hide a sensitive one in the category's drop set. Anonymise drops names, free-text notes, GPS, town, places, Strava/Garmin ids, birth date (-> age), injuries, timezone. Dates stay. Never export secrets (credentials, sessions, coach chats). `daily_summary` = one row per day merging sleep, watch day, weight, cigarettes and sport (hidden/duplicates skipped). A new data table deserves a category and a line in `tests/test_export.py`.
+
 ## Interface (design pass before phase 6)
 
 - Look (redesign 2026-12-05 "Chrono Éditorial", owner's request): Light (`#f7f6f3` stone, `#ffffff` cards) and Dark (`#0e1014` slate, `#161920` cards) palettes in `styles/theme.css`, with an explicit Light/Dark switcher (`utils/theme.ts`, `components/ThemeToggle.tsx` in sidebar footer and mobile topbar, persisted in `localStorage` as `app_sport_theme` with OS fallback via `prefers-color-scheme: dark`). Surgical QF Crimson accent (`#c81e31` / `#ff5c6c`), frosted-glass mobile bars, 12-col PC Bento grids (`home-bento-top` / `home-bento-bottom`), dark editorial hero card (`TodayPlan`), animated `GoalRing` strokes, bundled `@fontsource-variable/space-grotesk` + `@fontsource-variable/figtree` + `@fontsource-variable/jetbrains-mono`, FRANKS's red QF logo (`src/assets/logo.webp`, 192 px, `QfLogo` on a white tile; PWA icons are the QF ones). Do not set `color-scheme` on `:root` (it broke an e2e click).
