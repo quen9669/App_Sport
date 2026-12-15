@@ -49,6 +49,7 @@ export const SETTINGS = folder('settings', 'Réglages', { to: '/profil', label: 
   { to: '/sources', label: 'Sources' },
   { to: '/lieux', label: 'Mes lieux' },
   { to: '/monitoring', label: 'Monitoring' },
+  { to: '/export', label: 'Export' },
 ])
 
 const ALL = [...FOLDERS, SETTINGS]

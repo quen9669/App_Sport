@@ -16,6 +16,7 @@ const CoachPage = lazy(() => import('./pages/CoachPage'))
 const GoalsPage = lazy(() => import('./pages/GoalsPage'))
 const HealthPage = lazy(() => import('./pages/HealthPage'))
 const MonitoringPage = lazy(() => import('./pages/MonitoringPage'))
+const ExportPage = lazy(() => import('./pages/ExportPage'))
 const PlacesPage = lazy(() => import('./pages/PlacesPage'))
 const PlanPage = lazy(() => import('./pages/PlanPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
@@ -33,6 +34,7 @@ const pageLoaders = [
   () => import('./pages/GoalsPage'),
   () => import('./pages/HealthPage'),
   () => import('./pages/MonitoringPage'),
+  () => import('./pages/ExportPage'),
   () => import('./pages/PlacesPage'),
   () => import('./pages/PlanPage'),
   () => import('./pages/ProfilePage'),
@@ -112,6 +114,7 @@ export default function App() {
           <Route path="/sources" element={<Lazy page={<SourcesPage />} />} />
           <Route path="/lieux" element={<Lazy page={<PlacesPage />} />} />
           <Route path="/monitoring" element={<Lazy page={<MonitoringPage />} />} />
+          <Route path="/export" element={<Lazy page={<ExportPage />} />} />
         </Routes>
         <p className="disclaimer">
           Cette application donne des conseils d’entraînement, pas un avis médical.
