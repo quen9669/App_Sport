@@ -101,6 +101,8 @@ def test_rows_carry_town_country_and_sport(client: TestClient, db: Session) -> N
         db,
         "1",
         sport_type="walking",
+        # Just now, not "yesterday": on a Monday yesterday belongs to the previous ISO week.
+        start_time=datetime.now(UTC) - timedelta(minutes=1),
         location_name="Luxembourg",
         start_latitude=49.6116,
         start_longitude=6.1319,
