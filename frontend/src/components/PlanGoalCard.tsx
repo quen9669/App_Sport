@@ -102,5 +102,13 @@ export default function PlanGoalCard() {
   const { data } = useLoad(fetchMainGoal)
   // Wait for the goal so the fields start with the saved values.
   if (!data) return null
-  return <Form initial={{ text: data.main_goal ?? '', date: data.main_goal_date ?? '' }} />
+  // `key`: the form starts from the saved goal, and `useLoad` may first hand over an older kept
+  // answer. Remounting when the fresh answer differs stops a stale (empty) form from being saved
+  // over the real goal, e.g. by "Recalculer mon plan".
+  return (
+    <Form
+      key={`${data.main_goal}|${data.main_goal_date}`}
+      initial={{ text: data.main_goal ?? '', date: data.main_goal_date ?? '' }}
+    />
+  )
 }
