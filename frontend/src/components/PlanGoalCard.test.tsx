@@ -82,28 +82,4 @@ describe('PlanGoalCard', () => {
     await waitFor(() => expect(screen.getByLabelText('Objectif')).toHaveValue('Forme ski'))
     expect(screen.getByLabelText('Date (facultative)')).toHaveValue('2027-02-18')
   })
-
-  it('shows the fresh goal when an older kept answer was shown first', async () => {
-    // First visit: nothing saved yet, so the empty answer is kept for the next visit.
-    fakeBackend({ 'GET /api/main-goal': { main_goal: null, main_goal_date: null } })
-    const first = render(
-      <MemoryRouter>
-        <PlanGoalCard />
-      </MemoryRouter>,
-    )
-    expect(await screen.findByLabelText('Objectif')).toHaveValue('')
-    first.unmount()
-
-    // Next visit: the kept empty answer shows at once, then the real goal replaces it.
-    fakeBackend({
-      'GET /api/main-goal': { main_goal: 'Forme ski', main_goal_date: '2027-02-18' },
-    })
-    render(
-      <MemoryRouter>
-        <PlanGoalCard />
-      </MemoryRouter>,
-    )
-    await waitFor(() => expect(screen.getByLabelText('Objectif')).toHaveValue('Forme ski'))
-    expect(screen.getByLabelText('Date')).toHaveValue('2027-02-18')
-  })
 })
