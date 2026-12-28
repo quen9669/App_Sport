@@ -11,6 +11,7 @@ import {
   saveProfile,
 } from '../api/profile'
 import DeviceSection from '../components/DeviceSection'
+import PlanSettingsCard from '../components/PlanSettingsCard'
 import { useLoad } from '../hooks/useLoad'
 import { BODY_BOUNDS, rangeError } from '../utils/bounds'
 import { formatNumber, formatShortDate, todayIso } from '../utils/format'
@@ -290,6 +291,7 @@ export default function ProfilePage() {
         {shownMessage && <p role="status">{shownMessage}</p>}
       </section>
 
+      <PlanSettingsCard />
       <DeviceSection />
     </>
   )

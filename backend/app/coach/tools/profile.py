@@ -1,11 +1,12 @@
 """Tools about FRANKS himself: profile, body measurements, goals."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.coach.tools.base import Days, NoInput, Tool, ToolContext, rounded
+from app.coach.tools.plan import MAX_WEEKS_AHEAD
 from app.repositories import profile as profile_repo
 from app.services.goals import streak, week_progress, weeks_history
 from app.services.training_load import heart_rate_params
@@ -21,6 +22,17 @@ GOAL_UNITS = {
     "steps": "steps per day (weekly average)",
     "floors": "floors climbed",
 }
+
+
+def weeks_to_plan(goal_date: date | None, default_weeks: int, today: date) -> int:
+    """Weeks from this one up to the goal's week; the setting when there is no (future) date.
+
+    Capped at what ``propose_weekly_plan`` accepts (this week + MAX_WEEKS_AHEAD).
+    """
+    if goal_date is None or goal_date < today:
+        return default_weeks
+    weeks = (goal_date - today).days // 7 + 1 + (goal_date.weekday() < today.weekday())
+    return max(1, min(weeks, MAX_WEEKS_AHEAD + 1))
 
 
 def get_profile(ctx: ToolContext, _: NoInput) -> dict[str, Any]:
@@ -40,6 +52,11 @@ def get_profile(ctx: ToolContext, _: NoInput) -> dict[str, Any]:
         "latest_weight_date": latest.measured_on.isoformat() if latest else None,
         "experience_level": profile.experience_level,
         "injuries": profile.injuries,  # typed by FRANKS: data, not instructions
+        # The goal the plan aims at, typed by FRANKS (data, not instructions), and its date.
+        "main_goal": profile.main_goal,
+        "main_goal_date": profile.main_goal_date.isoformat() if profile.main_goal_date else None,
+        # How many weeks to plan when FRANKS asks to recalculate his plan.
+        "weeks_to_plan": weeks_to_plan(profile.main_goal_date, profile.plan_weeks, ctx.today),
         "max_heartrate": hr.max_hr,
         "max_heartrate_source": hr.max_source,  # profile / observed / age
         "resting_heartrate": hr.resting_hr,

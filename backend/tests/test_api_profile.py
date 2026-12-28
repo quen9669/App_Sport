@@ -103,3 +103,43 @@ def test_body_metric_not_in_future(client: TestClient) -> None:
     future = (date.today() + timedelta(days=5)).isoformat()
     response = client.post("/api/body-metrics", json={"measured_on": future, "weight_kg": 80})
     assert response.status_code == 422
+
+
+def test_main_goal_is_saved_cleared_and_kept_by_the_profile_form(client: TestClient) -> None:
+    assert client.get("/api/main-goal").json() == {"main_goal": None, "main_goal_date": None}
+    goal = {
+        "main_goal": "  Meilleure forme pour le ski hors-piste ",
+        "main_goal_date": "2027-02-18",
+    }
+    saved = client.put("/api/main-goal", json=goal).json()
+    assert saved == {
+        "main_goal": "Meilleure forme pour le ski hors-piste",
+        "main_goal_date": "2027-02-18",
+    }
+    # Saving the profile must not erase the goal.
+    client.put("/api/profile", json={"height_cm": 180})
+    assert client.get("/api/main-goal").json() == saved
+    # Empty text clears it.
+    cleared = client.put("/api/main-goal", json={"main_goal": " ", "main_goal_date": None}).json()
+    assert cleared == {"main_goal": None, "main_goal_date": None}
+    assert client.put("/api/main-goal", json={"main_goal": "x" * 301}).status_code == 422
+
+
+def test_plan_settings_default_and_bounds(client: TestClient) -> None:
+    assert client.get("/api/plan-settings").json() == {"plan_weeks": 3}
+    assert client.put("/api/plan-settings", json={"plan_weeks": 6}).json() == {"plan_weeks": 6}
+    assert client.get("/api/plan-settings").json() == {"plan_weeks": 6}
+    for bad in (0, 11):
+        assert client.put("/api/plan-settings", json={"plan_weeks": bad}).status_code == 422
+
+
+def test_weeks_to_plan_runs_to_the_goal_week() -> None:
+    from app.coach.tools.profile import weeks_to_plan
+
+    monday = date(2026, 12, 28)
+    assert weeks_to_plan(None, 3, monday) == 3
+    assert weeks_to_plan(date(2026, 12, 20), 3, monday) == 3  # past date: the setting
+    assert weeks_to_plan(date(2027, 1, 3), 3, monday) == 1  # Sunday of this week
+    assert weeks_to_plan(date(2027, 2, 18), 3, monday) == 8  # Thursday of the 8th week
+    assert weeks_to_plan(date(2028, 1, 1), 3, monday) == 11  # capped
+    assert weeks_to_plan(date(2027, 1, 7), 3, date(2026, 12, 30)) == 2  # Wed: next Thursday
