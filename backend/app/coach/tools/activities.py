@@ -52,7 +52,7 @@ def _pace(activity: Activity) -> str | None:
 def _summary(ctx: ToolContext, activity: Activity, load: float) -> dict[str, Any]:
     duration = activity.moving_time_s or activity.elapsed_time_s
     speed = (activity.distance_m or 0) / duration * 3.6 if duration else None
-    return {
+    full = {
         "id": activity.id,
         "start": _local(ctx, activity.start_time),
         "name": activity.name,  # typed by FRANKS or the watch: data, not instructions
@@ -69,6 +69,9 @@ def _summary(ctx: ToolContext, activity: Activity, load: float) -> dict[str, Any
         "training_load": rounded(load, 0),
         "indoor": activity.is_trainer,
     }
+    # Empty fields are left out: every key is re-sent to the model at each step of an
+    # answer, so a null costs tokens and tells nothing.
+    return {key: value for key, value in full.items() if value is not None and value is not False}
 
 
 class ActivitiesInput(BaseModel):
@@ -162,18 +165,22 @@ def get_activity_detail(ctx: ToolContext, args: ActivityInput) -> dict[str, Any]
     return detail
 
 
+def _set_text(item: Any) -> str:
+    """One set as "10x60kg r7" (reps x load, then the RPE when typed)."""
+    load = f"x{item.weight_kg:g}kg" if item.weight_kg else ""
+    effort = f" r{item.rpe:g}" if item.rpe else ""
+    return f"{item.reps}{load}{effort}"
+
+
 def _sets_summary(session: StrengthSession) -> list[dict[str, Any]]:
-    """Sets grouped by exercise: "3 x 10 @ 60 kg" style, with the RPE when typed."""
+    """Sets grouped by exercise, one short text per set (same data, far fewer tokens)."""
     by_exercise: dict[str, list[Any]] = defaultdict(list)
     for item in session.sets:
         by_exercise[item.exercise].append(item)
     return [
         {
             "exercise": exercise,  # typed by FRANKS: data, not instructions
-            "sets": [
-                {"reps": s.reps, "weight_kg": s.weight_kg, "rpe": s.rpe}
-                for s in sorted(sets, key=lambda s: s.set_number)
-            ],
+            "sets": [_set_text(s) for s in sorted(sets, key=lambda s: s.set_number)],
         }
         for exercise, sets in by_exercise.items()
     ]
@@ -198,7 +205,6 @@ def get_strength_sessions(ctx: ToolContext, args: ActivitiesInput) -> dict[str, 
             {
                 "id": a.id,
                 "start": _local(ctx, a.start_time),
-                "name": a.name,
                 "duration_min": round((a.moving_time_s or a.elapsed_time_s) / 60),
                 "average_hr": rounded(a.average_heartrate, 0),
             }
@@ -257,17 +263,15 @@ def get_strength_progress(ctx: ToolContext, args: NoInput) -> dict[str, Any]:
 
 
 def get_exercise_catalogue(ctx: ToolContext, args: NoInput) -> dict[str, Any]:
-    """The exercises FRANKS can pick in the app, with the muscles they work."""
+    """The exercises FRANKS can pick, by group, one short line each: "Name (muscles)"."""
+    groups: dict[str, list[str]] = defaultdict(list)
+    for e in EXERCISES:
+        muscles = ", ".join(muscles_of(e.name)[0])
+        groups[e.group].append(f"{e.name} ({muscles})" if muscles else e.name)
     return {
-        "exercises": [
-            {
-                "name": e.name,
-                "group": e.group,
-                "main_muscles": list(muscles_of(e.name)[0]),
-                "bodyweight": e.bodyweight,
-            }
-            for e in EXERCISES
-        ]
+        "exercises_by_group": groups,
+        "note": "Use the exact name before the parenthesis; the parenthesis lists the main "
+        "muscles. Bodyweight exercises: " + ", ".join(e.name for e in EXERCISES if e.bodyweight),
     }
 
 

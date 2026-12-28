@@ -471,5 +471,6 @@ def test_strength_progress_and_catalogue_tools(db: Session, settings: Settings) 
 
     assert progress["exercises"][0]["exercise"] == "Leg extension"
     assert progress["exercises"][0]["last_sessions"][0]["max_weight_kg"] == 50
-    names = {e["name"]: e for e in catalogue["exercises"]}
-    assert "quadriceps" in names["Leg extension"]["main_muscles"]
+    lines = [line for group in catalogue["exercises_by_group"].values() for line in group]
+    leg_extension = next(line for line in lines if line.startswith("Leg extension ("))
+    assert "quadriceps" in leg_extension
