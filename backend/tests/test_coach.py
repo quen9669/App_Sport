@@ -5,7 +5,7 @@ The model is always the scripted FakeLLM (tests/fixtures/fake_llm.py).
 
 import json
 from dataclasses import replace
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.coach import history, prompts
 from app.coach.costs import cost_eur, month_spent
-from app.coach.engine import DoneEvent, Engine, ErrorEvent, TextEvent, ToolEvent
+from app.coach.engine import MAX_ROUNDS, DoneEvent, Engine, ErrorEvent, TextEvent, ToolEvent
 from app.coach.llm import LLMError, Usage
 from app.coach.tools import ALL_TOOLS, ToolContext, run_tool, tools_for
 from app.config import Settings
@@ -28,6 +28,7 @@ from app.db.models import (
     StrengthSet,
 )
 from app.repositories import coach as coach_repo
+from app.repositories import profile as profile_repo
 from tests.fixtures.fake_llm import FakeLLM, text_turn, tool_turn
 
 NOW = datetime(2026, 10, 18, 12, 0, tzinfo=UTC)  # a Sunday
@@ -173,12 +174,32 @@ def test_profile_and_goals(db: Session, settings: Settings) -> None:
     assert call(db, settings, "get_goals_and_progress", {"week": "nope"})["error"]
 
 
+def test_profile_gives_every_plan_goal_and_the_weeks_to_plan(
+    db: Session, settings: Settings
+) -> None:
+    empty = call(db, settings, "get_profile")
+    assert empty["goals"] == [] and empty["weeks_to_plan"] == 3  # the setting, no date
+    profile_repo.replace_plan_goals(
+        db,
+        [
+            {"text": "Ski hors-piste", "goal_date": date(2026, 12, 3), "priority": "main"},
+            {"text": "10 km", "goal_date": None, "priority": "secondary"},
+        ],
+    )
+    profile = call(db, settings, "get_profile")  # today is 2026-10-18
+    assert [(g["text"], g["priority"]) for g in profile["goals"]] == [
+        ("Ski hors-piste", "main"),
+        ("10 km", "secondary"),
+    ]
+    assert profile["weeks_to_plan"] == 8  # up to the week of 3 Dec
+
+
 # --- Prompts and costs ---------------------------------------------------------------
 
 
 def test_prompts_are_versioned_files() -> None:
     prompt = prompts.system_prompt("training")
-    assert prompt.version == "training-v6+common-v1"
+    assert prompt.version == "training-v7+common-v1"
     assert "médecin" in prompt.text and "propose_memory" in prompt.text
     assert "version:" not in prompt.text
 
@@ -287,10 +308,10 @@ def test_no_budget_in_the_app(db: Session, settings: Settings) -> None:
 
 
 def test_too_many_rounds_stop(db: Session, settings: Settings) -> None:
-    llm = FakeLLM([tool_turn(("get_profile", {})) for _ in range(8)])
+    llm = FakeLLM([tool_turn(("get_profile", {})) for _ in range(MAX_ROUNDS)])
     events = run(Engine(db, settings, llm, NOW), new_conversation(db), "Boucle")
     assert any(isinstance(e, TextEvent) and "trop d'étapes" in e.text for e in events)
-    assert len(llm.calls) == 8
+    assert len(llm.calls) == MAX_ROUNDS
 
 
 # --- History -------------------------------------------------------------------------------

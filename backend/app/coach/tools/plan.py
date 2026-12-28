@@ -109,6 +109,10 @@ def propose_weekly_plan(ctx: ToolContext, args: PlanInput) -> dict[str, Any]:
     return {
         "status": "proposed",
         "plan_id": plan.id,
+        # So the model can see which weeks are done and carry on with the missing ones.
+        "weeks_proposed_so_far": [
+            d.isoformat() for d in coach_repo.proposed_weeks(ctx.db, ctx.conversation_id)
+        ],
         "note": "The plan is shown to FRANKS as a card with Accept / Modify: do not repeat "
         "every session in your text, just explain the main idea.",
     }

@@ -26,6 +26,7 @@ from app.db.models import (
     BodyMetric,
     DailyHealth,
     Goal,
+    PlanGoal,
     RaceTarget,
     SleepNight,
     SmokingDay,
@@ -169,7 +170,6 @@ def _profile(db: Session, anon: bool, tz: str) -> list[Row]:
             )
             row.pop("birth_date", None)
             row.pop("injuries", None)
-            row.pop("main_goal", None)  # free text
             row.pop("timezone", None)  # names a region
     return rows
 
@@ -247,6 +247,9 @@ CATEGORIES: list[Category] = [
         "smoking", "Tabac (jours avec cigarette)", "health", _simple(SmokingDay, {"note"}), "day"
     ),  # fmt: skip
     Category("profile", "Profil", "other", _profile, None, default=False),
+    Category(
+        "plan_goals", "Objectifs du plan", "other", _simple(PlanGoal, {"text"}), None, default=False
+    ),  # fmt: skip
     Category("race", "Course cible", "other", _simple(RaceTarget, {"name"}), None, default=False),
     Category(
         "daily_summary",

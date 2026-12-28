@@ -6,7 +6,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import BodyMetric, UserProfile
+from app.db.models import BodyMetric, PlanGoal, UserProfile
 from app.db.models.enums import DataSource
 from app.integrations.health.provider import WeightRecord
 
@@ -20,6 +20,21 @@ def get_or_create_profile(db: Session) -> UserProfile:
         db.add(profile)
         db.flush()
     return profile
+
+
+def list_plan_goals(db: Session) -> list[PlanGoal]:
+    return list(db.scalars(select(PlanGoal).order_by(PlanGoal.id)))
+
+
+def replace_plan_goals(db: Session, goals: list[dict[str, Any]]) -> list[PlanGoal]:
+    """Replace every goal by the given ones (the screen edits the whole list at once)."""
+    for old in list_plan_goals(db):
+        db.delete(old)
+    db.flush()
+    rows = [PlanGoal(**goal) for goal in goals]
+    db.add_all(rows)
+    db.flush()
+    return rows
 
 
 def update_profile(db: Session, fields: dict[str, Any]) -> UserProfile:

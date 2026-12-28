@@ -20,11 +20,13 @@ import {
   fetchCoachStatus,
   fetchConversation,
   fetchConversations,
+  fetchPlansRange,
 } from '../api/coach'
 import CoachMemories from '../components/CoachMemories'
 import CoachText from '../components/CoachText'
 import PlanCard from '../components/PlanCard'
-import { formatNumber } from '../utils/format'
+import { useLoad } from '../hooks/useLoad'
+import { formatNumber, todayIso } from '../utils/format'
 import { takePendingQuestion } from '../utils/strengthGoals'
 
 interface CoachTexts {
@@ -62,6 +64,15 @@ const euros = (value: number) => `${formatNumber(value, 2)} €`
 
 export default function CoachPage({ coach }: { coach: CoachName }) {
   const texts = COACHES[coach]
+  // The weeks already accepted (next ~100 days): a proposed week is compared with them.
+  const { data: range } = useLoad(() => {
+    const start = todayIso()
+    const end = new Date(Date.parse(`${start}T00:00:00Z`) + 100 * 86_400_000)
+    return fetchPlansRange(start, end.toISOString().slice(0, 10))
+  })
+  const acceptedByWeek = new Map(
+    (range?.plans ?? []).map((plan) => [plan.week_start, plan.sessions]),
+  )
   const [status, setStatus] = useState<CoachStatus | null>(null)
   const [conversations, setConversations] = useState<CoachConversation[]>([])
   const [current, setCurrent] = useState<number | null>(null)
@@ -191,6 +202,14 @@ export default function CoachPage({ coach }: { coach: CoachName }) {
     }
   }
 
+  // Accept every proposed week of an answer, one after the other (oldest week first).
+  async function decideAll(plans: CoachPlan[]) {
+    const proposed = plans.filter((plan) => plan.status === 'proposed')
+    for (const plan of [...proposed].sort((a, b) => a.week_start.localeCompare(b.week_start))) {
+      await decide(plan, true)
+    }
+  }
+
   return (
     <>
       <h1>{texts.title}</h1>
@@ -227,7 +246,9 @@ export default function CoachPage({ coach }: { coach: CoachName }) {
         <Messages
           messages={messages}
           answering={answering}
+          accepted={acceptedByWeek}
           onDecide={(plan, accepted) => void decide(plan, accepted)}
+          onDecideAll={(plans) => void decideAll(plans)}
           onModify={() => setQuestion(MODIFY_PREFIX)}
         />
         {messages.length === 0 && !answering && (
@@ -281,12 +302,16 @@ function StatusLine({ status }: { status: CoachStatus }) {
 function Messages({
   messages,
   answering,
+  accepted,
   onDecide,
+  onDecideAll,
   onModify,
 }: {
   messages: CoachShownMessage[]
   answering: boolean
+  accepted: Map<string, CoachPlan['sessions']> // accepted sessions by week (Monday)
   onDecide: (plan: CoachPlan, accepted: boolean) => void
+  onDecideAll: (plans: CoachPlan[]) => void
   onModify: () => void
 }) {
   const end = useRef<HTMLDivElement>(null)
@@ -314,10 +339,19 @@ function Messages({
           ) : (
             <p>{message.text}</p>
           )}
+          {message.plans.filter((plan) => plan.status === 'proposed').length > 1 && (
+            <div className="plan-actions">
+              <button type="button" disabled={answering} onClick={() => onDecideAll(message.plans)}>
+                Tout accepter ({message.plans.filter((plan) => plan.status === 'proposed').length}{' '}
+                semaines)
+              </button>
+            </div>
+          )}
           {message.plans.map((plan) => (
             <PlanCard
               key={plan.id}
               plan={plan}
+              compareWith={accepted.get(plan.week_start)}
               disabled={answering}
               onDecide={(accepted) => onDecide(plan, accepted)}
               onModify={onModify}

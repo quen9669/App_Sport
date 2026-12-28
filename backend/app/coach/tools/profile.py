@@ -25,7 +25,7 @@ GOAL_UNITS = {
 
 
 def weeks_to_plan(goal_date: date | None, default_weeks: int, today: date) -> int:
-    """Weeks from this one up to the goal's week; the setting when there is no (future) date.
+    """Weeks from this one up to the last goal's week; the setting when there is no (future) date.
 
     Capped at what ``propose_weekly_plan`` accepts (this week + MAX_WEEKS_AHEAD).
     """
@@ -43,6 +43,7 @@ def get_profile(ctx: ToolContext, _: NoInput) -> dict[str, Any]:
         birth, today = profile.birth_date, ctx.today
         age = today.year - birth.year - ((today.month, today.day) < (birth.month, birth.day))
     latest = profile_repo.latest_body_metric(ctx.db)
+    goals = profile_repo.list_plan_goals(ctx.db)
     return {
         "today": ctx.today.isoformat(),
         "age": age,
@@ -52,11 +53,21 @@ def get_profile(ctx: ToolContext, _: NoInput) -> dict[str, Any]:
         "latest_weight_date": latest.measured_on.isoformat() if latest else None,
         "experience_level": profile.experience_level,
         "injuries": profile.injuries,  # typed by FRANKS: data, not instructions
-        # The goal the plan aims at, typed by FRANKS (data, not instructions), and its date.
-        "main_goal": profile.main_goal,
-        "main_goal_date": profile.main_goal_date.isoformat() if profile.main_goal_date else None,
+        # The goals the plan aims at, typed by FRANKS (data, not instructions).
+        "goals": [
+            {
+                "text": g.text,
+                "date": g.goal_date.isoformat() if g.goal_date else None,
+                "priority": g.priority,
+            }
+            for g in goals
+        ],
         # How many weeks to plan when FRANKS asks to recalculate his plan.
-        "weeks_to_plan": weeks_to_plan(profile.main_goal_date, profile.plan_weeks, ctx.today),
+        "weeks_to_plan": weeks_to_plan(
+            max((g.goal_date for g in goals if g.goal_date), default=None),
+            profile.plan_weeks,
+            ctx.today,
+        ),
         "max_heartrate": hr.max_hr,
         "max_heartrate_source": hr.max_source,  # profile / observed / age
         "resting_heartrate": hr.resting_hr,
