@@ -211,6 +211,51 @@ describe('CoachPage plans', () => {
     expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ accepted: true })
   })
 
+  it('« Tout accepter » accepts every proposed week and shows what changes', async () => {
+    const second: CoachPlan = { ...plan, id: 8, week_start: '2026-10-26', sessions: [] }
+    const accepted: CoachPlan = {
+      ...plan,
+      id: 3,
+      status: 'accepted',
+      sessions: [{ ...plan.sessions[0]!, title: 'Footing', duration_min: 30 }],
+    }
+    const fetchMock = fakeBackend({
+      'GET /api/coach/status': status,
+      'GET /api/coach/training/conversations': [conversation],
+      'GET /api/coach/conversations/4': {
+        ...conversation,
+        messages: [
+          { role: 'user', text: 'Recalcule', tools: [], plans: [] },
+          { role: 'assistant', text: 'Voici.', tools: [], plans: [second, plan] },
+        ],
+      },
+      'GET /api/coach/training/memories': [],
+      'GET /api/coach/plans/range': { plans: [accepted], pace_targets: {} },
+      'PATCH /api/coach/plans/7': { ...plan, status: 'accepted' },
+      'PATCH /api/coach/plans/8': { ...second, status: 'accepted' },
+    })
+    const user = userEvent.setup()
+    render(<CoachPage coach="training" />)
+
+    // The proposed Tuesday run replaces the accepted "Footing" of the same day: "Modifié".
+    const card = await screen.findByRole('article', { name: 'Plan de la semaine du 19 oct.' })
+    expect(await within(card).findByText('Modifié')).toBeInTheDocument()
+    expect(within(card).getByText('Nouveau')).toBeInTheDocument() // the Wednesday rest
+
+    await user.click(screen.getByRole('button', { name: 'Tout accepter (2 semaines)' }))
+
+    await waitFor(() => {
+      const patched = fetchMock.mock.calls
+        .filter(([, init]) => init?.method === 'PATCH')
+        .map(([url]) => String(url))
+      // The oldest week goes first.
+      expect(patched).toEqual([
+        expect.stringContaining('/plans/7'),
+        expect.stringContaining('/plans/8'),
+      ])
+    })
+  })
+
   it('« Modifier » starts a message to the coach', async () => {
     fakeBackend({
       'GET /api/coach/status': status,

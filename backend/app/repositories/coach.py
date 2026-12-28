@@ -130,6 +130,18 @@ def propose_plan(
     return plan
 
 
+def proposed_weeks(db: Session, conversation_id: int | None) -> list[date]:
+    """Weeks already proposed (still waiting for a decision) in one conversation."""
+    if conversation_id is None:
+        return []
+    rows = db.scalars(
+        select(CoachPlan.week_start)
+        .where(CoachPlan.conversation_id == conversation_id, CoachPlan.status == "proposed")
+        .order_by(CoachPlan.week_start)
+    )
+    return sorted(set(rows))
+
+
 def get_plan(db: Session, plan_id: int) -> CoachPlan | None:
     return db.get(CoachPlan, plan_id)
 

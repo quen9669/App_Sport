@@ -59,27 +59,62 @@ class ProfileOut(BaseModel):
     updated_at: datetime
 
 
-class MainGoal(BaseModel):
-    """The goal the plan aims at: free text and a date (both optional, empty clears)."""
+class PlanGoalIn(BaseModel):
+    """One goal of the plan: free text, an optional date, and how much it weighs."""
 
-    main_goal: Annotated[str, Field(max_length=300)] | None = None
-    main_goal_date: date | None = None
+    text: Annotated[str, Field(min_length=1, max_length=300)]
+    goal_date: date | None = None
+    priority: Literal["main", "secondary"] = "main"
+
+    @field_validator("text")
+    @classmethod
+    def _strip(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("text cannot be empty")
+        return value
 
 
-@router.get("/main-goal", response_model=MainGoal)
-def read_main_goal(db: Session = Depends(get_db)) -> MainGoal:
-    profile = profile_repo.get_or_create_profile(db)
+class PlanGoalsIn(BaseModel):
+    goals: Annotated[list[PlanGoalIn], Field(max_length=5)]
+
+
+class PlanGoalOut(PlanGoalIn):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+
+
+class PlanGoalsOut(BaseModel):
+    goals: list[PlanGoalOut]
+
+
+@router.get("/plan-goals", response_model=PlanGoalsOut)
+def read_plan_goals(db: Session = Depends(get_db)) -> PlanGoalsOut:
+    return _goals_out(db)
+
+
+@router.put("/plan-goals", response_model=PlanGoalsOut)
+def save_plan_goals(payload: PlanGoalsIn, db: Session = Depends(get_db)) -> PlanGoalsOut:
+    """Replace the whole list (at most 5). It lives apart from ``/profile`` so the profile
+    form, which replaces the whole profile, never erases the goals."""
+    profile_repo.replace_plan_goals(
+        db,
+        [{"text": g.text, "goal_date": g.goal_date, "priority": g.priority} for g in payload.goals],
+    )
     db.commit()
-    return MainGoal(main_goal=profile.main_goal, main_goal_date=profile.main_goal_date)
+    return _goals_out(db)
 
 
-@router.put("/main-goal", response_model=MainGoal)
-def save_main_goal(payload: MainGoal, db: Session = Depends(get_db)) -> MainGoal:
-    """Replace the goal. It lives apart from ``/profile`` so the profile form never erases it."""
-    text = (payload.main_goal or "").strip() or None
-    profile_repo.update_profile(db, {"main_goal": text, "main_goal_date": payload.main_goal_date})
-    db.commit()
-    return MainGoal(main_goal=text, main_goal_date=payload.main_goal_date)
+def _goals_out(db: Session) -> PlanGoalsOut:
+    return PlanGoalsOut(
+        goals=[
+            PlanGoalOut.model_validate(
+                {"id": g.id, "text": g.text, "goal_date": g.goal_date, "priority": g.priority}
+            )
+            for g in profile_repo.list_plan_goals(db)
+        ]
+    )
 
 
 class PlanSettings(BaseModel):

@@ -38,15 +38,19 @@ export const saveBodyMetric = (metric: BodyMetricInput) =>
 
 export const deleteBodyMetric = (id: number) => request<void>('DELETE', `/api/body-metrics/${id}`)
 
-/** The goal the weekly plan aims at: free text and a date (both can be empty). */
-export interface MainGoal {
-  main_goal: string | null
-  main_goal_date: string | null
+/** A goal the weekly plan aims at: free text, an optional date, and its weight. */
+export interface PlanGoal {
+  text: string
+  goal_date: string | null
+  priority: 'main' | 'secondary'
 }
 
-export const fetchMainGoal = () => request<MainGoal>('GET', '/api/main-goal')
+export const MAX_PLAN_GOALS = 5 // mirrors app/api/profile.py
 
-export const saveMainGoal = (goal: MainGoal) => sendJson<MainGoal>('PUT', '/api/main-goal', goal)
+export const fetchPlanGoals = () => request<{ goals: PlanGoal[] }>('GET', '/api/plan-goals')
+
+export const savePlanGoals = (goals: PlanGoal[]) =>
+  sendJson<{ goals: PlanGoal[] }>('PUT', '/api/plan-goals', { goals })
 
 /** Weeks a recalculation covers when the goal has no date (Réglages). */
 export interface PlanSettings {

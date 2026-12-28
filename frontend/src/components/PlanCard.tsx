@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import type { CoachPlan } from '../api/coach'
 import { KINDS } from '../utils/planKinds'
 import { formatShortDate } from '../utils/format'
+import { diffWeek, type SessionChange } from '../utils/planDiff'
 import { type PaceTargets, workoutLines } from '../utils/workout'
 
 const STATUS_TEXT: Record<CoachPlan['status'], string> = {
@@ -36,6 +37,14 @@ interface Props {
   paceTargets?: PaceTargets
   /** Mon plan page: buttons under a session (send a run to Garmin...). */
   sessionActions?: (index: number) => ReactNode
+  /** Chat only: the sessions already accepted for this week, to show what the proposal changes. */
+  compareWith?: CoachPlan['sessions']
+}
+
+const CHANGE_TEXT: Record<SessionChange, string | null> = {
+  new: 'Nouveau',
+  changed: 'Modifié',
+  same: null,
 }
 
 export default function PlanCard({
@@ -45,8 +54,10 @@ export default function PlanCard({
   disabled,
   paceTargets = {},
   sessionActions,
+  compareWith,
 }: Props) {
   const title = `Plan de la semaine du ${formatShortDate(plan.week_start)}`
+  const diff = compareWith && compareWith.length > 0 ? diffWeek(plan.sessions, compareWith) : null
   return (
     <article className="plan-card" aria-label={title}>
       <h3>{title}</h3>
@@ -54,12 +65,14 @@ export default function PlanCard({
       <ol className="plan-sessions">
         {plan.sessions.map((session, i) => {
           const kind = KINDS[session.kind]
+          const change = diff ? CHANGE_TEXT[diff.changes[i] ?? 'same'] : null
           return (
             <li key={i} className={`plan-session plan-session--${session.kind}`}>
               <span className="plan-day">{dayLabel(session.day)}</span>
               <span>
                 <span aria-hidden="true">{kind.emoji} </span>
                 <strong>{session.title}</strong>
+                {change && <span className="plan-change"> {change}</span>}
                 <span className="visually-hidden"> ({kind.label})</span>
                 {session.duration_min > 0 && ` · ${session.duration_min} min`}
                 {session.intensity && ` · ${session.intensity}`}
@@ -78,6 +91,12 @@ export default function PlanCard({
           )
         })}
       </ol>
+      {diff && diff.removed.length > 0 && (
+        <p className="hint plan-removed">
+          Retiré de ton plan actuel :{' '}
+          {diff.removed.map((s) => `${dayLabel(s.day)} ${s.title}`).join(' · ')}
+        </p>
+      )}
       {plan.status === 'proposed' && onDecide ? (
         <div className="plan-actions">
           <button type="button" onClick={() => onDecide(true)} disabled={disabled}>

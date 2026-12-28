@@ -105,24 +105,35 @@ def test_body_metric_not_in_future(client: TestClient) -> None:
     assert response.status_code == 422
 
 
-def test_main_goal_is_saved_cleared_and_kept_by_the_profile_form(client: TestClient) -> None:
-    assert client.get("/api/main-goal").json() == {"main_goal": None, "main_goal_date": None}
-    goal = {
-        "main_goal": "  Meilleure forme pour le ski hors-piste ",
-        "main_goal_date": "2027-02-18",
-    }
-    saved = client.put("/api/main-goal", json=goal).json()
-    assert saved == {
-        "main_goal": "Meilleure forme pour le ski hors-piste",
-        "main_goal_date": "2027-02-18",
-    }
-    # Saving the profile must not erase the goal.
+def test_plan_goals_are_saved_replaced_and_kept_by_the_profile_form(client: TestClient) -> None:
+    assert client.get("/api/plan-goals").json() == {"goals": []}
+    goals = [
+        {"text": "  Forme pour le ski hors-piste ", "goal_date": "2027-02-18", "priority": "main"},
+        {"text": "10 km sous 50 min", "goal_date": None, "priority": "secondary"},
+    ]
+    saved = client.put("/api/plan-goals", json={"goals": goals}).json()["goals"]
+    assert [(g["text"], g["goal_date"], g["priority"]) for g in saved] == [
+        ("Forme pour le ski hors-piste", "2027-02-18", "main"),
+        ("10 km sous 50 min", None, "secondary"),
+    ]
+    # Saving the profile must not erase the goals.
     client.put("/api/profile", json={"height_cm": 180})
-    assert client.get("/api/main-goal").json() == saved
-    # Empty text clears it.
-    cleared = client.put("/api/main-goal", json={"main_goal": " ", "main_goal_date": None}).json()
-    assert cleared == {"main_goal": None, "main_goal_date": None}
-    assert client.put("/api/main-goal", json={"main_goal": "x" * 301}).status_code == 422
+    assert client.get("/api/plan-goals").json()["goals"] == saved
+    # Saving replaces the whole list; an empty list clears it.
+    assert client.put("/api/plan-goals", json={"goals": []}).json() == {"goals": []}
+
+
+@pytest.mark.parametrize(
+    "goals",
+    [
+        [{"text": " "}],
+        [{"text": "x" * 301}],
+        [{"text": "ok", "priority": "urgent"}],
+        [{"text": f"goal {i}"} for i in range(6)],
+    ],
+)
+def test_plan_goals_bounds(client: TestClient, goals: list[dict[str, object]]) -> None:
+    assert client.put("/api/plan-goals", json={"goals": goals}).status_code == 422
 
 
 def test_plan_settings_default_and_bounds(client: TestClient) -> None:

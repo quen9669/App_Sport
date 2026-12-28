@@ -13,7 +13,7 @@ from app.db.models.credential import SourceCredential
 from app.db.models.goal import Goal
 from app.db.models.health import DailyHealth, SleepNight
 from app.db.models.place import Place
-from app.db.models.profile import BodyMetric, UserProfile
+from app.db.models.profile import BodyMetric, PlanGoal, UserProfile
 from app.db.models.race import RaceTarget
 from app.db.models.raw import RawPayload
 from app.db.models.smoking import SmokingDay
@@ -34,6 +34,7 @@ __all__ = [
     "DailyHealth",
     "Goal",
     "Place",
+    "PlanGoal",
     "RaceTarget",
     "RawPayload",
     "SleepNight",

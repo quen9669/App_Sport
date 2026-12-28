@@ -2845,3 +2845,30 @@ textarea:focus {
 .session-text {
   white-space: pre-line;
 }
+
+/* Plan goals form (Mon plan): one bordered group per goal */
+.goal-row {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.goal-row legend {
+  padding: 0 0.35rem;
+  font-weight: 600;
+}
+
+/* "Nouveau" / "Modifié" next to a proposed session, and what the proposal removes */
+.plan-change {
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--accent-2);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}

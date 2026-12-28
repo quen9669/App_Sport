@@ -35,7 +35,7 @@ from app.repositories import coach as coach_repo
 
 logger = logging.getLogger(__name__)
 
-MAX_ROUNDS = 8  # model calls for one answer: enough for several tools in a row
+MAX_ROUNDS = 12  # model calls for one answer: enough for several tools in a row
 MAX_TOKENS = 2000  # length of one model answer
 TITLE_LENGTH = 80
 

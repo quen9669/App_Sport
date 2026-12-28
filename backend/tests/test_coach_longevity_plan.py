@@ -132,6 +132,19 @@ def test_plan_is_stored_as_a_proposal(db: Session) -> None:
     assert [s["day"] for s in plan.days] == ["2026-10-19", "2026-10-20"]  # sorted
 
 
+def test_plan_tool_lists_the_weeks_proposed_in_the_conversation(db: Session) -> None:
+    conversation = coach_repo.create_conversation(db, "training")
+    ctx = ToolContext(db, get_settings(), "training", NOW, conversation.id)
+    second = {
+        **PLAN,
+        "week_start": "2026-10-26",
+        "sessions": [{**PLAN["sessions"][0], "day": "2026-10-26"}],
+    }
+    for args in (second, PLAN):
+        text, _ = run_tool(ALL_TOOLS["propose_weekly_plan"], ctx, args)
+    assert json.loads(text)["weeks_proposed_so_far"] == ["2026-10-19", "2026-10-26"]
+
+
 def test_invalid_plans_are_errors_for_the_model(db: Session) -> None:
     tuesday = {**PLAN, "week_start": "2026-10-20"}
     assert call(db, "propose_weekly_plan", tuesday)[1]
