@@ -59,5 +59,6 @@ function Form({ initial }: { initial: number }) {
 export default function PlanSettingsCard() {
   const { data } = useLoad(fetchPlanSettings)
   if (!data) return null
-  return <Form initial={data.plan_weeks} />
+  // `key`: remount if a fresher answer replaces the kept one (see PlanGoalCard).
+  return <Form key={data.plan_weeks} initial={data.plan_weeks} />
 }
