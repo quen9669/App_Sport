@@ -13,8 +13,8 @@ import { setPendingQuestion } from '../utils/strengthGoals'
 
 export const RECALCULATE_QUESTION =
   'Recalcule mon plan. Je ne le suis pas toujours : pars de ce que j’ai réellement fait ' +
-  '(activités, charge, récupération, séances cochées) et de mon objectif, puis propose-moi ' +
-  'la semaine en cours et les deux suivantes.'
+  '(activités, charge, récupération, séances cochées) et de mon objectif, puis révise mon ' +
+  'programme actuel : propose-moi les semaines jusqu’à mon objectif.'
 
 function Form({ initial }: { initial: { text: string; date: string } }) {
   const navigate = useNavigate()

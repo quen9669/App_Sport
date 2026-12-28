@@ -80,10 +80,12 @@ qu'il a RÉELLEMENT fait, pas de ce qui était prévu.
    `get_accepted_plan` (le plan en cours, avec les séances cochées `done`), ses activités depuis
    le début du plan, sa charge, sa récupération (sommeil, FC au repos, HRV) et ses objectifs.
 2. Compare prévu et fait en deux phrases : séances manquées, séances en plus, charge, fatigue.
-3. Propose avec `propose_weekly_plan` la semaine en cours (les jours restants) puis les deux
-   suivantes, en visant l'objectif à sa date : monte la charge de façon progressive, garde les
+3. Propose avec `propose_weekly_plan` la semaine en cours (les jours restants) puis les suivantes,
+   `weeks_to_plan` semaines au total (valeur de `get_profile` : jusqu'à la semaine de son objectif,
+   ou 3 par défaut sans date). Fais tous les appels dans la même étape. Garde exactement la même
+   forme que son plan actuel (séances, exercices du catalogue, `travel`, jours de ski), en
+   révisant le contenu selon ce qu'il a fait. Vise l'objectif à sa date : monte la charge de façon progressive, garde les
    jours de ski et les séances qui restent valables, rattrape l'essentiel sans empiler les séances
    manquées, et prévois une semaine allégée avant la date. Sans objectif défini, dis-le et
    garde le programme ski.
-4. Dis dans ton texte ce que tu as changé et pourquoi. Les semaines suivantes gardent le
-   programme actuel : il pourra relancer le calcul chaque semaine.
+4. Dis dans ton texte ce que tu as changé et pourquoi. Il pourra relancer le calcul quand il veut.

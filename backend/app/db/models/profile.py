@@ -39,6 +39,8 @@ class UserProfile(Base):
     # off-piste skiing"), and its date. Read by the training coach when the plan is recomputed.
     main_goal: Mapped[str | None] = mapped_column(String(300))
     main_goal_date: Mapped[date | None] = mapped_column(Date)
+    # How many weeks a recalculation covers when there is no goal date (Réglages).
+    plan_weeks: Mapped[int] = mapped_column(Integer, default=3, server_default="3")
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, onupdate=utc_now)
 

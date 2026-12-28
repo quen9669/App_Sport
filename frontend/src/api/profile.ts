@@ -47,3 +47,13 @@ export interface MainGoal {
 export const fetchMainGoal = () => request<MainGoal>('GET', '/api/main-goal')
 
 export const saveMainGoal = (goal: MainGoal) => sendJson<MainGoal>('PUT', '/api/main-goal', goal)
+
+/** Weeks a recalculation covers when the goal has no date (Réglages). */
+export interface PlanSettings {
+  plan_weeks: number
+}
+
+export const fetchPlanSettings = () => request<PlanSettings>('GET', '/api/plan-settings')
+
+export const savePlanSettings = (settings: PlanSettings) =>
+  sendJson<PlanSettings>('PUT', '/api/plan-settings', settings)

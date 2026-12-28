@@ -397,7 +397,7 @@ waits for the next 15-min window, stops the run as `partial` near the daily limi
 
 ## Plan goal and recalculation (owner's request 2026-12-28)
 
-- `user_profile.main_goal` (free text) + `main_goal_date`, served apart from `/api/profile` by `GET|PUT /api/main-goal` (so the profile form never erases them); the coach reads them in `get_profile`. Card `PlanGoalCard` on Mon plan: "Recalculer mon plan" saves the goal and opens the training coach with a ready question (`setPendingQuestion`). Prompt `training-v6` ("Recalculer le plan"): compare what was done with the plan, then `propose_weekly_plan` for this week + the next two. Nothing changes until FRANKS accepts each week.
+- `user_profile.main_goal` (free text) + `main_goal_date`, served apart from `/api/profile` by `GET|PUT /api/main-goal` (so the profile form never erases them); the coach reads them in `get_profile`. Card `PlanGoalCard` on Mon plan: "Recalculer mon plan" saves the goal and opens the training coach with a ready question (`setPendingQuestion`). Prompt `training-v6` ("Recalculer le plan"): compare what was done with the plan, then `propose_weekly_plan` for this week + the next two. Nothing changes until FRANKS accepts each week. The number of weeks is `weeks_to_plan` in `get_profile` (`coach/tools/profile.py`): up to the goal date's week (max this week + 10), else `user_profile.plan_weeks` (default 3, 1-10, `GET|PUT /api/plan-settings`, card `PlanSettingsCard` on Profil). The recalculation rewrites weeks of the existing programme (ski included) with the same `PlanSession` shape, so the calendar, session detail and Accueil look unchanged.
 
 ## graphify
 

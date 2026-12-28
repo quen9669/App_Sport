@@ -82,6 +82,26 @@ def save_main_goal(payload: MainGoal, db: Session = Depends(get_db)) -> MainGoal
     return MainGoal(main_goal=text, main_goal_date=payload.main_goal_date)
 
 
+class PlanSettings(BaseModel):
+    """Weeks covered by "Recalculer mon plan" when the goal has no date (Réglages)."""
+
+    plan_weeks: Annotated[int, Field(ge=1, le=10)]
+
+
+@router.get("/plan-settings", response_model=PlanSettings)
+def read_plan_settings(db: Session = Depends(get_db)) -> PlanSettings:
+    profile = profile_repo.get_or_create_profile(db)
+    db.commit()
+    return PlanSettings(plan_weeks=profile.plan_weeks)
+
+
+@router.put("/plan-settings", response_model=PlanSettings)
+def save_plan_settings(payload: PlanSettings, db: Session = Depends(get_db)) -> PlanSettings:
+    profile_repo.update_profile(db, {"plan_weeks": payload.plan_weeks})
+    db.commit()
+    return payload
+
+
 class BodyMetricIn(BaseModel):
     measured_on: date
     weight_kg: Annotated[float, Field(ge=30, le=300)]
