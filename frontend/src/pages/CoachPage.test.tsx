@@ -115,6 +115,22 @@ describe('CoachPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Budget du mois atteint.')
   })
 
+  it('tells FRANKS when the answer stops without a done or error event', async () => {
+    fakeBackend({
+      'GET /api/coach/status': status,
+      'GET /api/coach/training/conversations': [],
+      'GET /api/coach/training/memories': [],
+      'POST /api/coach/training/conversations': { id: 9, title: '', updated_at: '2026-12-28' },
+      // Only a piece of text, then the stream closes: the server never said it was over.
+      'POST /api/coach/conversations/9/messages': () => sse(['text', { text: 'Je regarde' }]),
+    })
+    const user = userEvent.setup()
+    render(<CoachPage coach="training" />)
+    await user.type(await screen.findByLabelText('Ta question'), 'Bonjour')
+    await user.click(screen.getByRole('button', { name: 'Envoyer' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('s’est interrompue')
+  })
+
   it('waits for the API key', async () => {
     fakeBackend({
       'GET /api/coach/status': { ...status, configured: false },

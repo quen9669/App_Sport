@@ -203,6 +203,7 @@ export async function askCoach(
   }
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
   let buffer = ''
+  let ended = false // a 'done' or 'error' event arrived: the answer really finished
   for (;;) {
     const { done, value } = await reader.read()
     if (done) break
@@ -211,10 +212,18 @@ export async function askCoach(
     let end = buffer.indexOf('\n\n')
     while (end !== -1) {
       const event = parseSseBlock(buffer.slice(0, end))
-      if (event) onEvent(event)
+      if (event) {
+        if (event.type === 'done' || event.type === 'error') ended = true
+        onEvent(event)
+      }
       buffer = buffer.slice(end + 2)
       end = buffer.indexOf('\n\n')
     }
+  }
+  // The server closed the stream without saying it was over (restart, proxy cut):
+  // tell FRANKS instead of leaving a half answer that looks finished.
+  if (!ended) {
+    onEvent({ type: 'error', message: 'La réponse du coach s’est interrompue, réessaie.' })
   }
 }
 

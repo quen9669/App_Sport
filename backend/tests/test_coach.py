@@ -375,6 +375,19 @@ def test_ask_without_key_says_so(client: TestClient) -> None:
     ]
 
 
+def test_unexpected_failure_ends_the_stream_with_an_error(
+    client: TestClient, fake: FakeLLM
+) -> None:
+    """A bug mid-answer must not leave the screen waiting: the stream says so."""
+    conversation = client.post("/api/coach/training/conversations").json()
+    # FakeLLM raises AssertionError when it has no scripted turn left: an unexpected error.
+    response = client.post(
+        f"/api/coach/conversations/{conversation['id']}/messages", json={"text": "Bonjour"}
+    )
+    events = sse(response.text)
+    assert events[-1] == ("error", {"message": "Le coach a rencontré une erreur, réessaie."})
+
+
 def test_conversation_flow(client: TestClient, fake: FakeLLM) -> None:
     conversation = client.post("/api/coach/training/conversations").json()
     fake.turns += [tool_turn(("get_profile", {})), text_turn("Tu as 0 objectif.")]

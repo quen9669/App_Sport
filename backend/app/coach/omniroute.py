@@ -17,7 +17,8 @@ translates in both directions:
 """
 
 import json
-from collections.abc import Iterator
+import time
+from collections.abc import Callable, Iterator
 from typing import Any
 
 import httpx
@@ -25,6 +26,10 @@ import httpx
 from app.coach.llm import Final, LLMError, StreamEvent, TextDelta, ToolStart, Usage
 
 TIMEOUT = httpx.Timeout(120.0, connect=10.0)
+# httpx's read timeout only fires when NO byte arrives for 120 s. A gateway that keeps
+# sending keep-alive comments (": ping") while it retries providers would defeat it, so
+# one model call also has a wall-clock limit, checked at every line received.
+CALL_DEADLINE_S = 240.0
 # Shown when OmniRoute refuses the key or the quota (SPT-02): the coach is
 # "◆ Dégradé", the rest of the app keeps working.
 DEGRADED = "◆ Coach dégradé : "
@@ -178,11 +183,18 @@ class OmniRouteLLM:
     """The real model, through OmniRoute's OpenAI-compatible API."""
 
     def __init__(
-        self, base_url: str, api_key: str, http_client: httpx.Client | None = None
+        self,
+        base_url: str,
+        api_key: str,
+        http_client: httpx.Client | None = None,
+        now: Callable[[], float] = time.monotonic,
+        call_deadline_s: float = CALL_DEADLINE_S,
     ) -> None:
         self._url = base_url.rstrip("/") + "/chat/completions"
         self._api_key = api_key
         self._client = http_client or httpx.Client(timeout=TIMEOUT)
+        self._now = now  # injected so the deadline is testable without waiting
+        self._deadline_s = call_deadline_s
 
     def stream(
         self,
@@ -214,11 +226,21 @@ class OmniRouteLLM:
             ) as response:
                 if response.status_code >= 400:
                     raise _error(response.status_code)
-                for chunk in _sse_chunks(response.iter_lines()):
+                lines = _with_deadline(response.iter_lines(), self._deadline_s, self._now)
+                for chunk in _sse_chunks(lines):
                     yield from _read_chunk(answer, chunk)
         except httpx.TransportError:
             raise LLMError(DEGRADED + "OmniRoute est injoignable.") from None
         yield answer.final()
+
+
+def _with_deadline(lines: Iterator[str], limit_s: float, now: Callable[[], float]) -> Iterator[str]:
+    """Pass the lines through, but give up once the call has lasted ``limit_s`` seconds."""
+    started = now()
+    for line in lines:
+        if now() - started > limit_s:
+            raise LLMError(DEGRADED + "le modèle met trop de temps à répondre, réessaie.")
+        yield line
 
 
 def _sse_chunks(lines: Iterator[str]) -> Iterator[dict[str, Any]]:
