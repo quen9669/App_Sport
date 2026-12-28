@@ -169,6 +169,7 @@ def _profile(db: Session, anon: bool, tz: str) -> list[Row]:
             )
             row.pop("birth_date", None)
             row.pop("injuries", None)
+            row.pop("main_goal", None)  # free text
             row.pop("timezone", None)  # names a region
     return rows
 

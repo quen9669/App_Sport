@@ -395,6 +395,10 @@ waits for the next 15-min window, stops the run as `partial` near the daily limi
 - Frontend: `PlanCalendar` (month grid) and `SessionDetail` on Mon plan, `TodayPlan` on Accueil shows today's exercises and the next 6 days (emojis in `utils/planKinds.ts`).
 - Coach: tool `get_accepted_plan` (training only), prompt `training-v5` (adapt a week for an injury, add upper body once the shoulder is better), `MAX_WEEKS_AHEAD` = 10, eval scenario `ski_plan_knee`. Accepting a new coach plan for a week replaces that week (ticks and watch ids of the old one are lost).
 
+## Plan goal and recalculation (owner's request 2026-12-28)
+
+- `user_profile.main_goal` (free text) + `main_goal_date`, served apart from `/api/profile` by `GET|PUT /api/main-goal` (so the profile form never erases them); the coach reads them in `get_profile`. Card `PlanGoalCard` on Mon plan: "Recalculer mon plan" saves the goal and opens the training coach with a ready question (`setPendingQuestion`). Prompt `training-v6` ("Recalculer le plan"): compare what was done with the plan, then `propose_weekly_plan` for this week + the next two. Nothing changes until FRANKS accepts each week.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

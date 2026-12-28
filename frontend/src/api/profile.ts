@@ -37,3 +37,13 @@ export const saveBodyMetric = (metric: BodyMetricInput) =>
   sendJson<BodyMetric>('POST', '/api/body-metrics', metric)
 
 export const deleteBodyMetric = (id: number) => request<void>('DELETE', `/api/body-metrics/${id}`)
+
+/** The goal the weekly plan aims at: free text and a date (both can be empty). */
+export interface MainGoal {
+  main_goal: string | null
+  main_goal_date: string | null
+}
+
+export const fetchMainGoal = () => request<MainGoal>('GET', '/api/main-goal')
+
+export const saveMainGoal = (goal: MainGoal) => sendJson<MainGoal>('PUT', '/api/main-goal', goal)

@@ -103,3 +103,23 @@ def test_body_metric_not_in_future(client: TestClient) -> None:
     future = (date.today() + timedelta(days=5)).isoformat()
     response = client.post("/api/body-metrics", json={"measured_on": future, "weight_kg": 80})
     assert response.status_code == 422
+
+
+def test_main_goal_is_saved_cleared_and_kept_by_the_profile_form(client: TestClient) -> None:
+    assert client.get("/api/main-goal").json() == {"main_goal": None, "main_goal_date": None}
+    goal = {
+        "main_goal": "  Meilleure forme pour le ski hors-piste ",
+        "main_goal_date": "2027-02-18",
+    }
+    saved = client.put("/api/main-goal", json=goal).json()
+    assert saved == {
+        "main_goal": "Meilleure forme pour le ski hors-piste",
+        "main_goal_date": "2027-02-18",
+    }
+    # Saving the profile must not erase the goal.
+    client.put("/api/profile", json={"height_cm": 180})
+    assert client.get("/api/main-goal").json() == saved
+    # Empty text clears it.
+    cleared = client.put("/api/main-goal", json={"main_goal": " ", "main_goal_date": None}).json()
+    assert cleared == {"main_goal": None, "main_goal_date": None}
+    assert client.put("/api/main-goal", json={"main_goal": "x" * 301}).status_code == 422

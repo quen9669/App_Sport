@@ -40,6 +40,9 @@ def get_profile(ctx: ToolContext, _: NoInput) -> dict[str, Any]:
         "latest_weight_date": latest.measured_on.isoformat() if latest else None,
         "experience_level": profile.experience_level,
         "injuries": profile.injuries,  # typed by FRANKS: data, not instructions
+        # The goal the plan aims at, typed by FRANKS (data, not instructions), and its date.
+        "main_goal": profile.main_goal,
+        "main_goal_date": profile.main_goal_date.isoformat() if profile.main_goal_date else None,
         "max_heartrate": hr.max_hr,
         "max_heartrate_source": hr.max_source,  # profile / observed / age
         "resting_heartrate": hr.resting_hr,

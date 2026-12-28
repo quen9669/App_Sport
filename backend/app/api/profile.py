@@ -59,6 +59,29 @@ class ProfileOut(BaseModel):
     updated_at: datetime
 
 
+class MainGoal(BaseModel):
+    """The goal the plan aims at: free text and a date (both optional, empty clears)."""
+
+    main_goal: Annotated[str, Field(max_length=300)] | None = None
+    main_goal_date: date | None = None
+
+
+@router.get("/main-goal", response_model=MainGoal)
+def read_main_goal(db: Session = Depends(get_db)) -> MainGoal:
+    profile = profile_repo.get_or_create_profile(db)
+    db.commit()
+    return MainGoal(main_goal=profile.main_goal, main_goal_date=profile.main_goal_date)
+
+
+@router.put("/main-goal", response_model=MainGoal)
+def save_main_goal(payload: MainGoal, db: Session = Depends(get_db)) -> MainGoal:
+    """Replace the goal. It lives apart from ``/profile`` so the profile form never erases it."""
+    text = (payload.main_goal or "").strip() or None
+    profile_repo.update_profile(db, {"main_goal": text, "main_goal_date": payload.main_goal_date})
+    db.commit()
+    return MainGoal(main_goal=text, main_goal_date=payload.main_goal_date)
+
+
 class BodyMetricIn(BaseModel):
     measured_on: date
     weight_kg: Annotated[float, Field(ge=30, le=300)]
