@@ -72,8 +72,16 @@ const bodyOf = (fetchMock: ReturnType<typeof fakeBackend>, method: string) =>
     String(fetchMock.mock.calls.find(([, init]) => init?.method === method)?.[1]?.body ?? 'null'),
   )
 
-beforeEach(() => clearLoadCache())
-afterEach(() => vi.unstubAllGlobals())
+beforeEach(() => {
+  clearLoadCache()
+  // The sessions are dated mid-December 2026: freeze the clock (Date only, so waits still
+  // work) or "Envoyer sur ma Garmin" disappears once those days are in the past.
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-16T09:00:00Z') })
+})
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 describe('PlanCalendar', () => {
   it('asks for the whole month grid and shows today’s session', async () => {
