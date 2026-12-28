@@ -219,4 +219,4 @@ def test_the_coach_reads_the_accepted_plan_with_its_exercises(db: Session, plan:
     assert not is_error
     sessions = json.loads(result)["weeks"][0]["sessions"]
     assert [s["title"] for s in sessions] == ["Renfo A", "Mobilité", "Vélo"]
-    assert sessions[0]["exercises"][1]["name"] == "Leg press linéaire"
+    assert sessions[0]["exercises"][1] == "Leg press linéaire 4x6 @100kg"

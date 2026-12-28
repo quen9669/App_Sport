@@ -123,6 +123,27 @@ class ReadPlans(BaseModel):
     weeks: int = Field(default=3, ge=1, le=MAX_WEEKS_AHEAD + 1, description="Weeks from this one.")
 
 
+def _exercise_text(exercise: dict[str, Any]) -> str:
+    """ "Squat 3x8 @60kg" instead of the full dict: the same facts in a quarter of the tokens."""
+    amount = f"{exercise.get('reps')}" if exercise.get("reps") else f"{exercise.get('duration_s')}s"
+    load = f" @{exercise['weight_kg']:g}kg" if exercise.get("weight_kg") else ""
+    return f"{exercise.get('name')} {exercise.get('sets', 3)}x{amount}{load}"
+
+
+def _session_out(session: dict[str, Any]) -> dict[str, Any]:
+    """A session as the model needs it to rewrite a week (details cut, exercises one line each)."""
+    out = {
+        key: session[key]
+        for key in ("day", "kind", "title", "duration_min", "intensity", "done")
+        if session.get(key)
+    }
+    if session.get("details"):
+        out["details"] = str(session["details"])[:160]
+    if session.get("exercises"):
+        out["exercises"] = [_exercise_text(e) for e in session["exercises"]]
+    return out
+
+
 def get_accepted_plan(ctx: ToolContext, args: ReadPlans) -> dict[str, Any]:
     """The accepted sessions of the next weeks (with exercises), to adapt them."""
     monday = ctx.today - timedelta(days=ctx.today.weekday())
@@ -134,23 +155,7 @@ def get_accepted_plan(ctx: ToolContext, args: ReadPlans) -> dict[str, Any]:
             {
                 "week_start": plan.week_start.isoformat(),
                 "summary": plan.summary,
-                "sessions": [
-                    {
-                        key: session[key]
-                        for key in (
-                            "day",
-                            "kind",
-                            "title",
-                            "duration_min",
-                            "intensity",
-                            "details",
-                            "exercises",
-                            "done",
-                        )
-                        if session.get(key)
-                    }
-                    for session in plan.days
-                ],
+                "sessions": [_session_out(session) for session in plan.days],
             }
             for plan in plans
         ]

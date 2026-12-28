@@ -294,6 +294,16 @@ def test_model_error_is_shown_and_logged(db: Session, settings: Settings) -> Non
     assert db.query(CoachCall).one().error == "LLMError"
 
 
+def test_a_cut_off_answer_is_reported_not_silent(db: Session, settings: Settings) -> None:
+    """Seen on the real site: the model hit the token ceiling during a plan recalculation
+    and the screen just stopped. The user must be told."""
+    cut = replace(text_turn(""), stop_reason="max_tokens")
+    events = run(Engine(db, settings, FakeLLM([cut]), NOW), new_conversation(db), "Bonjour")
+    assert isinstance(events[-1], ErrorEvent)
+    assert "coupée" in events[-1].message
+    assert not any(isinstance(e, DoneEvent) for e in events)
+
+
 def test_no_budget_in_the_app(db: Session, settings: Settings) -> None:
     """SPT-02: whatever was spent, the app never stops the coach (OmniRoute does)."""
     db.add(CoachCall(coach="training", model="m", cost_eur=1000.0, created_at=NOW))
@@ -461,5 +471,6 @@ def test_strength_progress_and_catalogue_tools(db: Session, settings: Settings) 
 
     assert progress["exercises"][0]["exercise"] == "Leg extension"
     assert progress["exercises"][0]["last_sessions"][0]["max_weight_kg"] == 50
-    names = {e["name"]: e for e in catalogue["exercises"]}
-    assert "quadriceps" in names["Leg extension"]["main_muscles"]
+    lines = [line for group in catalogue["exercises_by_group"].values() for line in group]
+    leg_extension = next(line for line in lines if line.startswith("Leg extension ("))
+    assert "quadriceps" in leg_extension
