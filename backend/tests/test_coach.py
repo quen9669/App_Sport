@@ -294,6 +294,16 @@ def test_model_error_is_shown_and_logged(db: Session, settings: Settings) -> Non
     assert db.query(CoachCall).one().error == "LLMError"
 
 
+def test_a_cut_off_answer_is_reported_not_silent(db: Session, settings: Settings) -> None:
+    """Seen on the real site: the model hit the token ceiling during a plan recalculation
+    and the screen just stopped. The user must be told."""
+    cut = replace(text_turn(""), stop_reason="max_tokens")
+    events = run(Engine(db, settings, FakeLLM([cut]), NOW), new_conversation(db), "Bonjour")
+    assert isinstance(events[-1], ErrorEvent)
+    assert "coupée" in events[-1].message
+    assert not any(isinstance(e, DoneEvent) for e in events)
+
+
 def test_no_budget_in_the_app(db: Session, settings: Settings) -> None:
     """SPT-02: whatever was spent, the app never stops the coach (OmniRoute does)."""
     db.add(CoachCall(coach="training", model="m", cost_eur=1000.0, created_at=NOW))

@@ -35,8 +35,12 @@ from app.repositories import coach as coach_repo
 
 logger = logging.getLogger(__name__)
 
-MAX_ROUNDS = 12  # model calls for one answer: enough for several tools in a row
-MAX_TOKENS = 2000  # length of one model answer
+MAX_ROUNDS = 16  # model calls for one answer: enough for several tools in a row
+# Length of one model answer. 2000 was too small: a reasoning model spends part of it
+# thinking, and a whole week of sessions with exercises is long, so recalculating the plan
+# was cut off (finish "length") before any plan was proposed. It is only a ceiling: a short
+# answer costs the same.
+MAX_TOKENS = 8000
 TITLE_LENGTH = 80
 
 FRENCH_DAYS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
@@ -225,6 +229,14 @@ class Engine:
             )
             cost += self._log(conversation, final, started)
             coach_repo.add_message(self.db, conversation, "assistant", final.content)
+            if final.stop_reason == "max_tokens":
+                # Cut off: never end silently, the screen would look finished but empty.
+                yield ErrorEvent(
+                    "La réponse du coach a été coupée parce qu'elle était trop longue. "
+                    "Réessaie, ou demande-lui une semaine à la fois."
+                )
+                self.db.commit()
+                return
             if final.stop_reason != "tool_use":
                 break
             results: list[dict[str, Any]] = []
