@@ -192,3 +192,15 @@ def test_no_model_named_by_default() -> None:
     route = respx.post(URL).mock(return_value=httpx.Response(200, text=stream_body()))
     ask(OmniRouteLLM(BASE, "k"), model="")
     assert "model" not in json.loads(route.calls.last.request.content)
+
+
+@respx.mock
+def test_keepalive_lines_cannot_keep_a_call_open_forever() -> None:
+    """A gateway that only sends ": ping" lines defeats httpx's read timeout: the
+    wall-clock deadline must end the call with the degraded-coach error."""
+    respx.post(URL).mock(return_value=httpx.Response(200, text=": ping\n\n" * 5))
+    # Each reading of the clock moves it 100 s forward: the 3rd line is past 240 s.
+    ticks = iter(range(0, 10_000, 100))
+    llm = OmniRouteLLM(BASE, "k", now=lambda: float(next(ticks)))
+    with pytest.raises(LLMError, match="◆ Coach dégradé : le modèle met trop de temps"):
+        ask(llm)

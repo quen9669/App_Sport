@@ -133,6 +133,7 @@ class Engine:
             else:
                 tool = ALL_TOOLS[name]
                 yield ToolEvent(name, tool.label)
+                tool_started = clock.monotonic()
                 try:
                     content, is_error = run_tool(tool, context, block.get("input"))
                 except Exception:
@@ -140,6 +141,13 @@ class Engine:
                     # told it failed and can answer without it.
                     logger.exception("Coach tool %s failed", name)
                     content, is_error = '{"error": "the tool failed"}', True
+                logger.info(
+                    "Coach conv=%s tool %s: %.1f s, %d chars",
+                    conversation.id,
+                    name,
+                    clock.monotonic() - tool_started,
+                    len(content),
+                )
             if name == PLAN_TOOL and not is_error:
                 plan = self._proposed_plan(content)
                 if plan is not None:
@@ -166,15 +174,25 @@ class Engine:
         self.db.commit()
 
         cost = 0.0
-        for _ in range(MAX_ROUNDS):
+        for round_number in range(1, MAX_ROUNDS + 1):
             final = None
             started = clock.monotonic()
+            sent = history.messages_for_model(conversation)
+            # Trace only sizes and timings (never the content): if an answer freezes, the
+            # last line in the log says at which step.
+            logger.info(
+                "Coach conv=%s round=%d: calling the model (%d messages, %d chars)",
+                conversation.id,
+                round_number,
+                len(sent),
+                len(json.dumps(sent, default=str)),
+            )
             try:
                 for event in self.llm.stream(
                     model=self.settings.main_model,
                     system=self._system(conversation),
                     tools=self._tools(conversation.coach),
-                    messages=history.messages_for_model(conversation),
+                    messages=sent,
                     max_tokens=MAX_TOKENS,
                 ):
                     if isinstance(event, TextDelta):
@@ -186,11 +204,25 @@ class Engine:
             except LLMError as error:
                 self._log(conversation, None, started, error=type(error).__name__)
                 self.db.commit()
+                logger.warning(
+                    "Coach conv=%s round=%d: model call failed (%s) after %.1f s",
+                    conversation.id,
+                    round_number,
+                    type(error).__name__,
+                    clock.monotonic() - started,
+                )
                 yield ErrorEvent(str(error))
                 return
             if final is None:  # the stream ended without a message: treat as an error
                 yield ErrorEvent("Réponse incomplète du modèle, réessaie.")
                 return
+            logger.info(
+                "Coach conv=%s round=%d: model answered in %.1f s (%s)",
+                conversation.id,
+                round_number,
+                clock.monotonic() - started,
+                final.stop_reason,
+            )
             cost += self._log(conversation, final, started)
             coach_repo.add_message(self.db, conversation, "assistant", final.content)
             if final.stop_reason != "tool_use":

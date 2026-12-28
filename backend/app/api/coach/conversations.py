@@ -6,6 +6,7 @@ coach writes, so the text appears word by word on screen.
 """
 
 import json
+import logging
 from collections.abc import Iterator
 from datetime import datetime
 from typing import Annotated, Any
@@ -34,6 +35,8 @@ from app.db.models import CoachConversation
 from app.db.session import get_db, provide_session_factory
 from app.db.types import utc_now
 from app.repositories import coach as coach_repo
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -197,8 +200,14 @@ def ask(
                 return
             conversation = _get(db, conversation_id)
             engine = Engine(db, settings, llm, utc_now())
-            for event in engine.answer(conversation, payload.text.strip()):
-                yield _sse(event)
+            try:
+                for event in engine.answer(conversation, payload.text.strip()):
+                    yield _sse(event)
+            except Exception:
+                # A bug or a locked database must not leave the screen waiting forever:
+                # log it (type and traceback, no data) and tell the screen.
+                logger.exception("Coach answer failed (conversation %s)", conversation_id)
+                yield _sse(ErrorEvent("Le coach a rencontré une erreur, réessaie."))
 
     return StreamingResponse(
         events(),
